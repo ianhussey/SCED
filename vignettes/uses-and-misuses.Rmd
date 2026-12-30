@@ -30,9 +30,11 @@ A control condition shows what would have happened without the intervention. A p
 
 These are classic threats to internal validity ([Shadish et al., 2002](#references)). Comparing people with themselves does remove stable differences between people, such as their genes or their history before the study. It does nothing about anything that changes over time, and time is exactly what separates phase A from phase B.
 
-## An example with no intervention effect
+The next two examples show how this can go wrong. **In both, the intervention does nothing at all.**
 
-Here, six simulated participants' symptoms improve slowly and steadily. **The intervention does nothing at all.**
+## Example 1: Natural recovery
+
+Here, six simulated participants' symptoms improve slowly and steadily, from the first baseline measurement to the last measurement of phase B.
 
 ```{r fig.height=6, fig.width=6}
 library(SCED)
@@ -56,7 +58,80 @@ The difference between phases is significant for `r sum(results$p < .05)` of the
 
 The statistics are right that scores were better in phase B. It would be wrong to conclude that the intervention made them better.
 
-In this example the trend is visible during the baseline, so a careful reader might spot the problem. A flat baseline would not solve it. Trends are hard to detect in short phases, and a confound that coincides with the start of the intervention leaves no trace in the baseline.
+Here, the baselines are not stable: the trend is visible before the intervention starts, so a careful reader might spot the problem. Trends are hard to detect in short phases, however, and the next example shows that a stable baseline is not enough either.
+
+## Example 2: Regression to the mean, with stable baselines
+
+Studies of depression recruit people who are currently depressed. That selection alone is enough to produce an improvement.
+
+Here, 200 simulated people each have a true level of depression at two times. Nobody is treated, and the average of the population does not change. The two times correlate at .70, i.e., reasonable test-retest reliability. We then recruit only the quarter of people with the highest scores at time 1.
+
+```{r}
+set.seed(42)
+n <- 200
+reliability <- .70
+
+time_1 <- rnorm(n)
+time_2 <- reliability * time_1 + sqrt(1 - reliability^2) * rnorm(n)
+
+# put scores on a scale with a mean of 20 and SD of 8
+depression <- data.frame(time_1 = 20 + 8 * time_1,
+                         time_2 = 20 + 8 * time_2)
+depression$recruited <- depression$time_1 >= quantile(depression$time_1, .75)
+```
+
+```{r echo=FALSE, fig.height=4, fig.width=6, fig.alt="Two panels of lines from time 1 to time 2. The mean of everyone is flat. The mean of the recruited quarter falls."}
+library(ggplot2)
+
+panels <- c("Everyone", "Recruited: top quarter at time 1")
+people <- rbind(data.frame(depression, id = seq_len(n), panel = panels[1]),
+                data.frame(depression, id = seq_len(n), panel = panels[2])[depression$recruited, ])
+people <- data.frame(id = people$id, panel = people$panel,
+                     time = rep(c("Time 1", "Time 2"), each = nrow(people)),
+                     score = c(people$time_1, people$time_2))
+
+ggplot(people, aes(time, score)) +
+  geom_line(aes(group = id), colour = "grey75", linewidth = 0.3) +
+  stat_summary(aes(group = 1), fun = mean, geom = "line", linewidth = 1.2) +
+  stat_summary(fun = mean, geom = "point", size = 3) +
+  facet_wrap(~ panel) +
+  labs(x = NULL, y = "Depression", caption = "Grey: individuals. Black: mean.") +
+  theme_classic()
+```
+
+```{r include=FALSE}
+all_means <- sprintf("%.1f", colMeans(depression[c("time_1", "time_2")]))
+recruited_means <- sprintf("%.1f", colMeans(depression[depression$recruited, c("time_1", "time_2")]))
+```
+
+The mean of everyone was `r all_means[1]` at time 1 and `r all_means[2]` at time 2. The mean of the people we recruited fell from `r recruited_means[1]` to `r recruited_means[2]`. Some of them scored highly at time 1 because they are usually depressed, and others because it was an unusually bad time for them. The second group tends to return to normal.
+
+Now suppose that phase A took place at time 1 and phase B at time 2, with 10 measurements in each. Within a phase, scores vary randomly around the person's level at that time, so **there is no trend in the baselines**.
+
+```{r}
+recruited <- depression[depression$recruited, ]
+
+selected <- do.call(rbind, lapply(seq_len(nrow(recruited)), function(i) {
+  level <- rep(c(recruited$time_1[i], recruited$time_2[i]), each = 10)
+  data.frame(Participant = i,
+             Timepoint = 1:20,
+             Condition = rep(c("A", "B"), each = 10),
+             Score = level + rnorm(20, sd = 4))
+}))
+
+results_selected <- sced_analysis(selected, invert_effect_sizes = TRUE)
+meta_selected <- sced_meta_analysis(results_selected)
+```
+
+The average baseline trend was close to zero (`r sprintf("%.2f", mean(results_selected$trend_A))`), on a scale from -1 to 1. Even so, `r sum(results_selected$p < .05 & results_selected$hedges_g > 0)` of the `r nrow(results_selected)` participants improved significantly, `r sum(results_selected$p < .05 & results_selected$hedges_g < 0)` got significantly worse, and the meta-analysis finds an average improvement:
+
+- `r meta_selected$meta_effect_size`
+
+This is caused entirely by who was recruited. A longer baseline helps only if it lasts long enough for scores to return to their usual level before phase B starts, and you cannot know how long that is. An RCT solves the problem, because the control group was recruited in the same way and regresses to the mean by the same amount on average.
+
+## What does not solve the problem
+
+A stable baseline does not solve it, as example 2 shows. It also cannot rule out a confound that coincides with the start of the intervention, because that leaves no trace in the baseline.
 
 More participants, more timepoints, smaller *p* values, larger effect sizes, and meta-analysis do not solve it either. They give you a more precise estimate of the change, and no more information about its cause.
 
@@ -123,7 +198,7 @@ Classic introductions to meta-analysis are Hedges and Olkin (1985), Borenstein e
 - **Pooling everyone's data in one test.** Measurements from the same person are not independent, so 6 people measured 20 times are not 120 participants.
 - **Reporting only the participants who improved**, or choosing exclusions after seeing the results.
 - **Comparing effect sizes with those of RCTs.** Here, Hedges' g is the change within a person relative to how much that person's scores vary. In an RCT, it is the difference between groups relative to how much people vary. They are not on the same scale, and only the RCT's is adjusted for what would have happened anyway. For similar reasons, [Cuijpers et al. (2017)](https://doi.org/10.1017/S2045796016000809) argue that pre-post effect sizes should not be used in meta-analyses of treatments.
-- **Treating the meta-analysis as evidence of efficacy.** Meta-analysis is the right way to combine participants, but it inherits the limits of the design. The example above shows this.
+- **Treating the meta-analysis as evidence of efficacy.** Meta-analysis is the right way to combine participants, but it inherits the limits of the design. The examples above show this.
 
 For the reasoning behind this package's own methods, and their weaknesses, see `vignette("analytic-choices")`.
 
