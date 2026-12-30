@@ -6,6 +6,5 @@
 ^docs$
 ^pkgdown$
 ^build\.r$
-^communications$
 ^simulations$
 ^LICENSE\.md$
