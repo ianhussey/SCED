@@ -1,41 +1,34 @@
 #' Check how each participant's results depend on autocorrelation
 #'
-#' Recalculates each participant's *p* value and Hedges' g under a range of assumed autocorrelations, and finds how strong autocorrelation would have to be for the difference between phases to no longer be significant.
+#' Recalculates each participant's Hedges' g and its interval under a range of assumed autocorrelations.
 #'
-#' [sced_analysis()] assumes that measurements are independent. If they are positively autocorrelated, its intervals are too narrow. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare the tipping points with [sced_autocorrelation()], and with what is plausible for your measure and the time between measurements.
+#' [sced_analysis()] assumes that measurements are independent. If they are positively autocorrelated, its intervals are too narrow. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare these values with the estimate of [sced_autocorrelation()], and with what is plausible for your measure and the time between measurements.
 #'
-#' The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The *p* values and intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, the intervals are those of `sced_analysis()`, and the *p* values are those of a t test. Measurements are treated as evenly spaced, and trends are not modelled.
+#' The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, they are those of `sced_analysis()`. Measurements are treated as evenly spaced, and trends are not modelled.
 #'
-#' **Use the *p* values and tipping points only to judge how robust each participant's result is.** Do not count how many participants are significant to judge whether scores changed overall. This is vote counting, and it is invalid. See the section on *p* values in [sced_analysis()].
+#' Do not count how many participants' intervals exclude zero to judge whether scores changed overall. This is vote counting, and it is invalid. See the section on *p* values in [sced_analysis()].
 #'
 #' For a model that estimates autocorrelation along with trends and the variation between participants, see [sced_multilevel()].
 #'
 #' @inheritParams sced_analysis
 #' @param autocorrelation Numeric vector of autocorrelations to assume, each between -1 and 1.
 #' @param invert_effect_sizes If `TRUE`, positive effects mean that scores are lower in phase B.
-#' @param alpha Two-sided significance level used for the tipping points.
-#' @return A list with the following elements.
+#' @return A list with the following element.
 #' \describe{
-#'   \item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns `Participant`, `autocorrelation`, `p`, `hedges_g`, and its 95% confidence interval `hedges_g_ci_lwr` and `hedges_g_ci_upr`. Values are `NA` if scores do not vary within phases.}
-#'   \item{tipping_points}{A tibble with one row per participant. `tipping_point` is the lowest autocorrelation from 0 to .95, in steps of .01, at which the difference is not significant. It is 0 if the difference is not significant even without autocorrelation, and `Inf` if it is significant at all of these values.}
+#'   \item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns `Participant`, `autocorrelation`, `hedges_g`, and its 95% confidence interval `hedges_g_ci_lwr` and `hedges_g_ci_upr`. Values are `NA` if scores do not vary within phases.}
 #' }
-#' @seealso `vignette("analytic-choices")` for the effect of autocorrelation on false positives.
+#' @seealso `vignette("analytic-choices")` for the effect of autocorrelation on intervals.
 #' @export
 #' @examples
 #' sensitivity <- sced_sensitivity(simulated_data)
-#' sensitivity$tipping_points
 #' sensitivity$results
 sced_sensitivity <- function(data,
                              autocorrelation = c(0, 0.2, 0.4, 0.6),
-                             invert_effect_sizes = FALSE,
-                             alpha = 0.05) {
+                             invert_effect_sizes = FALSE) {
 
   if (!is.numeric(autocorrelation) || length(autocorrelation) == 0 ||
       anyNA(autocorrelation) || any(abs(autocorrelation) >= 1)) {
     stop("`autocorrelation` must contain numbers between -1 and 1.", call. = FALSE)
-  }
-  if (!is.numeric(alpha) || length(alpha) != 1 || is.na(alpha) || alpha <= 0 || alpha >= 1) {
-    stop("`alpha` must be a single number between 0 and 1.", call. = FALSE)
   }
 
   data <- dplyr::group_by(check_sced_data(data), Participant)
@@ -44,7 +37,9 @@ sced_sensitivity <- function(data,
     dplyr::group_modify(~ dplyr::bind_rows(lapply(autocorrelation, function(value) {
       cbind(autocorrelation = value, gls_effect(.x$Score, .x$Condition, value))
     }))) |>
-    dplyr::ungroup()
+    dplyr::ungroup() |>
+    # this package gives no p values for individual participants, on purpose
+    dplyr::select(-p)
 
   if (invert_effect_sizes) {
     results <- dplyr::mutate(results,
@@ -55,26 +50,5 @@ sced_sensitivity <- function(data,
                              hedges_g_ci = NULL)
   }
 
-  tipping_points <- data |>
-    dplyr::group_modify(~ data.frame(
-      tipping_point = find_tipping_point(.x$Score, .x$Condition, alpha)
-    )) |>
-    dplyr::ungroup()
-
-  list(results = results, tipping_points = tipping_points)
-}
-
-
-# Lowest autocorrelation at which the phases do not differ significantly
-find_tipping_point <- function(score, condition, alpha) {
-  for (value in seq(0, 0.95, by = 0.01)) {
-    p <- gls_effect(score, condition, value)$p
-    if (is.na(p)) {
-      return(NA_real_)
-    }
-    if (p > alpha) {
-      return(value)
-    }
-  }
-  Inf
+  list(results = results)
 }

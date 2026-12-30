@@ -53,7 +53,7 @@ This is why the package has no test for the presence of autocorrelation. In shor
 
 ## Checking its consequences
 
-`sced_sensitivity()` recalculates each participant's results under several assumed autocorrelations. This table shows its false positive rate for different assumptions. It should be 5%.
+`sced_sensitivity()` recalculates each participant's Hedges' g and its interval under several assumed autocorrelations. This table shows how often the 95% interval excludes zero when there is no effect. It should be 5%.
 
 | True autocorrelation | Timepoints per phase | Assuming none | Assuming the true value | Using the participant's own estimate | Using the pooled estimate |
 |---:|---:|---:|---:|---:|---:|
@@ -75,8 +75,8 @@ Results are correct if the assumed value is correct. Using a participant's own e
 The recommended approach is therefore:
 
 1. Estimate autocorrelation with `sced_autocorrelation()`, and consider its confidence interval, which was itself too narrow with 5 timepoints per phase and strong autocorrelation.
-2. Report each participant's tipping point from `sced_sensitivity()`, i.e., the lowest autocorrelation at which the result is no longer significant.
-3. Be cautious about results whose tipping point is within the plausible range for your measure.
+2. Report how each participant's interval for Hedges' g changes across the range of autocorrelations that is plausible for your measure, with `sced_sensitivity()`.
+3. For a participant's change in the units of the scores, use the `participants` of `sced_multilevel()`, whose intervals account for autocorrelation and, if you ask for it, time.
 4. Base conclusions about the participants as a group on `sced_multilevel()`, which estimates autocorrelation, and not on how many participants have a significant result.
 
 Autocorrelation also makes Hedges' g too large, because scores within a short phase then vary less than they would over a longer time. With an autocorrelation of 0.6 and 5 timepoints per phase, a true effect of 1.5 was estimated as 1.95 on average when autocorrelation was ignored. The meta-analysis uses the uncorrected values, so this applies to its pooled effect too.
@@ -95,7 +95,7 @@ Until version 0.11.0, `sced_analysis()` returned the *p* value of a permutation 
 
 To summarize the change across participants, or to generalize beyond them, use the multilevel model, `sced_multilevel()`. If you cannot use it, fall back on the two steps of `sced_analysis()` and `sced_meta_analysis()`. **The two steps do not control for time**, so they count anything that changes scores over time as part of the effect.
 
-`sced_sensitivity()` still reports *p* values, to show how each participant's result depends on autocorrelation. Do not count those either.
+For the same reason, `sced_sensitivity()` no longer returns *p* values since version 0.12.0. Do not count the intervals that exclude zero either.
 
 # Effect sizes for each participant
 

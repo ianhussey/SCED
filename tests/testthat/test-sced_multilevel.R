@@ -4,7 +4,7 @@ test_that("the mean change is recovered, in the units of Score", {
   data$Score <- 50 + 10 * data$Score
   result <- sced_multilevel(data, time = "none")
   expect_equal(result$effect$estimate, 20, tolerance = 0.1)
-  expect_named(result$participants, c("Participant", "difference", "multilevel"))
+  expect_named(result$participants, c("Participant", "difference", "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr", "multilevel"))
 })
 
 test_that("without autocorrelation and with balanced data, the estimate is the mean difference", {
@@ -109,4 +109,40 @@ test_that("the interval of the standardized change agrees with that of the chang
   # with an SD that is known, only the change is uncertain
   known <- standardize_effect(1, c(0.2, 1.8), variance = 4, variance_se = 1e-4)
   expect_equal(unlist(known[1:3], use.names = FALSE), c(0.5, 0.1, 0.9), tolerance = 1e-3)
+
+test_that("participants' adjusted changes are those of one regression if there is no autocorrelation", {
+  data <- as.data.frame(simulated_data)[-c(3, 50, 51), ]
+  result <- sced_multilevel(data, time = "linear", autocorrelation = FALSE)$participants
+  fit <- lm(Score ~ 0 + factor(Participant) + factor(Participant):I(1 * (Condition == "B")) + Timepoint, data)
+  expected <- cbind(coef(fit), confint(fit))[8:13, ]
+  expect_equal(as.matrix(result[c("adjusted", "adjusted_ci_lwr", "adjusted_ci_upr")]), expected, ignore_attr = TRUE)
+})
+
+test_that("participants' adjusted changes agree with nlme::gls() if there is autocorrelation and gaps in time", {
+  set.seed(6)
+  data <- as.data.frame(simulated_data)
+  data$Score <- data$Score + as.numeric(arima.sim(list(ar = 0.5), nrow(data)))
+  data <- data[-c(3, 50, 51), ]
+  data$Participant <- factor(data$Participant)
+  data$in_b <- 1 * (data$Condition == "B")
+  result <- sced_multilevel(data, time = "calendar")$participants
+  fit <- nlme::gls(Score ~ 0 + Participant + Participant:in_b + factor(Timepoint), data,
+                   correlation = nlme::corAR1(form = ~ Timepoint | Participant))
+  table <- summary(fit)$tTable
+  table <- table[grepl("in_b", rownames(table)), ]
+  expect_equal(result$adjusted, unname(table[, "Value"]), tolerance = 1e-4)
+  # the standard errors are a little larger than those of gls(), and the degrees of freedom fewer
+  margin <- (result$adjusted_ci_upr - result$adjusted_ci_lwr) / 2
+  ratio <- margin / (qt(.975, 180 - 3 - 31) * table[, "Std.Error"])
+  expect_true(all(ratio > 1 & ratio < 1.1))
+})
+
+test_that("a change that cannot be told apart from time is NA", {
+  data <- as.data.frame(simulated_data)
+  # nobody else was measured at the same time as participant 6
+  data$Timepoint[data$Participant == 6] <- data$Timepoint[data$Participant == 6] + 100
+  result <- sced_multilevel(data, time = "calendar")$participants
+  expect_equal(is.na(result$adjusted), 1:6 == 6)
+  expect_warning(plot <- sced_plot_brinley(data, time = "calendar"), "participant\\(s\\): 6")
+  expect_silent(ggplot2::ggplot_build(plot))
 })
