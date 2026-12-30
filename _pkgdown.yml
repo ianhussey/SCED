@@ -8,9 +8,12 @@ home:
 
 navbar:
   structure:
-    left: [data, intro, articles, reference, news]
+    left: [app, data, intro, articles, reference, news]
     right: [search, github]
   components:
+    app:
+      text: Open the app
+      href: https://ianhussey.github.io/sced/app/
     data:
       text: Enter your data
       href: articles/enter-your-data.html

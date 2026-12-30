@@ -1,5 +1,13 @@
 # Functions that turn data and results into what the app shows. The analyses themselves are all in sced.
 
+# As in shiny, but also works if the app runs in the browser. There, Chrome cancels downloads of links with the attribute
+# `download`, because it does not ask the service worker that has the file. Browsers save the file without it too.
+downloadButton <- function(...) {
+  button <- shiny::downloadButton(...)
+  button$attribs$download <- NULL
+  button
+}
+
 # Evaluate `code`, and return its value along with the text of any messages, warnings, and error
 collect <- function(code) {
   notes <- character()

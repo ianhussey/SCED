@@ -27,6 +27,8 @@ to handle changes over time, because this can change the conclusion.
 Plots can be downloaded as images, and tables of results as .csv files. You can also download a Quarto document
 with the R code for the same results.
 
+The same app is on the \href{https://ianhussey.github.io/sced/app/}{website}, where it runs in your browser and does not need R.
+
 The app runs on your computer, and your data is not sent anywhere. Press Escape or the stop button in R to close it.
 
 The app needs the shiny, bslib, and zip packages, which are not installed with sced:

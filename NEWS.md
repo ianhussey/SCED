@@ -1,3 +1,7 @@
+# sced 0.18.1
+
+* The app of `sced_app()` is now also [on the website](https://ianhussey.github.io/sced/app/), so people can use it without installing R. It runs entirely in the browser, and data never leaves the user's computer.
+
 # sced 0.18.0
 
 * New function `sced_app()` opens an app for people who would rather not write code. It loads and checks a file, plots each participant with `sced_plot()`, and estimates the mean change with `sced_multilevel()` and `sced_plot_brinley()`. You have to say how to handle changes over time, because this can change the conclusion. It also shows each participant's change. Plots can be downloaded as images, and tables as .csv files. A Quarto document with the R code for the same results can be downloaded too. The app needs the shiny, bslib, and zip packages, which are optional. No existing estimates have changed.
