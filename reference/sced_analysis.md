@@ -1,0 +1,185 @@
+# Analyse each participant's data
+
+Calculates a permutation test, effect sizes, and descriptive statistics
+for each participant in an A-B Single Case Experimental Design.
+
+## Usage
+
+``` r
+sced_analysis(
+  data,
+  n_boots = 2000,
+  invert_effect_sizes = FALSE,
+  adjust_probability_ceiling = FALSE,
+  assess_deviation_outliers = FALSE,
+  seed = 1
+)
+```
+
+## Arguments
+
+- data:
+
+  A data frame with one row per participant per timepoint, and the
+  columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
+  dependent variable), and `Condition` (must contain only "A" and "B").
+  Other columns are ignored. Rows with missing values in these columns
+  are removed. See
+  [simulated_data](https://ianhussey.github.io/SCED/reference/simulated_data.md)
+  for an example.
+
+- n_boots:
+
+  Number of bootstrapped resamples for Hedges' g and Ruscio's A. The
+  permutation test uses `10 * n_boots` permutations.
+
+- invert_effect_sizes:
+
+  By default, positive effects mean that scores are higher in phase B
+  than in phase A. Set this to `TRUE` if the intervention is expected to
+  decrease scores, so that positive effects mean that scores are lower
+  in phase B. This applies to `median_difference`, `ruscios_A`, and
+  `hedges_g`. It does not affect the trends.
+
+- adjust_probability_ceiling:
+
+  Deprecated, and has no effect.
+
+- assess_deviation_outliers:
+
+  If `TRUE`, flag participants whose baseline is unusually variable
+  relative to that of the other participants. See
+  `deviation_A_likely_outlier` below.
+
+- seed:
+
+  Seed for the permutations and bootstraps, so that results are
+  reproducible. Your session's random number generator is left as it
+  was. Use `NULL` to use the session's generator.
+
+## Value
+
+A tibble with one row per participant and the following columns.
+
+- Participant:
+
+  Participant identifier.
+
+- n_A, n_B:
+
+  Number of data points in each phase.
+
+- deviation_A, deviation_B:
+
+  Median absolute deviation of the scores in each phase, scaled to be
+  comparable with a standard deviation
+  ([`stats::mad()`](https://rdrr.io/r/stats/mad.html)).
+
+- deviation_A_likely_outlier:
+
+  `TRUE` if the participant's baseline is unusually variable, or `NA` if
+  this was not assessed. It is determined by a random effects
+  meta-analysis of the log median absolute deviations in phase A, with
+  the influence diagnostics of
+  [`metafor::influence.rma.uni()`](https://wviechtb.github.io/metafor/reference/influence.rma.uni.html).
+  Participants are flagged if they are influential and their deviation
+  is above average. This should be combined with inspection of the plot
+  and judgement, and not used to exclude participants thoughtlessly.
+
+- trend_A, trend_B:
+
+  Slope of the ranked scores on the ranked timepoints within each phase.
+  This equals Spearman's correlation when there are no tied scores.
+  Trends in phase A make differences between phases difficult to
+  interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence
+  intervals.
+
+- p:
+
+  Two-sided *p* value from a Monte Carlo permutation test of the
+  difference in mean scores between phases. `NA` if all scores are
+  identical.
+
+- median_difference:
+
+  Median score in phase B minus median score in phase A. This is useful
+  alongside Ruscio's A, which cannot distinguish between large and very
+  large effects once the phases no longer overlap.
+
+- ruscios_A:
+
+  Ruscio's (2008) A: the probability that a randomly selected data point
+  in phase B is higher than a randomly selected data point in phase A,
+  with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect.
+  Also known as the Non-overlap of All Pairs, the area under the curve,
+  the common language effect size, and the probability of superiority.
+  For normal data with equal variances, a Cohen's d of 1.5 corresponds
+  to an A of about .86. See
+  [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md)
+  for its standard error and interval.
+
+- hedges_g:
+
+  Hedges' g: the difference in means divided by the pooled within-phase
+  standard deviation, corrected for bias in small samples. It is
+  standardized by variation within one person, so it is not comparable
+  with a Cohen's d from a group design, and Cohen's cutoffs for small,
+  medium and large do not apply. The `_se` column is its bootstrapped
+  standard error and `_ci_lwr` and `_ci_upr` its 95% bias corrected and
+  accelerated bootstrapped interval
+  ([`bootES::bootES()`](https://rdrr.io/pkg/bootES/man/bootES.html)).
+  Returned as 0 with no interval if all scores are identical, and as
+  `NA` if scores do not vary within either phase but differ between
+  them.
+
+## Details
+
+All inferential statistics assume that the data points within a phase
+are independent of one another. Repeated measurements of one person are
+often autocorrelated. Positive autocorrelation makes *p* values too
+small and intervals too narrow; see
+[`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md)
+for how large this effect can be.
+
+## References
+
+Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be
+zero. *Statistical Applications in Genetics and Molecular Biology,
+9*(1).
+[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
+
+Ruscio, J. (2008). A probability-based measure of effect size:
+Robustness to base rates and other factors. *Psychological Methods,
+13*(1), 19-30.
+[doi:10.1037/1082-989X.13.1.19](https://doi.org/10.1037/1082-989X.13.1.19)
+
+## See also
+
+[`sced_plot()`](https://ianhussey.github.io/SCED/reference/sced_plot.md)
+to plot the data and
+[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+to combine participants.
+
+## Examples
+
+``` r
+# \donttest{
+results <- sced_analysis(data = simulated_data)
+round_df(results, 2)
+#> # A tibble: 6 × 22
+#>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A
+#>         <dbl> <dbl> <dbl>       <dbl>       <dbl> <lgl>                    <dbl>
+#> 1           1    10    20        0.53        1.2  NA                       -0.58
+#> 2           2    10    20        0.86        0.85 NA                        0.14
+#> 3           3    15    15        1.25        0.71 NA                        0.36
+#> 4           4    15    15        0.79        0.67 NA                        0.04
+#> 5           5    20    10        1.68        0.47 NA                        0.17
+#> 6           6    20    10        0.52        0.61 NA                        0.05
+#> # ℹ abbreviated name: ¹​deviation_A_likely_outlier
+#> # ℹ 15 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
+#> #   trend_B <dbl>, trend_B_ci_lwr <dbl>, trend_B_ci_upr <dbl>, p <dbl>,
+#> #   median_difference <dbl>, ruscios_A <dbl>, ruscios_A_se <dbl>,
+#> #   ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>, hedges_g <dbl>,
+#> #   hedges_g_se <dbl>, hedges_g_ci_lwr <dbl>, hedges_g_ci_upr <dbl>
+# }
+```
