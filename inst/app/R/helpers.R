@@ -327,6 +327,9 @@ qmd_code <- function(settings) {
               paste0("knitr::kable(round_df(effect_sizes[columns], ", digits, "))")))
     },
     "# Everyone together", "",
+    paste("A modified Brinley plot ([Blampied, 2017](https://doi.org/10.1016/j.beth.2016.09.002);",
+          "[Manolov & Tanious, 2022](https://doi.org/10.1177/0145445520982969)). Each point is a participant, and points",
+          "on the diagonal did not change."), "",
     chunk(brinley, options = c("fig-width: 6", "fig-height: 6.3")),
     if (!is.null(model)) {
       c("The mean change, with its 95% confidence interval (`ci`) and prediction interval (`pi`):", "",

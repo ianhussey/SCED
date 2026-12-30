@@ -144,6 +144,9 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 \references{
 Blampied, N. M. (2017). Analyzing therapeutic change using modified Brinley plots: History, construction, and
 interpretation. \emph{Behavior Therapy, 48}(1), 115-127. \doi{10.1016/j.beth.2016.09.002}
+
+Manolov, R., & Tanious, R. (2022). Assessing consistency in single-case data features using modified Brinley plots.
+\emph{Behavior Modification, 46}(3), 581-627. \doi{10.1177/0145445520982969}
 }
 \seealso{
 \code{\link[=sced_plot]{sced_plot()}} to plot each participant's scores over time, and \code{vignette("sced")} for a worked example.
