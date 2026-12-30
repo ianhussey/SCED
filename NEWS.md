@@ -1,7 +1,6 @@
 # sced (development version)
 
 * `sced_plot()` has a new option, `stepped_phase_change = TRUE`, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.
-* The documentation now points to the [ggsced](https://CRAN.R-project.org/package=ggsced) package for plots in the style of behaviour analysis journals.
 
 # sced 0.6.0
 
