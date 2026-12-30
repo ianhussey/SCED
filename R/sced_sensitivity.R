@@ -6,7 +6,7 @@
 #'
 #' The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The *p* values and intervals are exact if scores are normally distributed and the assumed value is correct. They come from a t test, so at an autocorrelation of 0 they differ somewhat from the permutation *p* value and bootstrapped interval of `sced_analysis()`. Measurements are treated as evenly spaced, and trends are not modelled.
 #'
-#' For a model that estimates autocorrelation along with trends and the variation between participants, see the [scdhlm](https://jepusto.github.io/scdhlm/) package.
+#' For a model that estimates autocorrelation along with trends and the variation between participants, see [sced_multilevel()].
 #'
 #' @inheritParams sced_analysis
 #' @param autocorrelation Numeric vector of autocorrelations to assume, each between -1 and 1.

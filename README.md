@@ -66,7 +66,9 @@ metafor::forest(meta$model_fit, xlab = "Hedges' g", addpred = TRUE,
 
 The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.
 
-**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). To model autocorrelation, trends, and variation between participants together, use the [scdhlm](https://jepusto.github.io/scdhlm/) package.
+**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). To model autocorrelation, time, and variation between participants together, use `sced_multilevel()`.
+
+**If participants started the intervention at different times**, i.e., in a multiple baseline design, use `sced_multilevel()` and `sced_randomization_test()`. They account for changes over time that would otherwise be mistaken for an effect. See [from two steps to one model](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 
 Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
 
@@ -74,6 +76,7 @@ Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`
 
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
+- [From two steps to one model](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.
 - [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html): how Ruscio's A is combined across participants, and why.
 

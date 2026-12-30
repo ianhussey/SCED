@@ -1,0 +1,62 @@
+test_that("the mean change is recovered, in the units of Score", {
+  set.seed(1)
+  data <- simulate_data(participants = 20, timepoints_a = 15, timepoints_b = 15, cohens_d = 2)
+  data$Score <- 50 + 10 * data$Score
+  result <- sced_multilevel(data)
+  expect_equal(result$effect$estimate, 20, tolerance = 0.1)
+  expect_named(result$participants, c("Participant", "difference", "multilevel"))
+})
+
+test_that("without autocorrelation and with balanced data, the estimate is the mean difference", {
+  set.seed(2)
+  data <- simulate_data(participants = 5, timepoints_a = 10, timepoints_b = 10)
+  result <- sced_multilevel(data, autocorrelation = FALSE)
+  expect_equal(result$effect$estimate, mean(result$participants$difference), tolerance = 1e-4)
+  expect_true(is.na(result$variation$autocorrelation))
+})
+
+test_that("modelling time removes a shared trend in a multiple baseline design", {
+  set.seed(3)
+  data <- do.call(rbind, lapply(1:8, function(i) {
+    make_case(rnorm(4 + i), rnorm(16 - i), participant = i)
+  }))
+  data$Score <- data$Score + 0.5 * data$Timepoint
+  # without time in the model, the trend is mistaken for a change
+  expect_gt(sced_multilevel(data, autocorrelation = FALSE)$effect$estimate, 2)
+  expect_lt(abs(sced_multilevel(data, time = "linear")$effect$estimate), 1)
+  expect_lt(abs(sced_multilevel(data, time = "calendar")$effect$estimate), 1)
+})
+
+test_that("the returned code reproduces the model", {
+  result <- sced_multilevel(simulated_data)
+  data <- as.data.frame(simulated_data)
+  refit <- eval(parse(text = result$code))
+  expect_equal(nlme::fixef(refit)[["ConditionB"]], result$effect$estimate, tolerance = 1e-3)
+})
+
+test_that("unsuitable data are refused", {
+  set.seed(4)
+  same_start <- simulate_data(participants = 4, timepoints_a = 5, timepoints_b = 5)
+  expect_error(sced_multilevel(same_start, time = "calendar"), "different timepoints")
+  expect_error(sced_multilevel(simulate_data(participants = 2)), "three participants")
+})
+
+test_that("the small sample results match pbkrtest and lmerTest", {
+  # from lmerTest::lmer(Score ~ Condition + factor(Timepoint) + (1 + Condition || Participant)) with
+  # Condition coded 0 and 1, and contest1D(ddf = "Kenward-Roger")
+  set.seed(5)
+  data <- as.data.frame(simulated_data)
+  data$Score <- data$Score + rep(rnorm(6), each = 30) + rep(rnorm(6), each = 30) * (data$Condition == "B")
+  data <- data[-c(3, 50, 51, 170), ]
+  effect <- sced_multilevel(data, time = "calendar", autocorrelation = FALSE)$effect
+  expect_equal(effect$estimate, 1.26571, tolerance = 1e-3)
+  expect_equal(effect$se, 0.5254097, tolerance = 1e-3)
+  expect_equal(effect$df, 9.157774, tolerance = 1e-3)
+})
+
+test_that("small sample results are finite at an autocorrelation of 0 and with gaps in time", {
+  data <- as.data.frame(simulated_data)[-c(4, 5, 60), ]
+  effect <- sced_multilevel(data)$effect
+  expect_true(all(is.finite(unlist(effect))))
+  expect_gt(effect$df, 1)
+})

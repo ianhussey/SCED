@@ -6,7 +6,9 @@
 \alias{sced-package}
 \title{sced: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs}
 \description{
-Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscio's (2008) A \doi{10.1037/1082-989X.13.1.19}, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges' g. Effects can be combined across participants with a random effects meta-analysis of Hedges' g, and with the mean Ruscio's A.
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
+Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscio's (2008) A \doi{10.1037/1082-989X.13.1.19}, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges' g. Effects can be combined across participants with a random effects meta-analysis of Hedges' g, and with the mean Ruscio's A. Multiple baseline designs can be analysed with a multilevel model that accounts for changes over time, and with a randomization test (Wampold & Worsham, 1986).
 }
 \details{
 Use \code{\link[=sced_plot]{sced_plot()}} to plot data, \code{\link[=sced_analysis]{sced_analysis()}} to analyse each participant, and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to

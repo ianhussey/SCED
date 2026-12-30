@@ -9,7 +9,9 @@ Description: Plot and analyse data from A-B Single Case Experimental Designs.
     Ruscio's (2008) A <doi:10.1037/1082-989X.13.1.19>, which is also known as the
     Non-overlap of All Pairs or the probability of superiority, and Hedges' g.
     Effects can be combined across participants with a random effects
-    meta-analysis of Hedges' g, and with the mean Ruscio's A.
+    meta-analysis of Hedges' g, and with the mean Ruscio's A. Multiple baseline
+    designs can be analysed with a multilevel model that accounts for changes over
+    time, and with a randomization test (Wampold & Worsham, 1986).
 License: MIT + file LICENSE
 URL: https://github.com/ianhussey/sced, https://ianhussey.github.io/sced/
 BugReports: https://github.com/ianhussey/sced/issues
@@ -24,6 +26,7 @@ Imports:
     gtable,
     janitor,
     metafor,
+    nlme,
     scales,
     stats,
     tibble,
@@ -31,7 +34,6 @@ Imports:
     utils
 Suggests:
     knitr,
-    nlme,
     RProbSup,
     rmarkdown,
     testthat (>= 3.0.0),
