@@ -1,9 +1,8 @@
 # Measures how much of the code is run by the tests. The result is on the summary page of each run.
+# To run it, use the button on the Actions page.
 # It is also sent to codecov.io if the repository has a CODECOV_TOKEN secret.
 on:
-  push:
-    branches: [main, master]
-  pull_request:
+  workflow_dispatch:
 
 name: test-coverage
 
