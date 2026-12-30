@@ -202,6 +202,10 @@ about_table <- function(source, time = NULL) {
              } else {
                "Not included, because the model was not used"
              },
+             "Standardized change" = if (!is.null(time)) {
+               paste("Mean change: divided by the standard deviation between single scores of different people. Each person:",
+                     "divided by the standard deviation of one person's scores")
+             },
              "Effect sizes" = "Each participant's data alone, not adjusted for changes over time. In R: sced_analysis(data)",
              "Direction" = "Positive changes and effect sizes, and Ruscio's A above 0.5, mean that scores were higher in B than in A",
              "Limits" = "These results do not by themselves show that the intervention caused the change",

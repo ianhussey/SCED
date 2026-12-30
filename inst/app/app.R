@@ -299,6 +299,8 @@ server <- function(input, output, session) {
       p(paste0("Positive changes mean that scores were higher in B than in A. From the same multilevel model as the mean",
                " change, ", describe_adjustment(input$time), ".")),
       renderTable(show_table(table, model()$value$effect$se), striped = TRUE),
+      p(class = "text-muted", "The standardized change is the change divided by the standard deviation of one person's scores.",
+        "The one on the mean change screen is divided by the standard deviation between people, so do not compare the two."),
       if (anyNA(table$Change)) note("Changes without a number cannot be separated from time in this design.")
     )
   })
