@@ -1,5 +1,6 @@
 skip_if_not_installed("shiny", "1.7.4")
 skip_if_not_installed("bslib", "0.6.0")
+skip_if_not_installed("writexl")
 
 app <- system.file("app", package = "sced")
 helpers <- new.env()
@@ -124,6 +125,42 @@ test_that("the app explains data that do not fit", {
     # an answer that the new data does not allow is not used
     session$setInputs(time = "calendar", file = upload(same_start()))
     expect_error(model())
+  })
+})
+
+test_that("tables have the results of the package's functions", {
+  data <- staggered()
+  model <- sced_multilevel(data, time = "linear")
+  table <- helpers$person_change_table(model$participants)
+  expect_equal(table$Change, model$participants$adjusted)
+  expect_equal(table[["95% CI, upper"]], model$participants$adjusted_ci_upr)
+
+  results <- sced_analysis(data)
+  shown <- helpers$show_table(helpers$effect_size_table(results))
+  expect_named(shown, c("Participant", "Difference in medians", "Ruscio's A", "Ruscio's A 95% CI", "Hedges' g",
+                        "Hedges' g 95% CI"))
+  expect_equal(shown[["Ruscio's A"]], helpers$format_change(results$ruscios_A, 1))
+
+  shown <- helpers$show_table(data.frame(Participant = c("a", "b"), Change = c(-1.234, NA), `95% CI, lower` = c(-2, NA),
+                                         `95% CI, upper` = c(-0.5, NA), check.names = FALSE), se = 0.3)
+  expect_equal(shown$Change, c("\u22121.23", "\u2013"))
+  expect_equal(shown[["95% CI"]], c("[\u22122.00, \u22120.50]", "\u2013"))
+})
+
+test_that("tables can be downloaded, with or without the model", {
+  shiny::testServer(app, {
+    session$setInputs(file = upload(staggered()))
+    expect_match(output$person_change$html, "First say how to handle time")
+    expect_equal(readxl::excel_sheets(output$save_tables), c("Effect sizes", "About"))
+
+    session$setInputs(time = "calendar")
+    sheets <- c("Mean change", "Each person", "Effect sizes", "Variation", "About")
+    expect_equal(readxl::excel_sheets(output$save_tables), sheets)
+    saved <- readxl::read_excel(output$save_tables, sheet = "Mean change")
+    expect_equal(saved$Change, model()$value$effect$estimate)
+    expect_match(helpers$about_table("x", "calendar")$Description[2], "adjusted for changes at each timepoint")
+    expect_match(output$person_change$html, "same multilevel model")
+    expect_equal(effect_sizes()$value$hedges_g, sced_analysis(data())$hedges_g)
   })
 })
 

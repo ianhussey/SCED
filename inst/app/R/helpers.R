@@ -94,6 +94,14 @@ format_change <- function(x, se) {
   sub("^-", "\u2212", sub("^-(0\\.?0*)$", "\\1", formatC(x, digits = digits, format = "f")))
 }
 
+# How the results of sced_multilevel() account for time
+describe_adjustment <- function(time) {
+  switch(time,
+         calendar = "adjusted for changes at each timepoint that participants shared",
+         linear = "adjusted for a straight trend over time that participants shared",
+         none = "not adjusted for changes over time")
+}
+
 # The model's result in sentences. `effect` is from sced_multilevel()
 describe_effect <- function(effect, time) {
   if (!all(is.finite(c(effect$estimate, effect$ci_lwr, effect$ci_upr)))) {
@@ -104,20 +112,88 @@ describe_effect <- function(effect, time) {
            number(effect$ci_upr), "], p ", sced::format_pval_better(effect$p), "."),
     paste0("On average, scores were ", if (effect$estimate < 0) "lower" else "higher", " in B than in A",
            if (effect$ci_lwr <= 0 && effect$ci_upr >= 0) ", but the interval includes no change", ".",
-           switch(time,
-                  calendar = " This is adjusted for changes at each timepoint that participants shared.",
-                  linear = " This is adjusted for a straight trend over time that participants shared.",
-                  none = "")),
+           if (time != "none") paste0(" This is ", describe_adjustment(time), ".")),
     if (all(is.finite(c(effect$pi_lwr, effect$pi_upr)))) {
       paste0("The change of a new, similar participant would be expected to be between ", number(effect$pi_lwr), " and ",
              number(effect$pi_upr), " points (95% prediction interval). This is a rough guide if there are few participants.")
     })
 }
 
-# The model's estimates of variation, with names that can be read
-describe_variation <- function(variation) {
+# Tables ---------------------------------------------------------------------------------------------------------------
+# Each result has one table with numbers, for the download, which show_table() turns into text for the screen. All
+# changes and effect sizes are positive if scores were higher in B.
+
+# `effect` is from sced_multilevel()
+mean_change_table <- function(effect) {
+  data.frame(Participants = effect$k, Change = effect$estimate, `Standard error` = effect$se, df = effect$df, p = effect$p,
+             `95% CI, lower` = effect$ci_lwr, `95% CI, upper` = effect$ci_upr,
+             `95% prediction interval, lower` = effect$pi_lwr, `95% prediction interval, upper` = effect$pi_upr,
+             check.names = FALSE)
+}
+
+# `participants` is from sced_multilevel()
+person_change_table <- function(participants) {
+  data.frame(Participant = participants$Participant, Change = participants$adjusted,
+             `95% CI, lower` = participants$adjusted_ci_lwr, `95% CI, upper` = participants$adjusted_ci_upr,
+             check.names = FALSE)
+}
+
+# `results` is from sced_analysis()
+effect_size_table <- function(results) {
+  data.frame(Participant = as.character(results$Participant), `Difference in medians` = results$median_difference,
+             `Ruscio's A` = results$ruscios_A,
+             `Ruscio's A 95% CI, lower` = results$ruscios_A_ci_lwr, `Ruscio's A 95% CI, upper` = results$ruscios_A_ci_upr,
+             `Hedges' g` = results$hedges_g,
+             `Hedges' g 95% CI, lower` = results$hedges_g_ci_lwr, `Hedges' g 95% CI, upper` = results$hedges_g_ci_upr,
+             check.names = FALSE)
+}
+
+# `variation` is from sced_multilevel()
+variation_table <- function(variation) {
   data.frame(Variation = c("Between participants, in their baseline (SD)", "Between participants, in their change (SD)",
                            "Within participants, between timepoints (SD)", "Autocorrelation"),
-             Estimate = vapply(unlist(variation[c("sd_baseline", "sd_change", "sd_error", "autocorrelation")]),
-                               function(x) format_change(x, 0.1), character(1)))
+             Estimate = unlist(variation[c("sd_baseline", "sd_change", "sd_error", "autocorrelation")], use.names = FALSE))
+}
+
+# Numbers as text, with each pair of lower and upper limits in one column. Changes have as many decimals as `se` calls
+# for, and other numbers have two.
+show_table <- function(table, se = 1) {
+  number <- function(x, se) {
+    ifelse(is.finite(x), vapply(x, function(value) format_change(value, se), character(1)), "\u2013")
+  }
+  shown <- list()
+  for (column in names(table)) {
+    x <- table[[column]]
+    if (grepl(", upper$", column)) next
+    if (grepl(", lower$", column)) {
+      upper <- table[[sub("lower$", "upper", column)]]
+      digits_from <- if (grepl("^(Ruscio|Hedges)", column)) 1 else se
+      column <- sub(", lower$", "", column)
+      x <- ifelse(is.finite(x) & is.finite(upper), paste0("[", number(x, digits_from), ", ", number(upper, digits_from), "]"),
+                  "\u2013")
+    } else if (column == "p") {
+      x <- sub("^= ", "", sced::format_pval_better(x))
+    } else if (column == "df") {
+      x <- number(x, 1)
+    } else if (is.numeric(x) && column != "Participants") {
+      x <- number(x, if (column %in% c("Change", "Standard error", "Difference in medians")) se else 1)
+    }
+    shown[[column]] <- as.character(x)
+  }
+  as.data.frame(shown, check.names = FALSE, optional = TRUE)
+}
+
+# What someone needs to know to report or repeat the results
+about_table <- function(source, time = NULL) {
+  about <- c("Data" = source,
+             "Mean change, Each person, and Variation" = if (!is.null(time)) {
+               paste0("Multilevel model, ", describe_adjustment(time), ". In R: sced_multilevel(data, time = \"", time, "\")")
+             } else {
+               "Not included, because the model was not used"
+             },
+             "Effect sizes" = "Each participant's data alone, not adjusted for changes over time. In R: sced_analysis(data)",
+             "Direction" = "Positive changes and effect sizes, and Ruscio's A above 0.5, mean that scores were higher in B than in A",
+             "Limits" = "These results do not by themselves show that the intervention caused the change",
+             "sced version" = as.character(utils::packageVersion("sced")))
+  data.frame(Item = names(about), Description = unname(about))
 }

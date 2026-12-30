@@ -39,10 +39,10 @@ my_data <- sced_read("my_data.xlsx")
 
 ## Use the app
 
-If you would rather not write code, open the app. It loads your file, plots each participant, and estimates the mean change across participants. It runs on your computer, and your data is not sent anywhere.
+If you would rather not write code, open the app. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots and tables. It runs on your computer, and your data is not sent anywhere.
 
 ```r
-install.packages(c("shiny", "bslib"))
+install.packages(c("shiny", "bslib", "writexl"))
 
 sced_app()
 ```

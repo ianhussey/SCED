@@ -15,21 +15,24 @@ mean change across participants with a multilevel model and a modified Brinley p
 and the most common options. For anything else, use the functions directly.
 }
 \details{
-The app has three screens:
+The app has four screens:
 \itemize{
 \item \strong{Data:} download the template, and load your file. This uses \code{\link[=sced_template]{sced_template()}} and \code{\link[=sced_read]{sced_read()}}.
 \item \strong{Plot:} each participant's scores over time, from \code{\link[=sced_plot]{sced_plot()}}.
 \item \strong{Mean change:} the model of \code{\link[=sced_multilevel]{sced_multilevel()}} and the plot of \code{\link[=sced_plot_brinley]{sced_plot_brinley()}}. You have to choose how to
 handle changes over time, because this can change the conclusion.
+\item \strong{Each person:} each participant's change from the same model, and the effect sizes of \code{\link[=sced_analysis]{sced_analysis()}}.
 }
+
+Plots can be downloaded as images, and all tables of results as one Excel file.
 
 The app runs on your computer, and your data is not sent anywhere. Press Escape or the stop button in R to close it.
 
-The app needs the shiny and bslib packages, which are not installed with sced:
-\code{install.packages(c("shiny", "bslib"))}.
+The app needs the shiny, bslib, and writexl packages, which are not installed with sced:
+\code{install.packages(c("shiny", "bslib", "writexl"))}.
 }
 \examples{
-\dontshow{if (interactive() && requireNamespace("shiny", quietly = TRUE) && requireNamespace("bslib", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 sced_app()
 \dontshow{\}) # examplesIf}
 }

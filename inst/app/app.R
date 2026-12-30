@@ -69,7 +69,8 @@ ui <- page_navbar(
         checkboxInput("labels", "Label participants", TRUE),
         checkboxInput("scores", "Show every score", FALSE),
         checkboxInput("baseline", "Check for change during the baseline instead", FALSE),
-        downloadButton("save_brinley", "Download plot")
+        downloadButton("save_brinley", "Download plot"),
+        downloadButton("save_tables", "Download tables (Excel)")
       ),
       uiOutput("result"),
       uiOutput("brinley_notes"),
@@ -77,8 +78,22 @@ ui <- page_navbar(
     )
   ),
 
+  nav_panel(
+    "4. Each person", value = "person",
+    h4("Each person's change"),
+    uiOutput("person_change"),
+    h4("Effect sizes, not adjusted for time"),
+    p("These describe each person's data alone. They count any change over time as part of the difference between A and B,",
+      "so they can disagree with the table above."),
+    uiOutput("effect_sizes"),
+    p(class = "text-muted", "Ruscio's A is the probability that a random score from B is higher than one from A, and 0.5 means",
+      "no difference. Hedges' g is the difference in means, in standard deviations of that person's scores."),
+    p("Do not count how many people changed to judge whether there was a change overall. Use the mean change for that."),
+    p(downloadButton("save_tables_too", "Download tables (Excel)"))
+  ),
+
   nav_spacer(),
-  nav_item(a("Website", href = website, target = "_blank"))
+  nav_item(a("Documentation", href = website, target = "_blank"))
 )
 
 server <- function(input, output, session) {
@@ -208,8 +223,9 @@ server <- function(input, output, session) {
         p(strong(text[1])),
         lapply(text[-1], p),
         p("This does not by itself show that the intervention caused the change. See", misuses, "of these designs."),
+        renderTable(show_table(mean_change_table(model()$value$effect), model()$value$effect$se)),
         tags$details(tags$summary("How much participants varied"),
-                     renderTable(describe_variation(model()$value$variation), striped = TRUE))
+                     renderTable(show_table(variation_table(model()$value$variation)), striped = TRUE))
       ))
     )
   })
@@ -242,6 +258,50 @@ server <- function(input, output, session) {
   })
   output$brinley <- renderPlot(brinley()$value, res = 96, alt = paste(
     "Modified Brinley plot. Each point is a participant, and points on the diagonal did not change"))
+
+  # Each person ---------------------------------------------------------------------------------------------------------
+
+  output$person_change <- renderUI({
+    problem <- model_problem(data())
+    if (!is.null(problem)) {
+      return(note(sub("no mean change is shown", "these changes are not shown", problem), type = "warning"))
+    }
+    if (is.null(input$time)) {
+      return(note("First say how to handle time, on the mean change screen. ", actionLink("to_change", "Go there")))
+    }
+    if (!is.null(model()$error)) return(note(model()$error, type = "danger"))
+    table <- person_change_table(model()$value$participants)
+    tagList(
+      p(paste0("Positive changes mean that scores were higher in B than in A. From the same multilevel model as the mean",
+               " change, ", describe_adjustment(input$time), ".")),
+      renderTable(show_table(table, model()$value$effect$se), striped = TRUE),
+      if (anyNA(table$Change)) note("Changes without a number cannot be separated from time in this design.")
+    )
+  })
+  observeEvent(input$to_change, nav_select("screen", "change"))
+
+  effect_sizes <- reactive(collect(sced::sced_analysis(data())))
+  output$effect_sizes <- renderUI({
+    result <- effect_sizes()
+    if (!is.null(result$error)) return(note(result$error, type = "danger"))
+    tagList(renderTable(show_table(effect_size_table(result$value)), striped = TRUE), lapply(result$notes, note))
+  })
+
+  # Downloads of the results --------------------------------------------------------------------------------------------
+
+  tables <- reactive({
+    fit <- if (is.null(model_problem(data())) && !is.null(input$time)) model()$value
+    result <- list(
+      `Mean change` = if (!is.null(fit)) mean_change_table(fit$effect),
+      `Each person` = if (!is.null(fit)) person_change_table(fit$participants),
+      `Effect sizes` = if (!is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
+      Variation = if (!is.null(fit)) variation_table(fit$variation),
+      About = about_table(loaded()$source, if (!is.null(fit)) input$time))
+    result[!vapply(result, is.null, logical(1))]
+  })
+  output$save_tables <- output$save_tables_too <- downloadHandler("sced_results.xlsx", function(file) {
+    writexl::write_xlsx(tables(), file)
+  })
 
   output$save_brinley <- downloadHandler("brinley_plot.png", function(file) {
     ggplot2::ggsave(file, brinley()$value, device = "png", width = 6, height = 6.3, dpi = 300)

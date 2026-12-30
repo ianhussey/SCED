@@ -54,7 +54,8 @@ Suggests:
     shiny (>= 1.7.4),
     SingleCaseES,
     testthat (>= 3.0.0),
-    vdiffr (>= 1.0.0)
+    vdiffr (>= 1.0.0),
+    writexl
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
