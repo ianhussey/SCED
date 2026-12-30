@@ -223,13 +223,13 @@ round(summary(fit)$tTable, 2)
 
 `Time_in_B` is the change in slope. Complicated models need more data than most single case studies have, so add terms because you have a reason to, and report how much the results depend on them.
 
-`summary()` of an nlme model uses degrees of freedom that are too large when there are few participants, so its *p* values are too small. `sced_multilevel()` corrects this with the method of Kenward and Roger (1997). For your own models, the [lmerTest](https://cran.r-project.org/package=lmerTest) package does this for models without autocorrelation.
+`summary()` of an nlme model uses degrees of freedom that are too large when there are few participants, so its *p* values are too small. `sced_multilevel()` corrects this with the method of Kenward and Roger (1997). For your own models, the [lmerTest](https://CRAN.R-project.org/package=lmerTest) package does this for models without autocorrelation.
 
 ## Where to go next
 
-- [lme4](https://cran.r-project.org/package=lme4) is the most widely used package for multilevel models, but cannot model autocorrelation.
-- [glmmTMB](https://cran.r-project.org/package=glmmTMB) can, and also fits models for counts and proportions.
-- [brms](https://cran.r-project.org/package=brms) fits Bayesian models, which suit small numbers of participants if you have good prior information.
+- [lme4](https://CRAN.R-project.org/package=lme4) is the most widely used package for multilevel models, but cannot model autocorrelation.
+- [glmmTMB](https://CRAN.R-project.org/package=glmmTMB) can, and also fits models for counts and proportions.
+- [brms](https://CRAN.R-project.org/package=brms) fits Bayesian models, which suit small numbers of participants if you have good prior information.
 - [scdhlm](https://jepusto.github.io/scdhlm/) is made for single case designs, and calculates effect sizes that are comparable with those of group designs.
 
 # References
