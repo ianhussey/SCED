@@ -1,6 +1,6 @@
 # sced 0.14.0
 
-* `sced_multilevel()` now also returns the mean change as a standardized effect size, with a 95% confidence interval, in the new element `standardized`. It is given in two versions. `"total"` divides by the standard deviation between single scores of different people, and is the counterpart of Cohen's d in a group study. `"within"` divides by the standard deviation of one person's scores, like the Hedges' g of `sced_analysis()`. All other results are unchanged.
+* `sced_multilevel()` now also returns the mean change as a standardized effect size, with a 95% confidence interval, in the new element `standardized`. It is given in two versions. `"total"` divides by the standard deviation between single scores of different people, and is the counterpart of Cohen's d in a group study, and close to d_rm and d_av. `"within"` divides by the standard deviation of one person's scores, like the Hedges' g of `sced_analysis()`. All other results are unchanged.
 * New article, [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html), explains which one to use, reviews what others have recommended, and compares possible denominators and intervals in simulations.
 
 # sced 0.13.0

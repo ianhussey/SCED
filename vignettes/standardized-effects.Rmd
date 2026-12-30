@@ -9,7 +9,7 @@ vignette: >
 
 `sced_multilevel()` estimates the mean change in the units of the scores. To compare studies that used different measures, you need an effect size without units, such as Cohen's d. **The model can provide one. The question is what to divide the change by.**
 
-- **To compare with group studies, use `"total"`.** It divides by how much single scores differ between people. This is the counterpart of Cohen's d.
+- **To compare with group studies, use `"total"`.** It divides by how much single scores differ between people. This is the counterpart of Cohen's d. Among the versions for repeated measures, it is closest to d<sub>rm</sub> and d<sub>av</sub>, and not to d<sub>z</sub>.
 - **To compare with other single case effect sizes, use `"within"`.** It divides by how much one person's scores vary within a phase, like the Hedges' g of `sced_analysis()`.
 - **The two can differ greatly, so always say which one you report.**
 
@@ -85,6 +85,34 @@ c(control_sd = difference / sd(control),
 
 Both are close to the true total value of 0.83, and far from the within value of 1.50. **Comparing a within value with group studies, or with Cohen's cutoffs of 0.2, 0.5, and 0.8, makes a single case study look much better than it is.**
 
+## Is this d<sub>av</sub>, d<sub>rm</sub>, or d<sub>z</sub>?
+
+Studies that measure each person once before and once after an intervention use several versions of Cohen's d (Lakens, 2013). They differ in what they divide the mean change by:
+
+- **d<sub>av</sub>**: the average of the SDs before and after.
+- **d<sub>rm</sub>**: the SD of the change scores, corrected for the correlation between before and after. It is the same as d<sub>av</sub> if the two SDs are equal.
+- **d<sub>z</sub>**: the SD of the change scores, without a correction.
+
+**`"total"` is closest to d<sub>rm</sub>.** This is because of the interval:
+
+- **The estimate is close to both d<sub>av</sub> and d<sub>rm</sub>.** All three divide by an SD of single scores from different people. `"total"` uses the SD in phase A only, which differs little from the others unless people change by very different amounts.
+- **The interval is like that of d<sub>rm</sub>**, if d<sub>rm</sub> is given an interval that takes the correlation between a person's scores into account, and d<sub>av</sub> one that does not. The model compares each person with themselves, so stable differences between people do not make the estimated change less certain. In simulated studies like the example, its standard error was 0.44 whether baselines differed with an SD of 0.5, 1.5, or 3. If the phases had come from different people, it would have been about 0.52, 0.95, and 1.76.
+
+The interval is not identical to one for d<sub>rm</sub>, because it also adjusts for time and autocorrelation, and includes the uncertainty of the SD.
+
+These are the true values for the example, ignoring autocorrelation:
+
+| | One score per person and phase | Average of 10 scores per person and phase |
+|---|---:|---:|
+| d<sub>av</sub> | 0.82 | 0.95 |
+| d<sub>rm</sub> | 0.82 | 0.95 |
+| d<sub>z</sub> | 1.00 | 2.24 |
+| **`"total"`** | **0.83** | **0.83** |
+| `"within"` | 1.50 | 1.50 |
+
+- **`"within"` has no exact counterpart.** Like d<sub>z</sub>, it ignores differences between people. If everyone changes by the same amount, it is √2 times the d<sub>z</sub> of single scores.
+- **Averaging each person's scores first makes effect sizes larger**, above all d<sub>z</sub>, because averages vary less than single scores. The model's versions do not depend on the number of timepoints in this way. Check whether a study averaged its scores before you compare it with `"total"`.
+
 # What others recommend
 
 This question has been discussed for a long time, both for single case designs and for repeated measures in general. **Those who want a counterpart of Cohen's d mostly agree on the total SD.**
@@ -99,6 +127,7 @@ This question has been discussed for a long time, both for single case designs a
 
 **In mixed models and repeated measures more generally:**
 
+- Lakens (2013) explains d<sub>av</sub>, d<sub>rm</sub>, and d<sub>z</sub>, and recommends reporting d<sub>av</sub> or d<sub>rm</sub>, with d<sub>av</sub> for meta-analysis.
 - Jake Westfall's blog post [Five different "Cohen's d" statistics for within-subject designs](https://jakewestfall.org/blog/index.php/2016/03/25/five-different-cohens-d-statistics-for-within-subject-designs/) (2016) shows how far the versions can differ for the same data. He prefers the SD of all responses, ignoring the design, because it can be compared across designs. He argues that versions such as d<sub>z</sub>, or those that use the residual SD (our `"within"`), should not be called Cohen's d. He is also skeptical of standardized effect sizes in general.
 - Westfall, Kenny, and Judd (2014) divide by the square root of the sum of all variances in the model, including those of the effect. Brysbaert and Stevens (2018) explain this for a wider audience.
 - Feingold (2009) showed that effect sizes from different designs agree if all of them use the SD of raw scores, and recommended the SD at baseline for models of change over time. Solomon Kurz's [blog post](https://solomonkurz.netlify.app/blog/2021-04-22-effect-sizes-for-experimental-trials-analyzed-with-multilevel-growth-models-two-of-two/) (2021) works through this in R, and also recommends the baseline SD.
@@ -191,6 +220,8 @@ Hedges, L. V., Pustejovsky, J. E., & Shadish, W. R. (2013). A standardized mean 
 King, S. A., Nylen, B., Enders, O., Wang, L., & Opeoluwa, O. (2024). Examining the impact of design-comparable effect size on the analysis of single-case design in special education. *School Psychology, 39*(6), 601-612. <https://doi.org/10.1037/spq0000628>
 
 Kratochwill, T. R., Horner, R. H., Levin, J. R., Machalicek, W., Ferron, J., & Johnson, A. (2021). Single-case design standards: An update and proposed upgrades. *Journal of School Psychology, 89*, 91-105. <https://doi.org/10.1016/j.jsp.2021.10.006>
+
+Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. *Frontiers in Psychology, 4*, 863. <https://doi.org/10.3389/fpsyg.2013.00863>
 
 Manolov, R., Moeyaert, M., & Fingerhut, J. E. (2022). A priori justification for effect measures in single-case experimental designs. *Perspectives on Behavior Science, 45*(1), 153-186. <https://doi.org/10.1007/s40614-021-00282-2>
 

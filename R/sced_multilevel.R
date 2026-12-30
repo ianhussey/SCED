@@ -40,7 +40,9 @@
 #'
 #' - `"total"` divides by the SD of single scores from different people in phase A, i.e., the variation between
 #' participants and the error combined. **This is the counterpart of Cohen's d in a study that compares groups.** It is
-#' the design-comparable effect size of Pustejovsky, Hedges, and Shadish (2014).
+#' the design-comparable effect size of Pustejovsky, Hedges, and Shadish (2014). Among the versions of Cohen's d for
+#' repeated measures, it is closest to d_rm: the estimate is close to both d_rm and d_av, and the interval makes use of
+#' the fact that each participant is compared with themselves. It is not comparable with d_z.
 #' - `"within"` divides by the SD of the errors only, i.e., how much one participant's scores vary within a phase. This is
 #' the counterpart of the Hedges' g that [sced_analysis()] reports for each participant, and is **not** comparable with
 #' Cohen's d from group studies. It is at least as large as `"total"`, and often much larger.
