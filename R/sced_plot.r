@@ -6,6 +6,7 @@
 #' @param show_MAD_interval If `TRUE`, shade the interval of one median absolute deviation either side of each phase's median.
 #' @param stepped_phase_change If `TRUE`, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the plot: no analysis in this package makes use of the staggered start. Participant labels move to the right of the panels, to leave room for the line. If you add your own facets to the plot, the panels are no longer joined.
 #' @return A ggplot object, which can be modified with ggplot2's functions.
+#' @seealso [sced_plot_brinley()] to compare all participants' changes in one plot.
 #' @export
 #' @examples
 #' sced_plot(data = simulated_data)

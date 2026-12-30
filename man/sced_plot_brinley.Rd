@@ -2,7 +2,7 @@
 % Please edit documentation in R/sced_plot_brinley.R
 \name{sced_plot_brinley}
 \alias{sced_plot_brinley}
-\title{Modified Brinley plot (experimental)}
+\title{Plot all participants' changes in one modified Brinley plot}
 \usage{
 sced_plot_brinley(
   data,
@@ -57,12 +57,12 @@ Plots every participant's phase B score against their phase A score, one point p
 diagonal did not change. Points above it had higher scores in phase B, and points below it had lower scores.
 }
 \details{
-\strong{This function is a prototype. Its arguments and appearance may change.}
-
 The diamond is the mean of the participants' changes, giving each participant equal weight. It is placed at the
 participants' mean phase A score. The vertical line through it is the 95\% confidence interval of the mean change, from
 a one-sample \emph{t} test of the participants' changes. The interval includes zero change if the line crosses the
 diagonal. It is in the units of \code{Score}, so it is not the standardized estimate of \code{\link[=sced_meta_analysis]{sced_meta_analysis()}}.
+It does not account for changes over time that would have happened anyway. If participants started the intervention at
+different times, estimate the effect with \code{\link[=sced_multilevel]{sced_multilevel()}}.
 
 \code{important_change} and \code{significance} answer different questions. The first asks whether a change is large enough to
 matter, and is one distance from the diagonal for everyone, so it is drawn as lines. The second asks whether a
@@ -107,4 +107,7 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 \references{
 Blampied, N. M. (2017). Analyzing therapeutic change using modified Brinley plots: History, construction, and
 interpretation. \emph{Behavior Therapy, 48}(1), 115-127. \doi{10.1016/j.beth.2016.09.002}
+}
+\seealso{
+\code{\link[=sced_plot]{sced_plot()}} to plot each participant's scores over time, and \code{vignette("sced")} for a worked example.
 }
