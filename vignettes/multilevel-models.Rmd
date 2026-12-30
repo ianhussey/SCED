@@ -20,6 +20,8 @@ The reason to take the extra step is that a multilevel model can include other t
 library(sced)
 ```
 
+The examples use data that is included in the package. For your own, fill in the Excel template and load it, as `vignette("enter-your-data")` explains.
+
 # The same analysis in one model
 
 Here are the two steps, in their simplest form. First, calculate the difference between phases for each participant in the example data. Then average the differences.

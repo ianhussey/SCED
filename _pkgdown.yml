@@ -8,14 +8,19 @@ home:
 
 navbar:
   structure:
-    left: [intro, articles, reference, news]
+    left: [data, intro, articles, reference, news]
     right: [search, github]
+  components:
+    data:
+      text: Enter your data
+      href: articles/enter-your-data.html
 
 articles:
 - title: Articles
   navbar: ~
   contents:
   - uses-and-misuses
+  - enter-your-data
   - multilevel-models
   - analytic-choices
   - pooling-ruscios-a

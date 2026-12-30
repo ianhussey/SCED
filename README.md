@@ -19,20 +19,27 @@ sced is an R package to plot, analyse, and meta-analyse data from Single Case Ex
 remotes::install_github("ianhussey/sced")
 ```
 
-## Usage
+## Enter your data
 
-Data needs one row per participant per timepoint, with the columns `Participant`, `Timepoint`, `Score`, and `Condition` ("A" or "B"). The package includes an example, `simulated_data`.
-
-To enter your own data, save an Excel template, fill it in, and load it:
+**[Download the Excel template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx)**, or save a copy from R:
 
 ```r
 library(sced)
 
 sced_template("my_data.xlsx")
+```
+
+Fill it in with one row per participant per timepoint, save it, and load it:
+
+```r
 my_data <- sced_read("my_data.xlsx")
 ```
 
-You can also [download the template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx).
+`sced_read()` checks the data, and tells you which rows to look at if something is wrong. See [enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html) for a guide.
+
+## Usage
+
+These examples use data that is included in the package, `simulated_data`. Use `my_data` instead for your own.
 
 Plot each participant, as above:
 
@@ -84,6 +91,7 @@ Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`
 ## Which page do I need?
 
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
+- [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.

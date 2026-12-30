@@ -2,7 +2,7 @@
 
 The first version prepared for CRAN. Results are unchanged.
 
-* New functions to get your data into R. `sced_template()` saves an Excel or .csv template to fill in. `sced_read()` loads and checks the file, and says which rows to look at if something is wrong.
+* New functions to get your data into R. `sced_template()` saves an Excel or .csv template to fill in. `sced_read()` loads and checks the file, and says which rows to look at if something is wrong. A new article, [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html), is a guide for people who are new to R.
 * New function `sced_multilevel()` fits one multilevel model to all participants. It can include a shared trend, or a shared level for each timepoint, which makes use of the staggered starts of a multiple baseline design. It returns the code of the model, so that you can extend it.
 * New function `sced_randomization_test()` tests for an effect in multiple baseline studies in which participants were randomly assigned to their starts. It needs no assumptions about trends or autocorrelation.
 * New article, [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html), introduces multilevel models to users of the two step analysis.

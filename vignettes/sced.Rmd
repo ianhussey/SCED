@@ -18,40 +18,31 @@ This vignette works through an analysis from raw data to a meta-analysis. Before
 library(sced)
 ```
 
-# Format your data
+# Enter your data
 
-Data must have one row per participant per timepoint, with these four columns:
+**[Download the Excel template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx)**, or save a copy with `sced_template()`. Fill it in, save it, and load it with `sced_read()`:
+
+```{r eval=FALSE}
+sced_template("my_data.xlsx")
+
+# once you have filled it in
+my_data <- sced_read("my_data.xlsx")
+```
+
+`vignette("enter-your-data")` explains each step.
+
+Data has one row per participant per timepoint, with these four columns:
 
 - `Participant`: an identifier.
 - `Timepoint`: a number that orders the measurements within a participant.
 - `Score`: the dependent variable, as a number.
 - `Condition`: "A" before the intervention and "B" after it.
 
-The package includes an example dataset, `simulated_data`.
+The rest of this example uses a dataset that is included in the package, `simulated_data`. Use `my_data` in its place for your own.
 
 ```{r}
 head(simulated_data)
 ```
-
-## Load your data
-
-If you are new to R, the easiest way is to fill in a template. This saves an empty Excel file to your working directory, and shows you where that is:
-
-```{r eval=FALSE}
-sced_template("my_data.xlsx")
-```
-
-You can also [download the template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx) without using R. It includes instructions and an example.
-
-Enter your data in Excel, save the file, and load it:
-
-```{r eval=FALSE}
-my_data <- sced_read("my_data.xlsx")
-```
-
-If R cannot find the file, use `sced_read(file.choose())` to pick it in a window. `sced_read()` also checks the data, and if something is wrong it tells you which rows to look at. It can read any Excel or .csv file that has these four columns.
-
-Use `my_data` in place of `simulated_data` in the rest of this example.
 
 # Plot each participant
 
