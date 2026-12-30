@@ -20,6 +20,7 @@ articles:
   navbar: ~
   contents:
   - uses-and-misuses
+  - plan-a-study
   - enter-your-data
   - multilevel-models
   - abab
@@ -58,7 +59,10 @@ reference:
   contents:
   - ruscios_A_boot
 - title: Planning and example data
+  desc: Assign starts, and check a design before you run it
   contents:
+  - sced_assign_starts
+  - sced_power
   - power_meta
   - simulate_data
   - simulated_data

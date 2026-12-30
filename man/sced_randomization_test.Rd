@@ -63,5 +63,6 @@ sced_randomization_test(simulated_data)
 Wampold, B. E., & Worsham, N. L. (1986). Randomization tests for multiple-baseline designs. \emph{Behavioral Assessment, 8}(2), 135-143.
 }
 \seealso{
+\code{\link[=sced_assign_starts]{sced_assign_starts()}} to randomly assign participants to starts, \code{\link[=sced_power]{sced_power()}} to plan the study, and
 \code{\link[=sced_multilevel]{sced_multilevel()}} to estimate the size of the effect.
 }

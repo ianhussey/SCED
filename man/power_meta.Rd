@@ -52,3 +52,6 @@ power_meta(yi = 1, ni = 15, k = 6, heterogeneity_ratio = 1)
 \references{
 Valentine, J. C., Pigott, T. D., & Rothstein, H. R. (2010). How many studies do you need? A primer on statistical power for meta-analysis. \emph{Journal of Educational and Behavioral Statistics, 35}(2), 215-247. \doi{10.3102/1076998609346961}
 }
+\seealso{
+\code{\link[=sced_power]{sced_power()}} for the power of the multilevel model and the randomization test, which account for changes over time.
+}

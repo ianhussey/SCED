@@ -17,6 +17,7 @@
 #' @param alpha Two-sided significance level.
 #' @param test `"knha"` for the Knapp-Hartung test, or `"z"`. This should match the `test` used in `sced_meta_analysis()`.
 #' @return Statistical power (1 - beta): the probability of a significant result given the parameters.
+#' @seealso [sced_power()] for the power of the multilevel model and the randomization test, which account for changes over time.
 #' @references Valentine, J. C., Pigott, T. D., & Rothstein, H. R. (2010). How many studies do you need? A primer on statistical power for meta-analysis. *Journal of Educational and Behavioral Statistics, 35*(2), 215-247. \doi{10.3102/1076998609346961}
 #' @export
 #' @examples

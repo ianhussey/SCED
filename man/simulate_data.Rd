@@ -10,21 +10,30 @@ simulate_data(
   timepoints_b = 15,
   cohens_d = 1.5,
   autocorrelation = 0,
-  design = "AB"
+  design = "AB",
+  trend = 0,
+  sd_baseline = 0,
+  sd_effect = 0
 )
 }
 \arguments{
 \item{participants}{Number of participants.}
 
-\item{timepoints_a}{Number of timepoints in each phase A.}
+\item{timepoints_a}{Number of timepoints in each phase A. Either one number, or one per participant, e.g., for the staggered starts of a multiple baseline design.}
 
-\item{timepoints_b}{Number of timepoints in each phase B.}
+\item{timepoints_b}{Number of timepoints in each phase B. Either one number, or one per participant.}
 
-\item{cohens_d}{The true effect size, which is the same for all participants. The default of 1.5 corresponds to a Ruscio's A of about .86.}
+\item{cohens_d}{The true effect size, i.e., the mean across participants if \code{sd_effect} is not 0. The default of 1.5 corresponds to a Ruscio's A of about .86.}
 
 \item{autocorrelation}{Correlation between the errors of adjacent timepoints (first order autoregressive), between -1 and 1. The default of 0 means that timepoints are independent.}
 
 \item{design}{The order of the phases, starting with A and alternating, e.g., \code{"AB"}, \code{"ABA"}, or \code{"ABAB"}. The effect is the same in every phase B, and wears off at once.}
+
+\item{trend}{Change per timepoint that happens regardless of the intervention, such as natural recovery. The same for all participants.}
+
+\item{sd_baseline}{Standard deviation of the baseline level between participants. The default of 0 means that all have the same level.}
+
+\item{sd_effect}{Standard deviation of the true effect between participants. The default of 0 means that all have the same effect.}
 }
 \value{
 A tibble with the columns \code{Timepoint}, \code{Score}, \code{Participant}, and \code{Condition}, in the format required by \code{\link[=sced_analysis]{sced_analysis()}} and \code{\link[=sced_plot]{sced_plot()}}.
@@ -32,10 +41,17 @@ A tibble with the columns \code{Timepoint}, \code{Score}, \code{Participant}, an
 \description{
 Simulates normally distributed scores with a standard deviation of 1 within each phase, and a mean that is \code{cohens_d} higher in condition B than in condition A.
 }
+\details{
+All effects are in units of the standard deviation of one participant's scores within a phase. To use the simulated data to plan a study, see \code{\link[=sced_power]{sced_power()}}.
+}
 \examples{
 set.seed(42)
 simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, cohens_d = 1.5)
 
 # the intervention is withdrawn and reintroduced
 sced_plot(simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, design = "ABAB"))
+
+# a multiple baseline study, in which everyone also slowly recovers
+sced_plot(simulate_data(participants = 3, timepoints_a = c(5, 8, 11), timepoints_b = c(15, 12, 9),
+                        trend = 0.05, sd_baseline = 1, sd_effect = 0.5))
 }
