@@ -11,7 +11,7 @@ around a mean across participants. The change is in the units of Score."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@ whole number timepoints. Gaps between timepoints are taken into account.</p></dd
 <dd><p>Data frame with the mean change from phase A to phase B, in the units of <code>Score</code>, its standard error, degrees of freedom, <em>p</em> value, 95% confidence interval (<code>ci_lwr</code>, <code>ci_upr</code>), and 95% prediction interval (<code>pi_lwr</code>, <code>pi_upr</code>). See the section on the prediction interval.</p></dd>
 
 <dt>standardized</dt>
-<dd><p>Data frame with the standardized mean change and its 95% confidence interval (<code>ci_lwr</code>, <code>ci_upr</code>), with one row per <code>denominator</code>: <code>"total"</code> and <code>"within"</code>. <code>sd</code> is the standard deviation that the change was divided by, in the units of <code>Score</code>, and <code>sd_df</code> its approximate degrees of freedom. See the section on the standardized change.</p></dd>
+<dd><p>Data frame with the standardized mean change, its 95% confidence interval (<code>ci_lwr</code>, <code>ci_upr</code>), and its 95% prediction interval (<code>pi_lwr</code>, <code>pi_upr</code>), with one row per <code>denominator</code>: <code>"total"</code> and <code>"within"</code>. <code>sd</code> is the standard deviation that the change was divided by, in the units of <code>Score</code>, and <code>sd_df</code> its approximate degrees of freedom. See the section on the standardized change.</p></dd>
 
 <dt>participants</dt>
 <dd><p>Data frame with each participant's means and change, in the units of <code>Score</code>. <code>mean_A</code> and <code>mean_B</code> are the means of their scores in each condition. <code>adjusted_mean_B</code> is <code>mean_A</code> plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. <code>difference</code> is <code>mean_B</code> minus <code>mean_A</code>, which is not adjusted for time. <code>adjusted</code> is their own change with its 95% confidence interval (<code>adjusted_ci_lwr</code>, <code>adjusted_ci_upr</code>), adjusted for time as set by <code>time</code>, and for autocorrelation. It is <code>NA</code> if the design cannot separate it from time. <code>standardized</code> is the same change divided by the standard deviation of the errors, with its 95% confidence interval (<code>standardized_ci_lwr</code>, <code>standardized_ci_upr</code>). <code>multilevel</code> is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.</p></dd>
@@ -169,7 +169,9 @@ the fact that each participant is compared with themselves. It is not comparable
 the counterpart of the Hedges' g that <code><a href="sced_analysis.html">sced_analysis()</a></code> reports for each participant, and is <strong>not</strong> comparable with
 Cohen's d from group studies. It is at least as large as <code>"total"</code>, and often much larger.</p></li>
 </ul><p>Always report which one you used. Both have Hedges' correction for small samples. Their intervals combine those of
-the change and of the SD (Donner &amp; Zou, 2012), so they include zero exactly when the interval of the change does. The
+the change and of the SD (Donner &amp; Zou, 2012), so they include zero exactly when the interval of the change does.
+The prediction interval is calculated in the same way from that of the change. It is where the true change of a new
+participant, divided by the same SD, would be expected to be, and is as rough with few participants. The
 article <a href="https://ianhussey.github.io/sced/articles/standardized-effects.html">Standardized effects from the multilevel model</a>
 explains the choice and reports simulations.</p>
     </div>
@@ -221,9 +223,9 @@ designs: A general modeling framework. <em>Journal of Educational and Behavioral
 <span class="r-out co"><span class="r-pr">#&gt;</span>    pi_upr</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 2.20977</span>
 <span class="r-in"><span><span class="va">multilevel</span><span class="op">$</span><span class="va">standardized</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   denominator estimate    ci_lwr   ci_upr       sd    sd_df</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       total 1.251556 0.5846311 1.958486 1.000776 138.9019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      within 1.251573 0.5846289 1.958722 1.000733 138.1483</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   denominator estimate    ci_lwr   ci_upr    pi_lwr   pi_upr       sd    sd_df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       total 1.251556 0.5846311 1.958486 0.3077859 2.236685 1.000776 138.9019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      within 1.251573 0.5846289 1.958722 0.3077937 2.236922 1.000733 138.1483</span>
 <span class="r-in"><span><span class="va">multilevel</span><span class="op">$</span><span class="va">participants</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Participant     mean_A   mean_B adjusted_mean_B difference  adjusted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1           1  0.4060000 1.545000       0.9598581     1.1390 0.5538581</span>

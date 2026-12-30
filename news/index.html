@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,13 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.18.0" id="sced-0180">sced 0.18.0<a class="anchor" aria-label="anchor" href="#sced-0180"></a></h2>
+<ul><li>New function <code><a href="../reference/sced_app.html">sced_app()</a></code> opens an app for people who would rather not write code. It loads and checks a file, plots each participant with <code><a href="../reference/sced_plot.html">sced_plot()</a></code>, and estimates the mean change with <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code>. You have to say how to handle changes over time, because this can change the conclusion. It also shows each participant’s change. Plots can be downloaded as images, and tables as .csv files. A Quarto document with the R code for the same results can be downloaded too. The app needs the shiny, bslib, and zip packages, which are optional. No existing estimates have changed.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> and <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> now draw phase B means either adjusted for time or not, and never both. The default is the multilevel model’s, adjusted as set by <code>time</code>. Previously, the unadjusted means were added as dashed grey lines and hollow points. To see those instead, use <code>sced_plot(level = "mean")</code> and <code>sced_plot_brinley(time = "none")</code>.</li>
+<li>The standardized changes in <code>sced_multilevel()$standardized</code> now also have a 95% prediction interval (<code>pi_lwr</code>, <code>pi_upr</code>): where the true change of a new participant, divided by the same standard deviation, would be expected to be.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.17.0" id="sced-0170">sced 0.17.0<a class="anchor" aria-label="anchor" href="#sced-0170"></a></h2>
 <ul><li>The <code>participants</code> of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> now include each participant’s standardized change with its 95% confidence interval (<code>standardized</code>, <code>standardized_ci_lwr</code>, <code>standardized_ci_upr</code>). It is their time-adjusted change divided by the within-participant standard deviation from the same model, so it is the model’s counterpart of Hedges’ g.</li>

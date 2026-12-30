@@ -89,8 +89,8 @@ Each panel is a participant, and vertical dotted lines mark the start of
 the intervention. Blue lines are the participant’s mean in phase A, and
 their mean in phase B, adjusted for time. The shaded area is the 95%
 confidence interval of their change. If it includes the thin blue line,
-which continues the phase A mean, the interval includes no change.
-Dashed grey lines are the phase B means before the adjustment.
+which continues the phase A mean, the interval includes no change. Use
+`level = "mean"` to draw the means without the adjustment.
 
 ``` r
 
@@ -179,9 +179,9 @@ multilevel$standardized |>
   round_df(2)
 ```
 
-    ##   denominator estimate ci_lwr ci_upr sd  sd_df
-    ## 1       total     1.25   0.58   1.96  1 138.90
-    ## 2      within     1.25   0.58   1.96  1 138.15
+    ##   denominator estimate ci_lwr ci_upr pi_lwr pi_upr sd  sd_df
+    ## 1       total     1.25   0.58   1.96   0.31   2.24  1 138.90
+    ## 2      within     1.25   0.58   1.96   0.31   2.24  1 138.15
 
 There are two versions, so say which one you report. `"total"` divides
 by how much scores vary between and within people, and can be compared
@@ -201,8 +201,9 @@ mean change, and the black line through it is its 95% confidence
 interval. The dashed line is its 95% prediction interval, which is where
 the change of a new, similar participant would be expected to be. The
 grey lines are the 95% confidence intervals of each participant’s own
-change. Hollow points are the phase B means before the adjustment for
-time. An interval includes no change if it crosses the diagonal.
+change. The points and intervals are adjusted for time, in the same way
+as the mean change. An interval includes no change if it crosses the
+diagonal.
 
 ``` r
 
@@ -224,7 +225,7 @@ sced_plot_brinley(simulated_data, model = multilevel, improvement = "higher",
 ```
 
 ![The same plot with areas shaded for improvement and deterioration of
-more than 1 point. Four filled points are in the improvement area, and
+more than 1 point. Four black points are in the improvement area, and
 two are between the
 lines.](sced_files/figure-html/unnamed-chunk-12-1.png)
 

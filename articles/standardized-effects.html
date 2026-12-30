@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,9 +116,9 @@ levels differ with an SD of 1.5.</p>
 <span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">data</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="va">standardized</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##   denominator estimate ci_lwr ci_upr   sd sd_df</span></span>
-<span><span class="co">## 1       total     0.76   0.28   1.54 1.97  8.42</span></span>
-<span><span class="co">## 2      within     1.60   0.65   2.66 1.02 59.69</span></span></code></pre>
+<pre><code><span><span class="co">##   denominator estimate ci_lwr ci_upr pi_lwr pi_upr   sd sd_df</span></span>
+<span><span class="co">## 1       total     0.76   0.28   1.54  -0.04   1.91 1.97  8.42</span></span>
+<span><span class="co">## 2      within     1.60   0.65   2.66  -0.09   3.40 1.02 59.69</span></span></code></pre>
 <p>It is the same change in both rows. Compared with the differences
 between people, it is 0.76, 95% CI [0.28, 1.54]. Compared with how much
 one person varies, it is 1.60, 95% CI [0.65, 2.66]. The true values are

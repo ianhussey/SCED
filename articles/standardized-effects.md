@@ -39,9 +39,9 @@ model <- sced_multilevel(data, time = "calendar")
 round_df(model$standardized, 2)
 ```
 
-    ##   denominator estimate ci_lwr ci_upr   sd sd_df
-    ## 1       total     0.76   0.28   1.54 1.97  8.42
-    ## 2      within     1.60   0.65   2.66 1.02 59.69
+    ##   denominator estimate ci_lwr ci_upr pi_lwr pi_upr   sd sd_df
+    ## 1       total     0.76   0.28   1.54  -0.04   1.91 1.97  8.42
+    ## 2      within     1.60   0.65   2.66  -0.09   3.40 1.02 59.69
 
 It is the same change in both rows. Compared with the differences
 between people, it is 0.76, 95% CI \[0.28, 1.54\]. Compared with how

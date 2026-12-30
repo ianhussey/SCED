@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,8 +155,9 @@ describe how much scores changed, and cannot show why.</p>
 of the intervention. Blue lines are the participant’s mean in phase A,
 and their mean in phase B, adjusted for time. The shaded area is the 95%
 confidence interval of their change. If it includes the thin blue line,
-which continues the phase A mean, the interval includes no change.
-Dashed grey lines are the phase B means before the adjustment.</p>
+which continues the phase A mean, the interval includes no change. Use
+<code>level = "mean"</code> to draw the means without the
+adjustment.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span>, model <span class="op">=</span> <span class="va">multilevel</span><span class="op">)</span></span></code></pre></div>
 <p><img src="sced_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="One panel per participant, with scores over time. Blue lines mark the mean of each phase, which is higher in phase B for all six. The shaded intervals of participants 1 and 4 include their phase A mean." width="576"></p>
@@ -302,9 +303,9 @@ standardized mean change from the same model:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">multilevel</span><span class="op">$</span><span class="va">standardized</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##   denominator estimate ci_lwr ci_upr sd  sd_df</span></span>
-<span><span class="co">## 1       total     1.25   0.58   1.96  1 138.90</span></span>
-<span><span class="co">## 2      within     1.25   0.58   1.96  1 138.15</span></span></code></pre>
+<pre><code><span><span class="co">##   denominator estimate ci_lwr ci_upr pi_lwr pi_upr sd  sd_df</span></span>
+<span><span class="co">## 1       total     1.25   0.58   1.96   0.31   2.24  1 138.90</span></span>
+<span><span class="co">## 2      within     1.25   0.58   1.96   0.31   2.24  1 138.15</span></span></code></pre>
 <p>There are two versions, so say which one you report.
 <code>"total"</code> divides by how much scores vary between and within
 people, and can be compared with Cohen’s d from group studies.
@@ -324,8 +325,9 @@ mean change, and the black line through it is its 95% confidence
 interval. The dashed line is its 95% prediction interval, which is where
 the change of a new, similar participant would be expected to be. The
 grey lines are the 95% confidence intervals of each participant’s own
-change. Hollow points are the phase B means before the adjustment for
-time. An interval includes no change if it crosses the diagonal.</p>
+change. The points and intervals are adjusted for time, in the same way
+as the mean change. An interval includes no change if it crosses the
+diagonal.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, model <span class="op">=</span> <span class="va">multilevel</span><span class="op">)</span></span></code></pre></div>
 <p><img src="sced_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Modified Brinley plot. All six participants and the mean change are above the diagonal. The intervals of participants 1 and 4 cross it." width="480"></p>
@@ -335,7 +337,7 @@ to matter. Choose this amount before you see the results.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, model <span class="op">=</span> <span class="va">multilevel</span>, improvement <span class="op">=</span> <span class="st">"higher"</span>,</span>
 <span>                  important_change <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sced_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four filled points are in the improvement area, and two are between the lines." width="480"></p>
+<p><img src="sced_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four black points are in the improvement area, and two are between the lines." width="480"></p>
 <p>Both plots can also fit the model themselves. Without
 <code>model</code>, set <code>time</code> in the same way as in
 <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>.</p>

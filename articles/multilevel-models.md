@@ -195,22 +195,31 @@ effects |>
 | linear   |   6 |    -0.06 | 0.34 | 28.59 | = .8709 |  -0.74 |   0.63 |  -0.92 |   0.81 |
 | calendar |   6 |     0.07 | 0.34 | 26.16 | = .8371 |  -0.63 |   0.77 |  -0.81 |   0.95 |
 
-A modified Brinley plot shows the difference. Each point is a
-participant, and points on the diagonal did not change. The
-participants’ scores did rise, so the hollow points, which show their
-means as they were, are above the diagonal. The filled points and the
-diamond are adjusted for time. They are scattered around the diagonal,
-and all of the intervals cross it.
+Modified Brinley plots show the difference. Each point is a participant,
+and points on the diagonal did not change. The participants’ scores did
+rise, so without an adjustment for time, the points are above the
+diagonal:
+
+``` r
+
+sced_plot_brinley(recovery, time = "none")
+```
+
+![Modified Brinley plot, not adjusted for time. All participants and the
+mean change are above the
+diagonal.](multilevel-models_files/figure-html/unnamed-chunk-12-1.png)
+
+Adjusted for time, the points are scattered around the diagonal, and all
+of the intervals cross it:
 
 ``` r
 
 sced_plot_brinley(recovery, time = "calendar")
 ```
 
-![Modified Brinley plot. All participants' unadjusted means are above
-the diagonal, but their time-adjusted changes are scattered around it,
-and all intervals cross
-it.](multilevel-models_files/figure-html/unnamed-chunk-12-1.png)
+![Modified Brinley plot. The participants' time-adjusted changes are
+scattered around the diagonal, and all intervals cross
+it.](multilevel-models_files/figure-html/unnamed-chunk-13-1.png)
 
 Once time is in the model, there is no longer evidence of an effect.
 This works because at most timepoints, some participants have started
@@ -243,7 +252,7 @@ to leave time out.
 
 ## One participant’s change
 
-The filled points in the plot above are in the model’s `participants`,
+The black points in the plot above are in the model’s `participants`,
 with their 95% intervals:
 
 ``` r

@@ -48,7 +48,9 @@ included dataset
 [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
 shows the format that data must be in. See
 [`vignette("sced")`](https://ianhussey.github.io/sced/articles/sced.md)
-for a worked example.
+for a worked example, or use
+[`sced_app()`](https://ianhussey.github.io/sced/reference/sced_app.md)
+to plot and analyse data without writing code.
 
 ## See also
 

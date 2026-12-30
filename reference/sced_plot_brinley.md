@@ -177,8 +177,7 @@ diamond and the participants' points are both adjusted for time. Each
 point is drawn at the participant's phase A mean plus their adjusted
 change, which is `adjusted` in the `participants` of
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
-Hollow points show the means of phase B as they were. The gap between
-the two is what the model attributes to time.
+To draw the means of phase B as they were, use `time = "none"`.
 
 Do not count how many participants' intervals exclude zero change to
 judge whether there was a change overall, as this is vote counting. Use

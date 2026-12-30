@@ -9,7 +9,7 @@ diagonal did not change. Points above it had higher scores in phase B, and point
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -177,8 +177,8 @@ adjusted for time in the same way as the diamond. All of these lines are read in
 <p><strong>If participants started the intervention at different times, set <code>time</code>.</strong> Without it, anything that changes
 everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the
 diamond and the participants' points are both adjusted for time. Each point is drawn at the participant's phase A mean
-plus their adjusted change, which is <code>adjusted</code> in the <code>participants</code> of <code><a href="sced_multilevel.html">sced_multilevel()</a></code>. Hollow points show the
-means of phase B as they were. The gap between the two is what the model attributes to time.</p>
+plus their adjusted change, which is <code>adjusted</code> in the <code>participants</code> of <code><a href="sced_multilevel.html">sced_multilevel()</a></code>. To draw the
+means of phase B as they were, use <code>time = "none"</code>.</p>
 <p>Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 is vote counting. Use the diamond and its interval. See the section on <em>p</em> values in <code><a href="sced_analysis.html">sced_analysis()</a></code>.</p>
     </div>

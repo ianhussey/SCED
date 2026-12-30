@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,15 +289,18 @@ shape.</li>
 </tr>
 </tbody>
 </table>
-<p>A modified Brinley plot shows the difference. Each point is a
+<p>Modified Brinley plots show the difference. Each point is a
 participant, and points on the diagonal did not change. The
-participants’ scores did rise, so the hollow points, which show their
-means as they were, are above the diagonal. The filled points and the
-diamond are adjusted for time. They are scattered around the diagonal,
-and all of the intervals cross it.</p>
+participants’ scores did rise, so without an adjustment for time, the
+points are above the diagonal:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">recovery</span>, time <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multilevel-models_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Modified Brinley plot, not adjusted for time. All participants and the mean change are above the diagonal." width="480"></p>
+<p>Adjusted for time, the points are scattered around the diagonal, and
+all of the intervals cross it:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">recovery</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multilevel-models_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Modified Brinley plot. All participants' unadjusted means are above the diagonal, but their time-adjusted changes are scattered around it, and all intervals cross it." width="480"></p>
+<p><img src="multilevel-models_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="Modified Brinley plot. The participants' time-adjusted changes are scattered around the diagonal, and all intervals cross it." width="480"></p>
 <p>Once time is in the model, there is no longer evidence of an effect.
 This works because at most timepoints, some participants have started
 the intervention and others have not. If the intervention matters, those
@@ -331,9 +334,9 @@ to leave time out.</p>
 <div class="section level2">
 <h2 id="one-participants-change">One participant’s change<a class="anchor" aria-label="anchor" href="#one-participants-change"></a>
 </h2>
-<p>The filled points in the plot above are in the model’s
+<p>The black points in the plot above are in the model’s
 <code>participants</code>, with their 95% intervals:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">recovery</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span><span class="op">$</span><span class="va">participants</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"difference"</span>, <span class="st">"adjusted"</span>, <span class="st">"adjusted_ci_lwr"</span>,</span>
 <span>                                                           <span class="st">"adjusted_ci_upr"</span>, <span class="st">"multilevel"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -487,7 +490,7 @@ difference who started when. <code><a href="../reference/sced_randomization_test
 moves participants to each other’s starts in every possible way, and
 checks whether the actual assignment gives an unusually large
 change.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_randomization_test.html">sced_randomization_test</a></span><span class="op">(</span><span class="va">recovery</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="va">test</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   k starts mean_difference expected_difference assignments exact     p</span></span>
@@ -623,7 +626,7 @@ time is in the model.</p>
 </h2>
 <p><code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> is meant as a first step. It returns
 the code of its model, which uses the nlme package:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="va">code</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## nlme::lme(Score ~ Condition,</span></span>
 <span><span class="co">##           random = list(Participant = nlme::pdDiag(~ Condition)),</span></span>
@@ -645,7 +648,7 @@ correlated.</li>
 <p>You can copy this code and change it. For example, this version lets
 the slope over time change when phase B starts, to describe an effect
 that builds up:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
 <span><span class="va">data</span><span class="op">$</span><span class="va">Participant</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">Participant</span><span class="op">)</span></span>
 <span></span>

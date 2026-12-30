@@ -20,8 +20,7 @@ B](reference/figures/plot.png)
 Dotted lines mark the start of the intervention. Blue lines are each
 participant’s mean in phase A, and their mean in phase B, adjusted for
 time with a multilevel model. If the shaded 95% confidence interval
-includes the thin line, it includes no change. Dashed lines are the
-phase B means without the adjustment.*
+includes the thin line, it includes no change.*
 
 ## Installation
 
@@ -58,6 +57,20 @@ wrong. See [enter your
 data](https://ianhussey.github.io/sced/articles/enter-your-data.html)
 for a guide.
 
+## Use the app
+
+If you would rather not write code, open the app. It loads your file,
+plots each participant, and estimates the mean change across
+participants. You can download the plots and tables. It runs on your
+computer, and your data is not sent anywhere.
+
+``` r
+
+install.packages(c("shiny", "bslib", "zip"))
+
+sced_app()
+```
+
 ## Usage
 
 These examples use data that is included in the package,
@@ -86,10 +99,9 @@ sced_plot(simulated_data, model = multilevel)
 Compare all participants in one modified Brinley plot. Each point is a
 participant, and points on the diagonal did not change. The diamond is
 the mean change and its 95% confidence interval. The dashed line is the
-95% prediction interval, for the change of a new participant. The filled
-points and grey lines are each participant’s own change and its
-interval. Hollow points are their phase B means without the adjustment
-for time:
+95% prediction interval, for the change of a new participant. The points
+and grey lines are each participant’s own change and its interval, also
+adjusted for time:
 
 ``` r
 
@@ -296,7 +308,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.17.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.18.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 
@@ -314,6 +326,8 @@ Get your data into R
   : Save a template to enter your data in
 - [`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md)
   : Load your data from an Excel or .csv file
+- [`sced_app()`](https://ianhussey.github.io/sced/reference/sced_app.md)
+  : Open the app, to plot and analyse data without writing code
 
 ## Analysis
 

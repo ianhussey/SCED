@@ -8,6 +8,8 @@ Get your data into R
   : Save a template to enter your data in
 - [`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md)
   : Load your data from an Excel or .csv file
+- [`sced_app()`](https://ianhussey.github.io/sced/reference/sced_app.md)
+  : Open the app, to plot and analyse data without writing code
 
 ## Analysis
 

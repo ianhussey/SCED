@@ -74,6 +74,18 @@ You do not have to use the template.
 loads any Excel or .csv file that has these four columns, including .csv
 files with semicolons and decimal commas.
 
+## Or use the app
+
+You can also load the file, plot it, and analyse it without writing any
+more code. This opens an app on your computer:
+
+``` r
+
+install.packages(c("shiny", "bslib", "zip"))
+
+sced_app()
+```
+
 ## Check it
 
 Plot your data, to see that it is what you expect:

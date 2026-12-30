@@ -69,12 +69,12 @@ A list with the following elements.
 
 - standardized:
 
-  Data frame with the standardized mean change and its 95% confidence
-  interval (`ci_lwr`, `ci_upr`), with one row per `denominator`:
-  `"total"` and `"within"`. `sd` is the standard deviation that the
-  change was divided by, in the units of `Score`, and `sd_df` its
-  approximate degrees of freedom. See the section on the standardized
-  change.
+  Data frame with the standardized mean change, its 95% confidence
+  interval (`ci_lwr`, `ci_upr`), and its 95% prediction interval
+  (`pi_lwr`, `pi_upr`), with one row per `denominator`: `"total"` and
+  `"within"`. `sd` is the standard deviation that the change was divided
+  by, in the units of `Score`, and `sd_df` its approximate degrees of
+  freedom. See the section on the standardized change.
 
 - participants:
 
@@ -190,7 +190,11 @@ the same model estimates, so that it no longer depends on the units of
 Always report which one you used. Both have Hedges' correction for small
 samples. Their intervals combine those of the change and of the SD
 (Donner & Zou, 2012), so they include zero exactly when the interval of
-the change does. The article [Standardized effects from the multilevel
+the change does. The prediction interval is calculated in the same way
+from that of the change. It is where the true change of a new
+participant, divided by the same SD, would be expected to be, and is as
+rough with few participants. The article [Standardized effects from the
+multilevel
 model](https://ianhussey.github.io/sced/articles/standardized-effects.html)
 explains the choice and reports simulations.
 
@@ -274,9 +278,9 @@ multilevel$effect
 #>    pi_upr
 #> 1 2.20977
 multilevel$standardized
-#>   denominator estimate    ci_lwr   ci_upr       sd    sd_df
-#> 1       total 1.251556 0.5846311 1.958486 1.000776 138.9019
-#> 2      within 1.251573 0.5846289 1.958722 1.000733 138.1483
+#>   denominator estimate    ci_lwr   ci_upr    pi_lwr   pi_upr       sd    sd_df
+#> 1       total 1.251556 0.5846311 1.958486 0.3077859 2.236685 1.000776 138.9019
+#> 2      within 1.251573 0.5846289 1.958722 0.3077937 2.236922 1.000733 138.1483
 multilevel$participants
 #>   Participant     mean_A   mean_B adjusted_mean_B difference  adjusted
 #> 1           1  0.4060000 1.545000       0.9598581     1.1390 0.5538581

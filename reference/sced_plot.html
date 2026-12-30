@@ -11,7 +11,7 @@ participant has more than two phases, as in an ABAB design, each phase is labell
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,8 +127,9 @@ own change, which is <code>adjusted</code> in the <code>participants</code> of <
 interval of the change. The phase A mean continues through phase B as a thin line: if the shaded area includes it, the
 interval includes no change.</p>
 <p>If the model includes time, the line in phase B is not in the middle of that phase's scores when scores change over
-time for everyone. The dashed grey line is the mean of the scores as they were. The gap between the two is what the
-model attributes to time.</p>
+time for everyone. The gap
+between the line and the scores is what the model attributes to time. To draw the means of the scores as they were,
+without the model, use <code>level = "mean"</code>.</p>
 <p>Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 <code>effect</code> from <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.</p>
     </div>
