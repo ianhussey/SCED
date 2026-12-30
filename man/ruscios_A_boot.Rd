@@ -53,3 +53,7 @@ Ruscio, J. (2008). A probability-based measure of effect size: Robustness to bas
 
 Ruscio, J., & Mullen, T. (2012). Confidence intervals for the probability of superiority effect size measure and the area under a receiver operating characteristic curve. \emph{Multivariate Behavioral Research, 47}(2), 201-223. \doi{10.1080/00273171.2012.658329}
 }
+\seealso{
+\code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
+\href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} for how Ruscio's A is combined.
+}

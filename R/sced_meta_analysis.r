@@ -1,21 +1,26 @@
-#' Meta-analyse Hedges' g across participants
+#' Meta-analyse Hedges' g and Ruscio's A across participants
 #'
 #' Fits a random effects meta-analysis to the Hedges' g effect sizes provided by [sced_analysis()], treating each
-#' participant as a study.
+#' participant as a study. Also estimates the mean Ruscio's A across participants, with a confidence interval.
 #'
-#' The model is fitted by restricted maximum likelihood with [metafor::rma.uni()]. Its defaults were chosen for the
+#' The model of Hedges' g is fitted by restricted maximum likelihood with [metafor::rma.uni()]. Its defaults were chosen for the
 #' small numbers of participants and data points that are typical of Single Case Experimental Designs. The
 #' simulations behind them are described in `vignette("analytic-choices")`.
 #'
-#' Ruscio's A is not meta-analysed. Its values pile up at the boundary of 1, where its sampling variance is estimated
-#' as zero, and simulations have found that the available workarounds do not have acceptable bias and coverage. The
-#' median A across participants is returned as a descriptive statistic instead.
+#' Ruscio's A is pooled differently, because its values pile up at the boundary of 1, where its sampling variance is
+#' estimated as zero. The estimate is the mean A across participants. Its confidence interval comes from how much A
+#' varies between participants, and is calculated on the logit scale so that it stays between 0 and 1. The *p* value
+#' tests whether the mean differs from .50. There is no interval or *p* value if every participant has the same A, e.g.,
+#' if no participant's phases overlap. The article
+#' [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) explains this choice and the
+#' alternatives, with simulations.
 #'
 #' @param results Output of [sced_analysis()].
 #' @param baseline_trend_exclusion_criterion If a number, participants whose baseline trend (`trend_A`) has an absolute value greater than this are excluded. Useful for sensitivity analyses.
 #' @param baseline_variance_exclude_outliers If `TRUE`, participants whose baseline was flagged as unusually variable are excluded. Requires that `sced_analysis()` was run with `assess_deviation_outliers = TRUE`. Useful for sensitivity analyses.
 #' @param variance Which sampling variances to use. `"analytic"` uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. `"bootstrap"` uses the bootstrapped standard errors, as versions before 0.3.0 did, and underestimates large effects when phases are short.
 #' @param test How to calculate the confidence interval and *p* value. `"knha"` uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. `"z"` uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.
+#' @param ruscios_A_weights How to weight participants when calculating the mean Ruscio's A. `"equal"` gives every participant the same weight. `"random_effects"` gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.
 #'
 #' @return A list with the following elements.
 #' \describe{
@@ -24,13 +29,22 @@
 #'   \item{median_ruscios_A}{Median across participants of Ruscio's A.}
 #'   \item{model_fit}{The fitted model, which can be passed to metafor's functions, such as [metafor::forest()].}
 #'   \item{meta_analysed_standardized_effect_size}{Data frame with the pooled Hedges' g (`pred`), its standard error, its 95% confidence interval (`ci.lb`, `ci.ub`), and its 95% prediction interval (`pi.lb`, `pi.ub`).}
-#'   \item{meta_effect_size}{Text that reports the effect size.}
+#'   \item{meta_analysed_ruscios_A}{Data frame with the number of participants (`k`), the mean Ruscio's A (`pred`), its 95% confidence interval (`ci.lb`, `ci.ub`), and the degrees of freedom (`df`) and *p* value (`pval`) of a t test against .50.}
+#'   \item{meta_effect_size}{Text that reports the pooled Hedges' g.}
+#'   \item{meta_ruscios_A}{Text that reports the mean Ruscio's A.}
 #'   \item{meta_heterogeneity}{Text that reports the heterogeneity between participants.}
 #' }
+#' @seealso The article [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for the
+#' method used for Ruscio's A, the options that were discarded, and the simulations that compare them. It is also
+#' available with `vignette("pooling-ruscios-a")`. `vignette("analytic-choices")` covers the other choices.
 #' @references
 #' Hedges, L. V. (1982). Estimation of effect size from a series of independent experiments. *Psychological Bulletin, 92*(2), 490-499. \doi{10.1037/0033-2909.92.2.490}
 #'
 #' Knapp, G., & Hartung, J. (2003). Improved tests for a random effects meta-regression with a single covariate. *Statistics in Medicine, 22*(17), 2693-2710. \doi{10.1002/sim.1482}
+#'
+#' Newcombe, R. G. (2006). Confidence intervals for an effect size measure based on the Mann-Whitney statistic. Part 2: Asymptotic methods and evaluation. *Statistics in Medicine, 25*(4), 559-573. \doi{10.1002/sim.2324}
+#'
+#' Tipton, E. (2015). Small sample adjustments for robust variance estimation with meta-regression. *Psychological Methods, 20*(3), 375-393. \doi{10.1037/met0000011}
 #'
 #' Viechtbauer, W. (2010). Conducting meta-analyses in R with the metafor package. *Journal of Statistical Software, 36*(3), 1-48. \doi{10.18637/jss.v036.i03}
 #' @export
@@ -40,6 +54,7 @@
 #' meta <- sced_meta_analysis(results = results)
 #'
 #' meta$meta_effect_size
+#' meta$meta_ruscios_A
 #' meta$meta_heterogeneity
 #'
 #' # forest plot
@@ -52,12 +67,14 @@ sced_meta_analysis <- function(results,
                                baseline_trend_exclusion_criterion = NULL,
                                baseline_variance_exclude_outliers = FALSE,
                                variance = c("analytic", "bootstrap"),
-                               test = c("knha", "z")) {
+                               test = c("knha", "z"),
+                               ruscios_A_weights = c("equal", "random_effects")) {
 
   variance <- match.arg(variance)
   test <- match.arg(test)
+  ruscios_A_weights <- match.arg(ruscios_A_weights)
 
-  if (!is.data.frame(results) || !all(c("Participant", "hedges_g", "hedges_g_se") %in% names(results))) {
+  if (!is.data.frame(results) || !all(c("Participant", "n_A", "n_B", "ruscios_A", "hedges_g", "hedges_g_se") %in% names(results))) {
     stop("`results` must be the output of sced_analysis().", call. = FALSE)
   }
   results <- dplyr::ungroup(results)
@@ -111,6 +128,18 @@ sced_meta_analysis <- function(results,
            ", 95% PI [", format_number(predictions$pi.lb), ", ", format_number(predictions$pi.ub), "]",
            ", p ", format_pval_better(meta_fit$pval))
 
+  pooled_A <- pool_ruscios_A(results$ruscios_A, results$n_A, results$n_B, weights = ruscios_A_weights)
+
+  meta_ruscios_A_string <-
+    paste0("Meta analysis: N = ", pooled_A$k,
+           ", mean Ruscio's A = ", format_number(pooled_A$pred),
+           if (is.na(pooled_A$ci.lb)) {
+             ", 95% CI could not be calculated"
+           } else {
+             paste0(", 95% CI [", format_number(pooled_A$ci.lb), ", ", format_number(pooled_A$ci.ub), "]",
+                    ", p ", format_pval_better(pooled_A$pval))
+           })
+
   meta_heterogeneity_string <-
     paste0("Heterogeneity tests: Q(df = ", meta_fit$k - 1, ") = ", format_number(meta_fit$QE),
            ", p ", format_pval_better(meta_fit$QEp),
@@ -123,6 +152,8 @@ sced_meta_analysis <- function(results,
        median_ruscios_A = median_ruscios_A,
        model_fit = meta_fit,
        meta_analysed_standardized_effect_size = predictions,
+       meta_analysed_ruscios_A = pooled_A,
        meta_effect_size = meta_effect_string,
+       meta_ruscios_A = meta_ruscios_A_string,
        meta_heterogeneity = meta_heterogeneity_string)
 }

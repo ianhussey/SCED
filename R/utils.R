@@ -101,6 +101,59 @@ hedges_g_variance <- function(g, n_a, n_b) {
 }
 
 
+# Approximate sampling variance of Ruscio's A, for independent observations (Newcombe, 2006, method 5)
+ruscios_A_variance <- function(A, n_a, n_b) {
+  m <- (n_a + n_b) / 2 - 1
+  A * (1 - A) * (1 + m * (1 - A) / (2 - A) + m * A / (1 + A)) / (n_a * n_b)
+}
+
+
+# Mean Ruscio's A across participants, with a t interval on the logit scale.
+# The standard error comes from the variation between participants, and not from
+# the participants' own standard errors, which are 0 when phases do not overlap.
+# With equal weights it is sd(A) / sqrt(k). With other weights, it is the CR2
+# robust standard error, with Satterthwaite degrees of freedom (Tipton, 2015).
+pool_ruscios_A <- function(A, n_a, n_b, weights = "equal") {
+
+  usable <- !is.na(A)
+  A <- A[usable]
+  k <- length(A)
+  result <- data.frame(k = k, pred = mean(A), ci.lb = NA_real_, ci.ub = NA_real_, df = NA_real_, pval = NA_real_)
+
+  if (k < 2 || isTRUE(all.equal(min(A), max(A)))) {
+    warning("The confidence interval of the mean Ruscio's A cannot be calculated, as all participants have the ",
+            "same value.", call. = FALSE)
+    return(result)
+  }
+
+  # each participant's assumed variance, which determines the weights
+  variance <- rep(1, k)
+  if (weights == "random_effects") {
+    # evaluated at the mean A, so that weights do not depend on participants' own effects
+    sampling_variance <- ruscios_A_variance(mean(A), n_a[usable], n_b[usable])
+    tau2 <- metafor::rma(yi = A, vi = sampling_variance, method = "REML",
+                         control = list(stepadj = 0.5, maxiter = 1000))$tau2
+    variance <- sampling_variance + tau2
+  }
+
+  w <- (1 / variance) / sum(1 / variance)
+  result$pred <- sum(w * A)
+  adjusted <- w^2 / (1 - w)
+  se <- sqrt(sum(adjusted * (A - result$pred)^2))
+  residual_covariance <- diag(variance) - 1 / sum(1 / variance)
+  result$df <- sum(adjusted * diag(residual_covariance))^2 /
+    sum(outer(adjusted, adjusted) * residual_covariance^2)
+
+  # delta method
+  se_logit <- se / (result$pred * (1 - result$pred))
+  limits <- stats::plogis(stats::qlogis(result$pred) + c(-1, 1) * stats::qt(0.975, result$df) * se_logit)
+  result$ci.lb <- limits[1]
+  result$ci.ub <- limits[2]
+  result$pval <- 2 * stats::pt(-abs(stats::qlogis(result$pred) / se_logit), result$df)
+  result
+}
+
+
 # Fixed number of decimal places, as a string, rounding half up
 format_number <- function(x, digits = 2) {
   formatC(janitor::round_half_up(x, digits), digits = digits, format = "f")

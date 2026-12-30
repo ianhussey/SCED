@@ -17,6 +17,8 @@
 #' @param Conf.Level Confidence level of the interval.
 #' @param seed Seed for the bootstrap, so that results are reproducible. Your session's random number generator is left as it was.
 #' @return A tibble with one row and the columns `ruscios_A`, `ruscios_A_se`, `ruscios_A_ci_lwr`, and `ruscios_A_ci_upr`.
+#' @seealso [sced_meta_analysis()] to combine participants, and the article
+#' [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for how Ruscio's A is combined.
 #' @references
 #' Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. *Psychological Methods, 13*(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
 #'

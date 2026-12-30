@@ -1,0 +1,99 @@
+"data","k","method","true_A","bias","rmse","coverage","width","no_interval"
+"normal_null",6,"Mean A, logit t interval",0.5012,-0.0066,0.0784,0.95,0.3501,0
+"normal_null",6,"Random effects model of A",0.5012,-0.0075,0.0883,0.882,0.3078,0
+"normal_null",6,"Random effects model of logit A",0.5012,-0.0064,0.0789,0.956,0.3711,0
+"normal_null",6,"Zero-one inflated beta, brms default priors",0.5012,-0.006,0.0643,0.994,0.3274,0
+"normal_null",6,"Zero-one inflated beta, weaker priors",0.5012,-0.0064,0.0723,0.96,0.3068,0
+"normal_null",6,"Ordinal mixed model",0.5012,-0.0071,0.0774,0.966,0.3375,0
+"normal_null",6,"Pooled Hedges' g, converted to A",0.5012,-0.007,0.0753,0.944,0.3318,0
+"normal_null",15,"Mean A, logit t interval",0.5012,-0.0011,0.0469,0.95,0.1939,0
+"normal_null",15,"Random effects model of A",0.5012,-6e-04,0.0535,0.916,0.1995,0
+"normal_null",15,"Random effects model of logit A",0.5012,-0.0013,0.0471,0.962,0.2064,0
+"normal_null",15,"Zero-one inflated beta, brms default priors",0.5012,-6e-04,0.0436,0.978,0.1978,0
+"normal_null",15,"Zero-one inflated beta, weaker priors",0.5012,-7e-04,0.0461,0.942,0.1861,0
+"normal_null",15,"Ordinal mixed model",0.5012,-6e-04,0.0466,0.95,0.188,0
+"normal_null",15,"Pooled Hedges' g, converted to A",0.5012,-4e-04,0.0456,0.948,0.1873,0
+"normal",6,"Mean A, logit t interval",0.84,0.0031,0.047,0.952,0.2333,0
+"normal",6,"Random effects model of A",0.84,0.0462,0.0721,0.642,0.1539,0
+"normal",6,"Random effects model of logit A",0.84,-0.0015,0.0469,0.958,0.2435,0
+"normal",6,"Zero-one inflated beta, brms default priors",0.84,-0.0616,0.0734,0.95,0.3138,0
+"normal",6,"Zero-one inflated beta, weaker priors",0.84,-0.0213,0.0503,0.964,0.2492,0
+"normal",6,"Ordinal mixed model",0.84,0.0066,0.0464,0.974,0.2206,0
+"normal",6,"Pooled Hedges' g, converted to A",0.84,-0.0035,0.0457,0.96,0.2217,0
+"normal",15,"Mean A, logit t interval",0.84,0.0044,0.0291,0.96,0.1319,0
+"normal",15,"Random effects model of A",0.84,0.0581,0.0706,0.428,0.0942,0
+"normal",15,"Random effects model of logit A",0.84,-0.0018,0.03,0.968,0.137,0
+"normal",15,"Zero-one inflated beta, brms default priors",0.84,-0.0296,0.0395,0.962,0.1778,0
+"normal",15,"Zero-one inflated beta, weaker priors",0.84,-0.0067,0.0291,0.98,0.1402,0
+"normal",15,"Ordinal mixed model",0.84,0.0067,0.0286,0.952,0.1238,0
+"normal",15,"Pooled Hedges' g, converted to A",0.84,5e-04,0.0276,0.964,0.1272,0
+"normal_ar4",6,"Mean A, logit t interval",0.8403,0.004,0.0596,0.946,0.2919,0
+"normal_ar4",6,"Random effects model of A",0.8403,0.0527,0.0901,0.562,0.1684,0
+"normal_ar4",6,"Random effects model of logit A",0.8403,0.0041,0.0571,0.956,0.3047,0
+"normal_ar4",6,"Zero-one inflated beta, brms default priors",0.8403,-0.0708,0.0859,0.946,0.342,0
+"normal_ar4",6,"Zero-one inflated beta, weaker priors",0.8403,-0.0258,0.0631,0.976,0.2879,0
+"normal_ar4",6,"Ordinal mixed model",0.8403,0.0106,0.0582,0.942,0.2427,0
+"normal_ar4",6,"Pooled Hedges' g, converted to A",0.8403,-0.0021,0.0585,0.936,0.2719,0
+"normal_ar4",15,"Mean A, logit t interval",0.8403,7e-04,0.0394,0.94,0.1584,0
+"normal_ar4",15,"Random effects model of A",0.8403,0.0614,0.0865,0.48,0.0997,0
+"normal_ar4",15,"Random effects model of logit A",0.8403,-6e-04,0.0384,0.956,0.1635,0
+"normal_ar4",15,"Zero-one inflated beta, brms default priors",0.8403,-0.0391,0.0534,0.922,0.1964,0
+"normal_ar4",15,"Zero-one inflated beta, weaker priors",0.8403,-0.013,0.0417,0.94,0.1617,0
+"normal_ar4",15,"Ordinal mixed model",0.8403,0.0048,0.0385,0.916,0.1392,0
+"normal_ar4",15,"Pooled Hedges' g, converted to A",0.8403,-0.0026,0.0388,0.932,0.1509,0
+"normal_large",6,"Mean A, logit t interval",0.9379,0.0031,0.0349,0.9096,0.1837,0.004
+"normal_large",6,"Random effects model of A",0.9379,0.0503,0.0557,0.154,0.0289,0
+"normal_large",6,"Random effects model of logit A",0.9379,-0.0069,0.0373,0.888,0.1725,0
+"normal_large",6,"Zero-one inflated beta, brms default priors",0.9379,-0.104,0.1086,0.798,0.3545,0
+"normal_large",6,"Zero-one inflated beta, weaker priors",0.9379,-0.0312,0.0479,0.956,0.2501,0
+"normal_large",6,"Ordinal mixed model",0.9379,0.0077,0.0321,0.934,0.1437,0
+"normal_large",6,"Pooled Hedges' g, converted to A",0.9379,-0.0044,0.0353,0.942,0.1684,0
+"normal_large",15,"Mean A, logit t interval",0.9379,9e-04,0.0219,0.948,0.0958,0
+"normal_large",15,"Random effects model of A",0.9379,0.0612,0.0613,0.002,0.0049,0
+"normal_large",15,"Random effects model of logit A",0.9379,-0.0097,0.0251,0.906,0.0909,0
+"normal_large",15,"Zero-one inflated beta, brms default priors",0.9379,-0.0545,0.0587,0.802,0.1946,0
+"normal_large",15,"Zero-one inflated beta, weaker priors",0.9379,-0.0133,0.027,0.962,0.1187,0
+"normal_large",15,"Ordinal mixed model",0.9379,0.0038,0.0204,0.938,0.081,0
+"normal_large",15,"Pooled Hedges' g, converted to A",0.9379,-0.0039,0.023,0.93,0.0888,0
+"rating_0_10",6,"Mean A, logit t interval",0.8289,-0.0021,0.0538,0.95,0.2536,0
+"rating_0_10",6,"Random effects model of A",0.8289,0.0453,0.0782,0.664,0.1704,0
+"rating_0_10",6,"Random effects model of logit A",0.8289,-0.0023,0.0544,0.948,0.2656,0
+"rating_0_10",6,"Zero-one inflated beta, brms default priors",0.8289,-0.0642,0.078,0.936,0.3187,0
+"rating_0_10",6,"Zero-one inflated beta, weaker priors",0.8289,-0.0264,0.0575,0.954,0.262,0
+"rating_0_10",6,"Ordinal mixed model",0.8289,-0.0016,0.0518,0.978,0.2426,0
+"rating_0_10",6,"Pooled Hedges' g, converted to A",0.8289,3e-04,0.0537,0.958,0.2531,0
+"rating_0_10",15,"Mean A, logit t interval",0.8289,0.0012,0.034,0.936,0.1374,0
+"rating_0_10",15,"Random effects model of A",0.8289,0.0591,0.0752,0.474,0.1035,0
+"rating_0_10",15,"Random effects model of logit A",0.8289,-0.0011,0.0357,0.938,0.1434,0
+"rating_0_10",15,"Zero-one inflated beta, brms default priors",0.8289,-0.03,0.0431,0.944,0.1795,0
+"rating_0_10",15,"Zero-one inflated beta, weaker priors",0.8289,-0.009,0.0343,0.954,0.1459,0
+"rating_0_10",15,"Ordinal mixed model",0.8289,0.0024,0.0326,0.942,0.1301,0
+"rating_0_10",15,"Pooled Hedges' g, converted to A",0.8289,0.0066,0.0341,0.946,0.1434,0
+"counts",6,"Mean A, logit t interval",0.8231,0.0021,0.0581,0.948,0.3064,0
+"counts",6,"Random effects model of A",0.8231,0.0572,0.0929,0.628,0.181,0
+"counts",6,"Random effects model of logit A",0.8231,4e-04,0.0586,0.954,0.3193,0
+"counts",6,"Zero-one inflated beta, brms default priors",0.8231,-0.0688,0.0832,0.964,0.3441,0
+"counts",6,"Zero-one inflated beta, weaker priors",0.8231,-0.026,0.0609,0.976,0.2958,0
+"counts",6,"Ordinal mixed model",0.8231,0.0059,0.057,0.966,0.289,0
+"counts",6,"Pooled Hedges' g, converted to A",0.8231,-0.0143,0.0564,0.956,0.2863,0
+"counts",15,"Mean A, logit t interval",0.8231,-1e-04,0.0412,0.942,0.1703,0
+"counts",15,"Random effects model of A",0.8231,0.0668,0.0945,0.506,0.111,0
+"counts",15,"Random effects model of logit A",0.8231,-0.0046,0.0444,0.932,0.1784,0
+"counts",15,"Zero-one inflated beta, brms default priors",0.8231,-0.0384,0.0534,0.93,0.2034,0
+"counts",15,"Zero-one inflated beta, weaker priors",0.8231,-0.013,0.0421,0.938,0.1733,0
+"counts",15,"Ordinal mixed model",0.8231,0.0024,0.0397,0.946,0.1665,0
+"counts",15,"Pooled Hedges' g, converted to A",0.8231,-0.0129,0.041,0.936,0.165,0
+"unequal_sd",6,"Mean A, logit t interval",0.708,-0.0015,0.0553,0.942,0.2664,0
+"unequal_sd",6,"Random effects model of A",0.708,0.023,0.0656,0.87,0.234,0
+"unequal_sd",6,"Random effects model of logit A",0.708,-0.0087,0.056,0.946,0.2768,0
+"unequal_sd",6,"Zero-one inflated beta, brms default priors",0.708,-0.0364,0.0586,0.984,0.3034,0
+"unequal_sd",6,"Zero-one inflated beta, weaker priors",0.708,-0.0145,0.0539,0.976,0.2592,0
+"unequal_sd",6,"Ordinal mixed model",0.708,-0.0193,0.0552,0.996,0.3014,0
+"unequal_sd",6,"Pooled Hedges' g, converted to A",0.708,-0.0213,0.0528,0.924,0.2321,0
+"unequal_sd",15,"Mean A, logit t interval",0.708,-0.0021,0.0367,0.942,0.1488,0
+"unequal_sd",15,"Random effects model of A",0.708,0.0266,0.0492,0.826,0.1496,0
+"unequal_sd",15,"Random effects model of logit A",0.708,-0.013,0.0389,0.938,0.1539,0
+"unequal_sd",15,"Zero-one inflated beta, brms default priors",0.708,-0.0182,0.0383,0.972,0.1725,0
+"unequal_sd",15,"Zero-one inflated beta, weaker priors",0.708,-0.007,0.0364,0.964,0.1505,0
+"unequal_sd",15,"Ordinal mixed model",0.708,-0.0223,0.0409,0.966,0.1625,0
+"unequal_sd",15,"Pooled Hedges' g, converted to A",0.708,-0.0204,0.0375,0.892,0.1312,0
