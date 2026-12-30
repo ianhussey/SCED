@@ -14,7 +14,7 @@ test_that("the templates are saved, and can be read once filled in", {
   expect_message(sced_template(excel, overwrite = TRUE), "Saved")
   expect_error(sced_read(excel), "no data in it yet")
   expect_message(example <- sced_read(excel, sheet = "Example"), "16 scores from 2 participant")
-  expect_silent(ggplot2::ggplot_build(sced_plot(example)))
+  expect_silent(ggplot2::ggplot_build(sced_plot(example, level = "none")))
 
   text <- file.path(folder, "data.csv")
   suppressMessages(sced_template(text))
