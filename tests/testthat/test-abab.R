@@ -79,3 +79,10 @@ test_that("simulate_data() can simulate other designs", {
   expect_equal(data$Condition, rep(c("A", "B", "A"), c(3, 4, 3)))
   expect_error(simulate_data(design = "ABC"), "alternate")
 })
+
+test_that("ABAB plots look as intended", {
+  skip_if_not_installed("vdiffr")
+  skip_if_not_installed("ggplot2", "4.0.0")
+  vdiffr::expect_doppelganger("ABAB", sced_plot(abab))
+  vdiffr::expect_doppelganger("ABAB with stepped phase changes", sced_plot(abab, stepped_phase_change = TRUE))
+})

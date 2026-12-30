@@ -5,6 +5,7 @@ ABAB designs are now supported, along with others that alternate between two con
 * Phases are numbered from the changes in `Condition` over time: A1, B1, A2, B2. In your data, still use only "A" and "B". Such data previously gave a warning.
 * New function `sced_changes()` compares each phase with the one before it, to show whether scores follow the intervention.
 * `sced_plot()` draws every change of phase, and the median and trend of each phase. It labels the phases if there are more than two.
+* `sced_plot()` now always puts the participant labels on the right of the panels, and not only with `stepped_phase_change = TRUE`.
 * `sced_analysis()` compares all timepoints in condition A with all those in condition B. Its trends are those of the first phase A and phase B. Autocorrelation is estimated within phases, here and in `sced_autocorrelation()`.
 * `sced_multilevel()` and `sced_plot_brinley()` also accept these designs. `sced_plot_brinley(compare = "baseline")` uses the first phase A.
 * `simulate_data()` has a new argument, `design`, e.g., `design = "ABAB"`.
