@@ -28,3 +28,6 @@ sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
 # one line through all panels, for multiple baseline designs
 sced_plot(data = simulated_data, stepped_phase_change = TRUE)
 }
+\seealso{
+\code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to compare all participants' changes in one plot.
+}

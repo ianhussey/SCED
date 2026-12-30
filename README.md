@@ -31,6 +31,16 @@ library(sced)
 sced_plot(simulated_data)
 ```
 
+Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval:
+
+```r
+sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
+```
+
+<p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal, in the area for improvements of more than 1 point" /></p>
+
+The participants started the intervention at different times, so `time = "calendar"` adjusts the mean change for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
+
 Run a permutation test and calculate effect sizes for each participant:
 
 ```r
@@ -70,7 +80,7 @@ The intervals for each participant differ from those in the table because the me
 
 **If participants started the intervention at different times**, i.e., in a multiple baseline design, use `sced_multilevel()` with its `time` argument, instead of the meta-analysis. If they were randomly assigned to their starts, also use `sced_randomization_test()`. These account for changes over time, such as natural recovery, that `sced_meta_analysis()` counts as part of the effect. In simulations where scores changed but the intervention did nothing, the meta-analysis was significant in 49-67% of studies, and `sced_multilevel()` with time in the model in 5-6%. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 
-Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
+Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
 
 ## Which page do I need?
 
