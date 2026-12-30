@@ -3,7 +3,6 @@
 The first version prepared for CRAN. Results are unchanged.
 
 * `sced_plot()` has a new option, `stepped_phase_change = TRUE`, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.
-* The documentation now points to the [ggsced](https://CRAN.R-project.org/package=ggsced) package for plots in the style of behaviour analysis journals.
 * New title and description, which are no longer limited to A-B designs. The functions still analyse A-B designs only.
 * `citation("sced")` now gives the recommended citation.
 * The license is now in the format that CRAN requires. It is still the MIT license.
