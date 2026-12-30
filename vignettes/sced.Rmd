@@ -82,6 +82,31 @@ For participant 2, for example, the median score was `r round(results$median_dif
 
 If your intervention is meant to decrease scores, use `sced_analysis(data, invert_effect_sizes = TRUE)`, so that positive effects mean improvement.
 
+# Compare participants in one plot
+
+A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and the vertical line through it is its 95% confidence interval.
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal."}
+sced_plot_brinley(simulated_data, time = "calendar")
+```
+
+You can add what you know about the outcome. Here, higher scores are better, and we suppose that changes of less than 1 point are too small to matter. Choose this amount before you see the results. Hollow points would mark participants whose change was not significant.
+
+```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. All points are filled and in the improvement area."}
+sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher",
+                  important_change = 1, significance = results)
+```
+
+The participants started the intervention at different times, so `time = "calendar"` adjusts the diamond for changes over time that they share. Without it, natural recovery would count as part of the change. The function warns you if you do not choose. See `vignette("multilevel-models")` for why this matters and how to choose.
+
+The plot says "improvement" and not "benefit" because it cannot show that the intervention caused the change. It also hides time, so check whether scores were already changing during the baseline. This compares the two halves of phase A:
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot of the second half of phase A against the first half. Four points are above the diagonal, one is on it, and one is below."}
+sced_plot_brinley(simulated_data, compare = "baseline")
+```
+
+Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
+
 ## Check the baselines
 
 Differences between phases are difficult to interpret if scores were already changing during the baseline. The `trend_A` column is the slope of the ranked scores on time. Values near 1 or -1 are strong trends.

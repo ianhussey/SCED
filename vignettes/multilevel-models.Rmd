@@ -34,10 +34,10 @@ round(differences, 2)
 mean(differences)
 ```
 
-`sced_multilevel()` estimates the same thing from everyone's scores together. Like the average above, the result is in the units of the scores, and is not standardized.
+`sced_multilevel()` estimates the same thing from everyone's scores together. Like the average above, the result is in the units of the scores, and is not standardized. We leave time out for now, with `time = "none"`, and return to it [below](#add-time). If you do not set `time`, there is a warning.
 
 ```{r}
-model <- sced_multilevel(simulated_data)
+model <- sced_multilevel(simulated_data, time = "none")
 round_df(model$effect, 2)
 ```
 
@@ -130,6 +130,12 @@ effects |>
 
 ```{r include=FALSE}
 stopifnot(effects$p[1] < .05, effects$p[2] > .05, effects$p[3] > .05, recovery_meta$model_fit$pval < .05)
+```
+
+A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so their points are above the diagonal. The diamond is the model's estimate, and once it is adjusted for time, its interval crosses the diagonal.
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants are above the diagonal, but the interval of the time-adjusted mean change crosses it."}
+sced_plot_brinley(recovery, time = "calendar")
 ```
 
 Once time is in the model, there is no longer evidence of an effect. This works because at most timepoints, some participants have started the intervention and others have not. If the intervention matters, those who have started should differ from what time alone would lead you to expect.

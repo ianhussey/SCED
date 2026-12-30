@@ -2,17 +2,19 @@
 % Please edit documentation in R/sced_plot_brinley.R
 \name{sced_plot_brinley}
 \alias{sced_plot_brinley}
-\title{Modified Brinley plot (experimental)}
+\title{Plot all participants' changes in one modified Brinley plot}
 \usage{
 sced_plot_brinley(
   data,
   compare = c("phases", "baseline"),
-  summary = c("median", "mean"),
-  pooled = TRUE,
+  summary = c("mean", "median"),
+  pooled = c("multilevel", "mean", "none"),
+  time = c("none", "linear", "calendar"),
   improvement = NULL,
   important_change = NULL,
   cutoff = NULL,
   significance = NULL,
+  show_data = FALSE,
   show_MAD_interval = FALSE,
   label = TRUE,
   limits = NULL
@@ -24,9 +26,16 @@ sced_plot_brinley(
 \item{compare}{Plot phase B against phase A (\code{"phases"}), or the second half of phase A against the first half
 (\code{"baseline"}). See the section on checking the baseline.}
 
-\item{summary}{Use the \code{"median"} or \code{"mean"} of each phase, or of each half of phase A.}
+\item{summary}{Use the \code{"mean"} or \code{"median"} of each phase, or of each half of phase A. This affects the participants'
+points. The multilevel model always estimates a difference in means.}
 
-\item{pooled}{If \code{TRUE}, draw the mean change as a diamond with its 95\% confidence interval.}
+\item{pooled}{How to estimate the mean change that is drawn as a diamond. \code{"multilevel"} uses \code{\link[=sced_multilevel]{sced_multilevel()}},
+which is recommended. It needs at least three participants. If the model cannot be fitted, \code{"mean"} is used instead,
+with a warning. \code{"mean"} is the mean of the participants' changes, with a \emph{t} interval, and \code{"none"} draws no diamond.}
+
+\item{time}{How the multilevel model accounts for time: \code{"none"}, \code{"linear"}, or \code{"calendar"}. See
+\code{\link[=sced_multilevel]{sced_multilevel()}} for how to choose. Decide before you look at the results. If you leave it out, the change is not
+adjusted for time, and there is a warning. Set \code{time = "none"} yourself if that is what you want.}
 
 \item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. If given, the sides of the diagonal are
 labelled as improvement and deterioration. If \code{NULL}, they are labelled only as higher and lower.}
@@ -41,6 +50,9 @@ beyond them are shaded. Choose it before seeing the results, from previous resea
 whose permutation test had \emph{p} < .05, and hollow for the others. These tests assume that there is no autocorrelation.
 They compare the phases, so this cannot be used with \code{compare = "baseline"}. Do not count the filled points to
 judge whether there was a change overall, as this is vote counting. Use the diamond and its interval.}
+
+\item{show_data}{If \code{TRUE}, draw every score in a lighter colour. Each participant's scores form a cross through their
+point: phase A scores are spread horizontally, and phase B scores vertically. Best with few participants.}
 
 \item{show_MAD_interval}{If \code{TRUE}, draw a cross on each point that extends one median absolute deviation either side,
 to show how much that participant's scores varied within each phase or half. It does not show whether they changed.}
@@ -57,12 +69,16 @@ Plots every participant's phase B score against their phase A score, one point p
 diagonal did not change. Points above it had higher scores in phase B, and points below it had lower scores.
 }
 \details{
-\strong{This function is a prototype. Its arguments and appearance may change.}
+The diamond is the mean change across participants, and the vertical line through it is its 95\% confidence interval.
+The interval includes zero change if the line crosses the diagonal. By default, the change is estimated with a
+multilevel model, \code{\link[=sced_multilevel]{sced_multilevel()}}. It is in the units of \code{Score}, so it is not the standardized estimate of
+\code{\link[=sced_meta_analysis]{sced_meta_analysis()}}. The diamond is placed above or below the mean of the participants' phase A scores. The caption
+says which estimate is drawn.
 
-The diamond is the mean of the participants' changes, giving each participant equal weight. It is placed at the
-participants' mean phase A score. The vertical line through it is the 95\% confidence interval of the mean change, from
-a one-sample \emph{t} test of the participants' changes. The interval includes zero change if the line crosses the
-diagonal. It is in the units of \code{Score}, so it is not the standardized estimate of \code{\link[=sced_meta_analysis]{sced_meta_analysis()}}.
+\strong{If participants started the intervention at different times, set \code{time}.} Without it, anything that changes
+everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the diamond is
+adjusted for time but the participants' points are not, so the diamond can lie away from the middle of the points.
+That gap is the part of the change that the model attributes to time.
 
 \code{important_change} and \code{significance} answer different questions. The first asks whether a change is large enough to
 matter, and is one distance from the diagonal for everyone, so it is drawn as lines. The second asks whether a
@@ -97,9 +113,9 @@ the phases.
 }
 
 \examples{
-sced_plot_brinley(simulated_data)
+sced_plot_brinley(simulated_data, time = "calendar")
 
-sced_plot_brinley(simulated_data, improvement = "higher", important_change = 1)
+sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
 
 # were scores already changing during the baseline?
 sced_plot_brinley(simulated_data, compare = "baseline")
@@ -107,4 +123,7 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 \references{
 Blampied, N. M. (2017). Analyzing therapeutic change using modified Brinley plots: History, construction, and
 interpretation. \emph{Behavior Therapy, 48}(1), 115-127. \doi{10.1016/j.beth.2016.09.002}
+}
+\seealso{
+\code{\link[=sced_plot]{sced_plot()}} to plot each participant's scores over time, and \code{vignette("sced")} for a worked example.
 }

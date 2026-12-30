@@ -2,7 +2,7 @@ test_that("the mean change is recovered, in the units of Score", {
   set.seed(1)
   data <- simulate_data(participants = 20, timepoints_a = 15, timepoints_b = 15, cohens_d = 2)
   data$Score <- 50 + 10 * data$Score
-  result <- sced_multilevel(data)
+  result <- sced_multilevel(data, time = "none")
   expect_equal(result$effect$estimate, 20, tolerance = 0.1)
   expect_named(result$participants, c("Participant", "difference", "multilevel"))
 })
@@ -10,7 +10,7 @@ test_that("the mean change is recovered, in the units of Score", {
 test_that("without autocorrelation and with balanced data, the estimate is the mean difference", {
   set.seed(2)
   data <- simulate_data(participants = 5, timepoints_a = 10, timepoints_b = 10)
-  result <- sced_multilevel(data, autocorrelation = FALSE)
+  result <- sced_multilevel(data, time = "none", autocorrelation = FALSE)
   expect_equal(result$effect$estimate, mean(result$participants$difference), tolerance = 1e-4)
   expect_true(is.na(result$variation$autocorrelation))
 })
@@ -22,13 +22,13 @@ test_that("modelling time removes a shared trend in a multiple baseline design",
   }))
   data$Score <- data$Score + 0.5 * data$Timepoint
   # without time in the model, the trend is mistaken for a change
-  expect_gt(sced_multilevel(data, autocorrelation = FALSE)$effect$estimate, 2)
+  expect_gt(sced_multilevel(data, time = "none", autocorrelation = FALSE)$effect$estimate, 2)
   expect_lt(abs(sced_multilevel(data, time = "linear")$effect$estimate), 1)
   expect_lt(abs(sced_multilevel(data, time = "calendar")$effect$estimate), 1)
 })
 
 test_that("the returned code reproduces the model", {
-  result <- sced_multilevel(simulated_data)
+  result <- sced_multilevel(simulated_data, time = "none")
   data <- as.data.frame(simulated_data)
   refit <- eval(parse(text = result$code))
   expect_equal(nlme::fixef(refit)[["ConditionB"]], result$effect$estimate, tolerance = 1e-3)
@@ -56,7 +56,16 @@ test_that("the small sample results match pbkrtest and lmerTest", {
 
 test_that("small sample results are finite at an autocorrelation of 0 and with gaps in time", {
   data <- as.data.frame(simulated_data)[-c(4, 5, 60), ]
-  effect <- sced_multilevel(data)$effect
+  effect <- sced_multilevel(data, time = "none")$effect
   expect_true(all(is.finite(unlist(effect))))
   expect_gt(effect$df, 1)
+})
+
+test_that("leaving time out gives a warning, but choosing to leave it out does not", {
+  expect_warning(result <- sced_multilevel(simulated_data), "calendar.*linear")
+  expect_silent(chosen <- sced_multilevel(simulated_data, time = "none"))
+  expect_equal(result$effect, chosen$effect)
+  set.seed(5)
+  same_start <- simulate_data(participants = 4, timepoints_a = 8, timepoints_b = 8)
+  expect_warning(sced_multilevel(same_start), "same timepoint")
 })

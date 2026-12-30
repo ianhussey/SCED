@@ -17,7 +17,8 @@ sced_multilevel(
 shared by all participants. \code{"calendar"} adds a separate shared level for every timepoint, so that the effect is
 estimated by comparing participants who have started the intervention with those who have not. \code{"calendar"} needs a
 concurrent multiple baseline design, i.e., participants measured at the same timepoints who start the intervention
-at different ones.}
+at different ones.
+If you leave \code{time} out, \code{"none"} is used, with a warning. Set \code{time = "none"} yourself if that is what you want.}
 
 \item{autocorrelation}{If \code{TRUE}, errors of adjacent timepoints are correlated (first order autoregressive). Requires
 whole number timepoints. Gaps between timepoints are taken into account.}
@@ -53,7 +54,7 @@ As with the rest of the package, a difference between phases in a single baselin
 intervention caused it. See \code{vignette("uses-and-misuses")}.
 }
 \examples{
-multilevel <- sced_multilevel(simulated_data)
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
 multilevel$effect
 multilevel$participants
 cat(multilevel$code)

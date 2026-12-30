@@ -1,6 +1,7 @@
 #' @details
 #' Use [sced_template()] to get an Excel template for your data, and [sced_read()] to load it.
-#' Use [sced_plot()] to plot data, [sced_analysis()] to analyse each participant, and [sced_meta_analysis()] to
+#' Use [sced_plot()] to plot each participant's data, [sced_plot_brinley()] to compare all participants' changes in one
+#' plot, [sced_analysis()] to analyse each participant, and [sced_meta_analysis()] to
 #' combine participants. The included dataset [simulated_data] shows the format that data must be in.
 #' See `vignette("sced")` for a worked example.
 #' @keywords internal
