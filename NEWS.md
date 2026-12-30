@@ -1,3 +1,14 @@
+# sced 0.8.0
+
+This version changes each participant's confidence intervals. Report which version you used.
+
+* `sced_analysis()` now calculates the standard errors and 95% confidence intervals of Ruscio's A and Hedges' g with formulas instead of the bootstrap. In simulations of short phases, the bootstrapped intervals often missed the true effect. With 5 timepoints per phase and a true difference of 1.5 SD, they contained it 79% of the time for Ruscio's A and 90% for Hedges' g, and the new ones 96% and 94%. The authors of the SingleCaseES package already used formulas for both, and the simulations show that they were right to. Use `interval = "bootstrap"` for the previous method.
+* The interval of Ruscio's A now has a width when phases do not overlap. It was previously [1, 1].
+* Effect sizes and the default meta-analysis are unchanged. Permutation *p* values can differ in their last digits.
+* Results have a new column, `interval_method`. `sced_meta_analysis(variance = "bootstrap")` now needs results from `sced_analysis(interval = "bootstrap")`.
+* The interval of Hedges' g is now the same as that of `sced_sensitivity()` for an autocorrelation of 0. `sced_sensitivity()` now also returns intervals for extremely large effects, which were previously `NA`.
+* New article, [Intervals for effect sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html), reports the simulations and compares the results with those of SingleCaseES. The package's tests now check that the two agree.
+
 # sced 0.7.0
 
 The first version prepared for CRAN. Results are unchanged.

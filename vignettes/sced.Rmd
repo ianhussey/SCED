@@ -143,7 +143,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-The participants' intervals in the forest plot come from the meta-analysis's sampling variances, so they differ somewhat from the bootstrapped intervals that `sced_analysis()` returns.
+The participants' intervals in the forest plot come from the meta-analysis's sampling variances, so they differ somewhat from the intervals that `sced_analysis()` returns.
 
 ## Account for time
 

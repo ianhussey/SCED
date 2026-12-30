@@ -10,13 +10,14 @@ sced_analysis(
   invert_effect_sizes = FALSE,
   adjust_probability_ceiling = FALSE,
   assess_deviation_outliers = FALSE,
-  seed = 1
+  seed = 1,
+  interval = c("analytic", "bootstrap")
 )
 }
 \arguments{
 \item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
-\item{n_boots}{Number of bootstrapped resamples for Hedges' g and Ruscio's A. The permutation test uses \code{10 * n_boots} permutations.}
+\item{n_boots}{The permutation test uses \code{10 * n_boots} permutations. With \code{interval = "bootstrap"}, this is also the number of bootstrapped resamples.}
 
 \item{invert_effect_sizes}{By default, positive effects mean that scores are higher in phase B than in phase A. Set this to \code{TRUE} if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to \code{median_difference}, \code{ruscios_A}, and \code{hedges_g}. It does not affect the trends.}
 
@@ -25,6 +26,8 @@ sced_analysis(
 \item{assess_deviation_outliers}{If \code{TRUE}, flag participants whose baseline is unusually variable relative to that of the other participants. See \code{deviation_A_likely_outlier} below.}
 
 \item{seed}{Seed for the permutations and bootstraps, so that results are reproducible. Your session's random number generator is left as it was. Use \code{NULL} to use the session's generator.}
+
+\item{interval}{How to calculate the standard errors and 95\% confidence intervals of Ruscio's A and Hedges' g. \code{"analytic"} uses formulas (see Details). \code{"bootstrap"} uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short.}
 }
 \value{
 A tibble with one row per participant and the following columns.
@@ -37,8 +40,9 @@ A tibble with one row per participant and the following columns.
 \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of \code{\link[=sced_autocorrelation]{sced_autocorrelation()}} instead. \code{NA} if scores do not vary within phases.}
 \item{p}{Two-sided \emph{p} value from a Monte Carlo permutation test of the difference in mean scores between phases. \code{NA} if all scores are identical.}
 \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
-\item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. See \code{\link[=ruscios_A_boot]{ruscios_A_boot()}} for its standard error and interval.}
-\item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The \verb{_se} column is its bootstrapped standard error and \verb{_ci_lwr} and \verb{_ci_upr} its 95\% bias corrected and accelerated bootstrapped interval (\code{\link[bootES:bootES]{bootES::bootES()}}). Returned as 0 with no interval if all scores are identical, and as \code{NA} if scores do not vary within either phase but differ between them.}
+\item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. The \verb{_se} column is its standard error and \verb{_ci_lwr} and \verb{_ci_upr} its 95\% confidence interval.}
+\item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The \verb{_se} column is its standard error and \verb{_ci_lwr} and \verb{_ci_upr} its 95\% confidence interval. Returned as 0 with no interval if all scores are identical, and as \code{NA} if scores do not vary within either phase but differ between them.}
+\item{interval_method}{The value of \code{interval}, for your records.}
 }
 }
 \description{
@@ -51,6 +55,13 @@ measurements of one person are often autocorrelated. Positive autocorrelation ma
 intervals too narrow; see \code{vignette("analytic-choices")} for how large this effect can be. Use \code{\link[=sced_sensitivity]{sced_sensitivity()}}
 to check how strong autocorrelation would have to be to change each participant's result.
 
+The interval of Ruscio's A is Newcombe's (2006) method 5. It contains the values of A that the estimate does not
+differ from significantly, so it has a sensible width even if the phases do not overlap. The interval of Hedges' g
+comes from the noncentral t distribution, and is exact if scores are normally distributed with the same variance in
+both phases. It is the same as that of \code{\link[=sced_sensitivity]{sced_sensitivity()}} for an autocorrelation of 0. The article
+\href{https://ianhussey.github.io/sced/articles/effect-size-intervals.html}{Intervals for effect sizes} compares these with
+the alternatives in simulations, and with the results of the SingleCaseES package.
+
 The results describe how much each participant's scores changed, and not why. They take no account of changes over
 time that would have happened anyway. If participants started phase B at different timepoints, use \code{\link[=sced_multilevel]{sced_multilevel()}}
 to estimate the effect across participants.
@@ -61,6 +72,10 @@ results <- sced_analysis(data = simulated_data, n_boots = 200)
 round_df(results, 2)
 }
 \references{
+Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. \emph{Journal of Educational Statistics, 6}(2), 107-128. \doi{10.3102/10769986006002107}
+
+Newcombe, R. G. (2006). Confidence intervals for an effect size measure based on the Mann-Whitney statistic. Part 2: Asymptotic methods and evaluation. \emph{Statistics in Medicine, 25}(4), 559-573. \doi{10.1002/sim.2324}
+
 Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \emph{Statistical Applications in Genetics and Molecular Biology, 9}(1). \doi{10.2202/1544-6115.1585}
 
 Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}

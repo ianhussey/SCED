@@ -79,7 +79,10 @@ test_that("results are reproducible and leave the session's generator alone", {
   first <- quick_analysis(data)
   expect_identical(.Random.seed, before)
   expect_equal(first, quick_analysis(data))
-  expect_false(isTRUE(all.equal(first$hedges_g_se, quick_analysis(data, seed = 2)$hedges_g_se)))
+  bootstrapped <- quick_analysis(data, interval = "bootstrap")
+  expect_equal(bootstrapped, quick_analysis(data, interval = "bootstrap"))
+  expect_false(isTRUE(all.equal(bootstrapped$hedges_g_se,
+                                quick_analysis(data, interval = "bootstrap", seed = 2)$hedges_g_se)))
 })
 
 test_that("row order does not matter", {
@@ -128,4 +131,16 @@ test_that("problems with the data are reported", {
   case$Score[1] <- NA
   expect_message(result <- quick_analysis(case), "1 row")
   expect_equal(result$n_A, 4)
+})
+
+test_that("the bootstrap changes only the standard errors and intervals", {
+  data <- subset(simulated_data, Participant == 1)
+  analytic <- quick_analysis(data)
+  bootstrapped <- quick_analysis(data, interval = "bootstrap")
+  expect_equal(analytic$interval_method, "analytic")
+  expect_equal(bootstrapped$interval_method, "bootstrap")
+  estimates <- c("p", "median_difference", "ruscios_A", "hedges_g")
+  expect_equal(analytic[estimates], bootstrapped[estimates])
+  expect_equal(bootstrapped$ruscios_A_ci_lwr, ruscios_A_boot(data, B = 200)$ruscios_A_ci_lwr)
+  expect_false(isTRUE(all.equal(analytic$hedges_g_ci_lwr, bootstrapped$hedges_g_ci_lwr)))
 })

@@ -41,12 +41,12 @@ These are the main columns of the results, rounded, with 95% confidence interval
 
 | Participant | *p* | Median difference | Ruscio's A | Hedges' g |
 |---|---|---|---|---|
-| 1 | .0118 | 1.81 | 0.80 [0.47, 0.94] | 1.04 [-0.02, 2.13] |
-| 2 | < .0001 | 2.42 | 0.89 [0.49, 0.98] | 1.89 [0.67, 3.22] |
-| 3 | < .0001 | 1.59 | 0.92 [0.75, 0.98] | 1.71 [0.99, 2.37] |
-| 4 | .0022 | 1.67 | 0.84 [0.60, 0.95] | 1.16 [0.22, 2.06] |
-| 5 | < .0001 | 2.75 | 0.96 [0.78, 1.00] | 2.17 [1.34, 2.91] |
-| 6 | < .0001 | 2.15 | 0.95 [0.80, 0.99] | 2.17 [1.24, 3.20] |
+| 1 | .0118 | 1.81 | 0.80 [0.58, 0.91] | 1.04 [0.25, 1.86] |
+| 2 | < .0001 | 2.42 | 0.89 [0.68, 0.96] | 1.89 [1.02, 2.85] |
+| 3 | .0001 | 1.59 | 0.92 [0.73, 0.97] | 1.71 [0.90, 2.60] |
+| 4 | .0025 | 1.67 | 0.84 [0.64, 0.93] | 1.16 [0.40, 1.96] |
+| 5 | < .0001 | 2.75 | 0.96 [0.78, 0.99] | 2.17 [1.26, 3.17] |
+| 6 | < .0001 | 2.15 | 0.95 [0.76, 0.99] | 2.17 [1.26, 3.17] |
 
 Combine the participants in a random effects meta-analysis:
 
@@ -78,6 +78,7 @@ Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.
+- [Intervals for effect sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html): why the intervals are calculated from formulas, and how results compare with SingleCaseES.
 - [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html): how Ruscio's A is combined across participants, and why.
 
 ## Upgrading
@@ -86,7 +87,7 @@ Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.7.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.8.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 
