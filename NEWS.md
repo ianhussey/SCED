@@ -1,6 +1,11 @@
-# sced 0.17.0
+# sced 0.18.0
 
 * New function `sced_app()` opens an app for people who would rather not write code. It loads and checks a file, plots each participant with `sced_plot()`, and estimates the mean change with `sced_multilevel()` and `sced_plot_brinley()`. You have to say how to handle changes over time, because this can change the conclusion. It also shows each participant's change and effect sizes. Plots can be downloaded as images, and tables as an Excel file. The app needs the shiny, bslib, and writexl packages, which are optional. Results of all other functions are unchanged.
+
+# sced 0.17.0
+
+* The `participants` of `sced_multilevel()` now include each participant's standardized change with its 95% confidence interval (`standardized`, `standardized_ci_lwr`, `standardized_ci_upr`). It is their time-adjusted change divided by the within-participant standard deviation from the same model, so it is the model's counterpart of Hedges' g.
+* The README and `vignette("sced")` now show the multilevel model's results both in the units of the scores and standardized, for the mean change and for each participant.
 
 # sced 0.16.0
 

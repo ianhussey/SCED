@@ -141,17 +141,12 @@ standardized_table <- function(standardized) {
 
 # `participants` is from sced_multilevel()
 person_change_table <- function(participants) {
-  table <- data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
+  data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
              `Mean in B, from the model` = participants$adjusted_mean_B, Change = participants$adjusted,
              `95% CI, lower` = participants$adjusted_ci_lwr, `95% CI, upper` = participants$adjusted_ci_upr,
-             check.names = FALSE)
-  # not all versions of sced_multilevel() return these
-  if ("standardized" %in% names(participants)) {
-    table[["Standardized change"]] <- participants$standardized
-    table[["Standardized change 95% CI, lower"]] <- participants$standardized_ci_lwr
-    table[["Standardized change 95% CI, upper"]] <- participants$standardized_ci_upr
-  }
-  table
+             `Standardized change` = participants$standardized,
+             `Standardized change 95% CI, lower` = participants$standardized_ci_lwr,
+             `Standardized change 95% CI, upper` = participants$standardized_ci_upr, check.names = FALSE)
 }
 
 # `results` is from sced_analysis()

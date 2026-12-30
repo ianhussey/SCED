@@ -34,7 +34,7 @@ A list with the following elements.
 \describe{
 \item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
 \item{standardized}{Data frame with the standardized mean change and its 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), with one row per \code{denominator}: \code{"total"} and \code{"within"}. \code{sd} is the standard deviation that the change was divided by, in the units of \code{Score}, and \code{sd_df} its approximate degrees of freedom. See the section on the standardized change.}
-\item{participants}{Data frame with each participant's means and change, in the units of \code{Score}. \code{mean_A} and \code{mean_B} are the means of their scores in each condition. \code{adjusted_mean_B} is \code{mean_A} plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. \code{difference} is \code{mean_B} minus \code{mean_A}, which is not adjusted for time. \code{adjusted} is their own change with its 95\% confidence interval (\code{adjusted_ci_lwr}, \code{adjusted_ci_upr}), adjusted for time as set by \code{time}, and for autocorrelation. It is \code{NA} if the design cannot separate it from time. \code{multilevel} is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
+\item{participants}{Data frame with each participant's means and change, in the units of \code{Score}. \code{mean_A} and \code{mean_B} are the means of their scores in each condition. \code{adjusted_mean_B} is \code{mean_A} plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. \code{difference} is \code{mean_B} minus \code{mean_A}, which is not adjusted for time. \code{adjusted} is their own change with its 95\% confidence interval (\code{adjusted_ci_lwr}, \code{adjusted_ci_upr}), adjusted for time as set by \code{time}, and for autocorrelation. It is \code{NA} if the design cannot separate it from time. \code{standardized} is the same change divided by the standard deviation of the errors, with its 95\% confidence interval (\code{standardized_ci_lwr}, \code{standardized_ci_upr}). \code{multilevel} is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
 \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
@@ -112,6 +112,13 @@ of the errors, and the autocorrelation are still assumed to be the same for ever
 participant. It is what \code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} draw. In simulations with 3 to 10 participants and 20 timepoints, the
 intervals contained the true change in 94-97\% of cases. They are too narrow for participants whose scores are much
 more variable than the others' (88-89\%), and too wide for those whose scores are much less variable.
+
+\code{standardized} is \code{adjusted} divided by the SD of the errors, i.e., the same SD as \code{"within"} in the section on the
+standardized change. It is the model's counterpart of the Hedges' g of \code{\link[=sced_analysis]{sced_analysis()}}, but adjusted for time and
+autocorrelation. It is not comparable with Cohen's d from group studies. The SD is shared by all participants, so for
+someone whose scores are much more or less variable than the others', the two can differ. In simulations, its intervals
+contained the true value in 95-96\% of cases if participants' scores were equally variable. As with \code{adjusted}, they are
+too narrow for participants whose scores are much more variable than the others' (83-87\% with 6 to 10 participants).
 
 \code{multilevel} is pulled towards the mean. It is closer to the truth on average, but further from it for someone who
 differs from the others. In simulations where one of 10 participants did not change, an interval around this

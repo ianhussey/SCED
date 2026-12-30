@@ -163,7 +163,7 @@ sced_multilevel(recovery, time = "calendar")$participants[c("Participant", "diff
   knitr::kable(col.names = c("Participant", "Difference in means", "Adjusted", "Lower", "Upper", "Pulled towards the mean"))
 ```
 
-`adjusted` is each participant's own change, after taking out the change over time that everyone shares. Participants do not borrow from each other here, except to estimate that shared change, how much scores vary, and their autocorrelation.
+`adjusted` is each participant's own change, in the units of the scores, after taking out the change over time that everyone shares. Participants do not borrow from each other here, except to estimate that shared change, how much scores vary, and their autocorrelation.
 
 Why not use the estimates that are pulled towards the mean, which are more accurate on average? Because they fail for the participant who differs from the others. This table shows how often 95% intervals contained the true change in 250 simulated studies per condition, with 20 timepoints and different starts, and autocorrelations of 0 and 0.4.
 

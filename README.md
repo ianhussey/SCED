@@ -78,29 +78,38 @@ The plot can also mark a clinical cutoff, and check whether scores were already 
 The change across participants, which is what to report and to generalize from:
 
 ```r
-multilevel$effect
+multilevel$effect        # in the units of the scores
+multilevel$standardized  # in standard deviations (SDs)
 ```
+
+| Mean change | Estimate [95% CI] | Compare it with |
+|---|---|---|
+| In the units of the scores | 1.26 [0.59, 1.93] | Studies that used the same measure |
+| Divided by the total SD | 1.25 [0.58, 1.96] | Cohen's d in group studies |
+| Divided by the SD within participants | 1.25 [0.58, 1.96] | Hedges' g in single case studies |
+
+The two standardized estimates are the same here because these simulated participants have the same baseline level. In real data they can differ greatly, so [say which one you report](https://ianhussey.github.io/sced/articles/standardized-effects.html).
 
 Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21]. If your participants were randomly assigned to their starts, also use `sced_randomization_test()`.
 
-The same numbers as in the plots, for each participant:
+The same numbers as in the plots, for each participant, and their change divided by the SD within participants:
 
 ```r
 multilevel$participants
 ```
 
-| Participant | Phase A mean | Phase B mean, adjusted for time | Change, adjusted for time |
-|---|---|---|---|
-| 1 | 0.41 | 0.96 | 0.55 [-0.46, 1.57] |
-| 2 | -0.16 | 1.29 | 1.45 [0.44, 2.47] |
-| 3 | -0.21 | 1.03 | 1.24 [0.26, 2.22] |
-| 4 | 0.35 | 1.17 | 0.82 [-0.16, 1.80] |
-| 5 | 0.07 | 2.15 | 2.08 [1.07, 3.10] |
-| 6 | -0.01 | 1.43 | 1.44 [0.43, 2.46] |
+| Participant | Phase A mean | Phase B mean, adjusted | Change, adjusted | Standardized change, adjusted |
+|---|---|---|---|---|
+| 1 | 0.41 | 0.96 | 0.55 [-0.46, 1.57] | 0.55 [-0.46, 1.58] |
+| 2 | -0.16 | 1.29 | 1.45 [0.44, 2.47] | 1.44 [0.43, 2.50] |
+| 3 | -0.21 | 1.03 | 1.24 [0.26, 2.22] | 1.23 [0.26, 2.25] |
+| 4 | 0.35 | 1.17 | 0.82 [-0.16, 1.80] | 0.82 [-0.16, 1.82] |
+| 5 | 0.07 | 2.15 | 2.08 [1.07, 3.10] | 2.07 [1.06, 3.15] |
+| 6 | -0.01 | 1.43 | 1.44 [0.43, 2.46] | 1.44 [0.43, 2.49] |
 
 **There are no *p* values for individual participants, on purpose**, and we advise against calculating them in another way. They invite people to count how many participants had a significant result, which is an [invalid way to judge whether scores changed](https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values).
 
-`sced_analysis()` describes each participant's scores with effect sizes that do not depend on the units of the scores. **These are not adjusted for time**, so they do not show the same thing as the plots and the table above:
+`sced_analysis()` describes each participant's scores with effect sizes that do not depend on the units of the scores. **These are not adjusted for time**, so they do not show the same thing as the plots and the tables above:
 
 ```r
 results <- sced_analysis(simulated_data)
@@ -162,7 +171,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.17.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.18.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

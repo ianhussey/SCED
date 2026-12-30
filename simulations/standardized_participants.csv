@@ -1,0 +1,16 @@
+set,participants,effect,autocorrelation,one_unchanged,sd_log_error,failed,missing,mean_true,mean_estimate,coverage,coverage_first,coverage_most_variable,coverage_unstandardized,width
+main, 3,1.5,0.0,FALSE,0.0,0,0,1.48,1.519,0.950,0.950,  NaN,0.949,3.14
+main, 6,1.5,0.0,FALSE,0.0,0,0,1.49,1.515,0.951,0.930,  NaN,0.947,2.42
+main,10,1.5,0.0,FALSE,0.0,0,0,1.48,1.447,0.953,0.960,  NaN,0.952,2.19
+main, 3,1.5,0.4,FALSE,0.0,0,0,1.48,1.526,0.949,0.947,  NaN,0.954,4.34
+main, 6,1.5,0.4,FALSE,0.0,0,0,1.49,1.509,0.957,0.953,  NaN,0.953,3.18
+main,10,1.5,0.4,FALSE,0.0,0,0,1.48,1.443,0.957,0.957,  NaN,0.956,2.87
+large effect, 3,3.0,0.2,FALSE,0.0,0,0,2.98,3.035,0.950,0.947,  NaN,0.953,3.95
+large effect, 6,3.0,0.2,FALSE,0.0,0,0,2.99,3.015,0.951,0.937,  NaN,0.955,2.93
+large effect,10,3.0,0.2,FALSE,0.0,0,0,2.98,2.936,0.954,0.967,  NaN,0.955,2.61
+one unchanged, 3,1.5,0.2, TRUE,0.0,0,0,1.00,0.967,0.958,0.953,  NaN,0.960,3.66
+one unchanged, 6,1.5,0.2, TRUE,0.0,0,0,1.25,1.224,0.948,0.930,  NaN,0.946,2.79
+one unchanged,10,1.5,0.2, TRUE,0.0,0,0,1.35,1.364,0.957,0.973,  NaN,0.954,2.54
+unequal, 3,1.5,0.2,FALSE,0.4,0,0,1.53,1.649,0.932,0.930,0.949,0.967,3.72
+unequal, 6,1.5,0.2,FALSE,0.4,0,0,1.50,1.541,0.941,0.950,0.872,0.958,2.80
+unequal,10,1.5,0.2,FALSE,0.4,0,0,1.48,1.519,0.938,0.947,0.828,0.949,2.53
