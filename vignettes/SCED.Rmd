@@ -12,7 +12,7 @@ vignette: >
 knitr::opts_chunk$set(message = FALSE, dpi = 96)
 ```
 
-This vignette works through an analysis from raw data to a meta-analysis. For the reasoning behind the methods, and their limits, see `vignette("analytic-choices")`.
+This vignette works through an analysis from raw data to a meta-analysis. Before you start, read `vignette("uses-and-misuses")`: a single baseline A-B design cannot tell you whether an intervention caused a change. For the reasoning behind the methods, and their limits, see `vignette("analytic-choices")`.
 
 ```{r}
 library(SCED)

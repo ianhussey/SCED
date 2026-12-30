@@ -6,6 +6,8 @@
 
 SCED is an R package to plot, analyse, and meta-analyse data from A-B Single Case Experimental Designs, where each participant is measured repeatedly before (A) and after (B) an intervention.
 
+**A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/SCED/articles/uses-and-misuses.html) before you use this package.
+
 ## Installation
 
 ```r
