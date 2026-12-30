@@ -217,7 +217,9 @@ Choose exclusion criteria before looking at the results, and report the analysis
 
 # Plan a study
 
-`power_meta()` approximates the power of the meta-analysis. `tau2` is the variance of true effects between participants, on the same scale as the tau^2^ that `sced_meta_analysis()` reports.
+`vignette("plan-a-study")` is a guide to planning a multiple baseline study: `sced_power()` checks how often a design would find an effect, and `sced_assign_starts()` randomly assigns participants to starts.
+
+`power_meta()` approximates the power of the meta-analysis, which takes no account of time. `tau2` is the variance of true effects between participants, on the same scale as the tau^2^ that `sced_meta_analysis()` reports.
 
 ```{r}
 power_meta(yi = 1,       # mean Hedges' g to detect

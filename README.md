@@ -98,11 +98,14 @@ The intervals for each participant differ from those in the table because the me
 
 **If you withdrew the intervention and started it again**, as in an ABAB design, use `sced_changes()` to see whether scores followed it each time. See [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html).
 
+**If you are planning a study**, use `sced_power()` to check how many participants and timepoints you need, and `sced_assign_starts()` to randomly assign participants to starts. See [plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html).
+
 Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
 
 ## Which page do I need?
 
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
+- [Plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html): how to choose a design, the number of participants and timepoints, and when each participant starts.
 - [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
@@ -117,7 +120,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.9.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.10.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

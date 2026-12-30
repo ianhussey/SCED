@@ -36,7 +36,8 @@
 #'   \item{p}{The *p* value: the proportion of assignments that are at least as extreme as the actual one. For the two-sided test, this is judged by distance from `expected_difference`.}
 #'   \item{smallest_p}{The smallest *p* value that these data could have produced under any assignment.}
 #' }
-#' @seealso [sced_multilevel()] to estimate the size of the effect.
+#' @seealso [sced_assign_starts()] to randomly assign participants to starts, [sced_power()] to plan the study, and
+#' [sced_multilevel()] to estimate the size of the effect.
 #' @references
 #' Wampold, B. E., & Worsham, N. L. (1986). Randomization tests for multiple-baseline designs. *Behavioral Assessment, 8*(2), 135-143.
 #' @export

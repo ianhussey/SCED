@@ -1,0 +1,17 @@
+participants,timepoints,analysis,power,power_ci_lwr,power_ci_upr,false_positives,false_positives_ci_lwr,false_positives_ci_upr,ci_width,failed
+ 4,20,sced_multilevel(time = "linear"),0.370,0.323,0.419,0.0475,0.0288,0.0732,2.25,0
+ 6,20,sced_multilevel(time = "linear"),0.613,0.563,0.661,0.0625,0.0409,0.0909,1.74,0
+ 8,20,sced_multilevel(time = "linear"),0.750,0.705,0.792,0.0450,0.0269,0.0702,1.49,0
+10,20,sced_multilevel(time = "linear"),0.858,0.819,0.890,0.0300,0.0156,0.0518,1.32,0
+ 4,40,sced_multilevel(time = "linear"),0.482,0.433,0.533,0.0375,0.0211,0.0611,1.77,0
+ 6,40,sced_multilevel(time = "linear"),0.790,0.747,0.829,0.0450,0.0269,0.0702,1.43,0
+ 8,40,sced_multilevel(time = "linear"),0.895,0.861,0.923,0.0375,0.0211,0.0611,1.21,0
+10,40,sced_multilevel(time = "linear"),0.958,0.933,0.975,0.0525,0.0328,0.0791,1.07,0
+ 4,20,sced_randomization_test(),0.325,0.279,0.373,0.0575,0.0368,0.0850,  NA,0
+ 6,20,sced_randomization_test(),0.620,0.570,0.668,0.0650,0.0429,0.0938,  NA,0
+ 8,20,sced_randomization_test(),0.738,0.691,0.780,0.0575,0.0368,0.0850,  NA,0
+10,20,sced_randomization_test(),0.845,0.806,0.879,0.0600,0.0388,0.0880,  NA,0
+ 4,40,sced_randomization_test(),0.490,0.440,0.540,0.0500,0.0308,0.0762,  NA,0
+ 6,40,sced_randomization_test(),0.823,0.781,0.859,0.0625,0.0409,0.0909,  NA,0
+ 8,40,sced_randomization_test(),0.910,0.878,0.936,0.0900,0.0638,0.1224,  NA,0
+10,40,sced_randomization_test(),0.963,0.939,0.979,0.0825,0.0575,0.1139,  NA,0

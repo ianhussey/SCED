@@ -1,3 +1,12 @@
+# sced 0.10.0
+
+New functions to plan a study. Results of all analyses are unchanged.
+
+* New function `sced_power()` simulates a planned study many times, and reports the power, false positives, and precision of `sced_multilevel()` and `sced_randomization_test()`.
+* New function `sced_assign_starts()` randomly assigns participants to the timepoints at which they start the intervention, for multiple baseline designs. It returns the seed, so that the assignment can be checked.
+* `simulate_data()` can now simulate staggered starts, with one value of `timepoints_a` and `timepoints_b` per participant, a `trend` over time, and participants who differ in their baseline (`sd_baseline`) and effect (`sd_effect`). The same seed still gives the same data as before if these are not used.
+* New article, [Plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html), shows how to use these, with the power of designs with 4 to 10 participants.
+
 # sced 0.9.0
 
 ABAB designs are now supported, along with others that alternate between two conditions, such as ABA. Results for A-B designs are unchanged.
