@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,8 +39,10 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -88,7 +90,7 @@ and <a href="https://github.com/ianhussey/sced/blob/master/simulations/ruscios_A
 <span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span><span class="op">$</span><span class="va">meta_ruscios_A</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005"</span></span></code></pre>
+<pre><code><span><span class="co">## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005, not adjusted for time"</span></span></code></pre>
 <div class="section level2">
 <h2 id="the-problem">The problem<a class="anchor" aria-label="anchor" href="#the-problem"></a>
 </h2>
@@ -522,7 +524,7 @@ participant, and not for the average measurement.</p>
 choose the weights before looking at the results:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span>, ruscios_A_weights <span class="op">=</span> <span class="st">"random_effects"</span><span class="op">)</span><span class="op">$</span><span class="va">meta_ruscios_A</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0004"</span></span></code></pre>
+<pre><code><span><span class="co">## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0004, not adjusted for time"</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>

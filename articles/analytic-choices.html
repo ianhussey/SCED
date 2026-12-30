@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,8 +39,10 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -97,10 +99,12 @@ less plausible. See <code><a href="../articles/uses-and-misuses.html">vignette("
 within a phase as independent. Measurements of one person close together
 in time are often similar, i.e., positively autocorrelated. There is
 then less information in the data than the number of timepoints
-suggests, and <em>p</em> values are too small.</p>
-<p>This table shows how often the permutation test in
-<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> is significant (p ≤ .05) when there is no
-effect. It should be 5%.</p>
+suggests, so <em>p</em> values are too small and intervals are too
+narrow.</p>
+<p>This table shows how often a permutation test of one participant’s
+data is significant (p ≤ .05) when there is no effect. It should be 5%.
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returned this test before version
+0.11.0.</p>
 <table class="table">
 <thead><tr class="header">
 <th align="right">Autocorrelation</th>
@@ -258,8 +262,9 @@ little.</p>
 <h3 id="checking-its-consequences">Checking its consequences<a class="anchor" aria-label="anchor" href="#checking-its-consequences"></a>
 </h3>
 <p><code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> recalculates each participant’s
-results under several assumed autocorrelations. This table shows its
-false positive rate for different assumptions. It should be 5%.</p>
+Hedges’ g and its interval under several assumed autocorrelations. This
+table shows how often the 95% interval excludes zero when there is no
+effect. It should be 5%.</p>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="16%">
@@ -386,13 +391,15 @@ simulation.</p>
 <li>Estimate autocorrelation with <code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code>,
 and consider its confidence interval, which was itself too narrow with 5
 timepoints per phase and strong autocorrelation.</li>
-<li>Report each participant’s tipping point from
-<code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code>, i.e., the lowest autocorrelation at
-which the result is no longer significant.</li>
-<li>Be cautious about results whose tipping point is within the
-plausible range for your measure.</li>
-<li>Put more weight on the meta-analysis than on participants’
-<em>p</em> values.</li>
+<li>Report how each participant’s interval for Hedges’ g changes across
+the range of autocorrelations that is plausible for your measure, with
+<code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code>.</li>
+<li>For a participant’s change in the units of the scores, use the
+<code>participants</code> of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>, whose
+intervals account for autocorrelation and, if you ask for it, time.</li>
+<li>Base conclusions about the participants as a group on
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>, which estimates autocorrelation, and not
+on how many participants have a significant result.</li>
 </ol>
 <p>Autocorrelation also makes Hedges’ g too large, because scores within
 a short phase then vary less than they would over a longer time. With an
@@ -411,14 +418,36 @@ within phases also appears as autocorrelation.</p>
 a model that estimates these together with the variation between
 participants. <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> does this, and
 <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code> introduces it. The <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package has more
-options. Its effect sizes are also designed to be comparable with those
-of group designs, unlike the Hedges’ g in this package. It needs several
+options. Both give effect sizes that are comparable with those of group
+designs, unlike the Hedges’ g of <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>. See
+<code><a href="../articles/standardized-effects.html">vignette("standardized-effects")</a></code>. scdhlm needs several
 participants, and more decisions about the model.</p>
 <p>When you design a study, leaving more time between measurements can
 reduce autocorrelation. You can use the <code>autocorrelation</code>
 argument of <code><a href="../reference/simulate_data.html">simulate_data()</a></code> to check how your design would
 be affected.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="no-p-values-for-each-participant">No <em>p</em> values for each participant<a class="anchor" aria-label="anchor" href="#no-p-values-for-each-participant"></a>
+</h2>
+<p>Until version 0.11.0, <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returned the
+<em>p</em> value of a permutation test for each participant. We removed
+it, and advise against calculating such <em>p</em> values in another
+way, because they invite people to count how many participants had a
+significant result. That is vote counting, and it is invalid.
+<code><a href="../articles/uses-and-misuses.html">vignette("uses-and-misuses")</a></code> explains why. The table above
+shows a second problem: with autocorrelation, these tests are
+significant far too often.</p>
+<p>To summarize the change across participants, or to generalize beyond
+them, use the multilevel model, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>. If you
+cannot use it, fall back on the two steps of
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>.
+<strong>The two steps do not control for time</strong>, so they count
+anything that changes scores over time as part of the effect.</p>
+<p>For the same reason, <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> no longer
+returns <em>p</em> values since version 0.12.0. Do not count the
+intervals that exclude zero either.</p>
 </div>
 <div class="section level2">
 <h2 id="effect-sizes-for-each-participant">Effect sizes for each participant<a class="anchor" aria-label="anchor" href="#effect-sizes-for-each-participant"></a>
@@ -437,8 +466,9 @@ the means and standard deviations, so it is sensitive to outliers and to
 unequal variances. It is standardized by how much <em>one person’s</em>
 scores vary over time. That is usually less than scores vary between
 people, so values are larger than those of group designs. They should
-not be compared with those from group designs or with Cohen’s
-cutoffs.</p>
+not be compared with those from group designs or with Cohen’s cutoffs.
+For an effect size that can be compared with group designs, see
+<code><a href="../articles/standardized-effects.html">vignette("standardized-effects")</a></code>.</p>
 <p><strong>Their intervals.</strong> Before version 0.8.0, these were
 bootstrapped. They now come from formulas, because in simulations of
 short phases the bootstrapped intervals often missed the true effect.
@@ -642,13 +672,17 @@ prediction intervals remain uncertain whichever method is used.</p>
 <p><strong>Trend.</strong> This is a regression of the ranked scores on
 the ranked timepoints. The package does not correct effect sizes for
 baseline trends, because this requires assuming that the trend would
-have continued unchanged. Any cutoff for exclusion is a convention, so
-choose it in advance.</p>
+have continued unchanged.</p>
 <p><strong>Variability.</strong> Participants are flagged if their
 baseline is much more variable than others’. Because this is relative to
-the sample, it cannot show whether baselines are stable in general.
-Excluding participants based on it is best kept to sensitivity
-analyses.</p>
+the sample, it cannot show whether baselines are stable in general.</p>
+<p><strong>No exclusions.</strong> Until version 0.13.0,
+<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> could leave out participants with a
+baseline trend or an unusually variable baseline. We removed this. Any
+cutoff is a convention, the checks are imprecise when baselines are
+short, and choosing whom to leave out after seeing the data can bias the
+result. To deal with changes over time, include time in
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="power">Power<a class="anchor" aria-label="anchor" href="#power"></a>

@@ -80,8 +80,10 @@ Plot your data, to see that it is what you expect:
 
 ``` r
 
-sced_plot(my_data)
+sced_plot(my_data, level = "none")
 ```
+
+`level = "none"` draws only the scores, without any analysis.
 
 You are now ready to analyse it. Continue with the [worked
 example](https://ianhussey.github.io/sced/articles/sced.html), and use

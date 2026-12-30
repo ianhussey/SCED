@@ -18,7 +18,7 @@ results <- sced_analysis(simulated_data)
 sced_meta_analysis(results)$meta_ruscios_A
 ```
 
-    ## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005"
+    ## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005, not adjusted for time"
 
 ## The problem
 
@@ -230,7 +230,7 @@ the weights before looking at the results:
 sced_meta_analysis(results, ruscios_A_weights = "random_effects")$meta_ruscios_A
 ```
 
-    ## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0004"
+    ## [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0004, not adjusted for time"
 
 ## Limits
 

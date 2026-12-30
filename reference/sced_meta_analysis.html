@@ -9,7 +9,7 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,8 +22,10 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -55,8 +57,6 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sced_meta_analysis</span><span class="op">(</span></span>
 <span>  <span class="va">results</span>,</span>
-<span>  baseline_trend_exclusion_criterion <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  baseline_variance_exclude_outliers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  variance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"analytic"</span>, <span class="st">"bootstrap"</span><span class="op">)</span>,</span>
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"knha"</span>, <span class="st">"z"</span><span class="op">)</span>,</span>
 <span>  ruscios_A_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equal"</span>, <span class="st">"random_effects"</span><span class="op">)</span></span>
@@ -69,14 +69,6 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 
 <dl><dt id="arg-results">results<a class="anchor" aria-label="anchor" href="#arg-results"></a></dt>
 <dd><p>Output of <code><a href="sced_analysis.html">sced_analysis()</a></code>.</p></dd>
-
-
-<dt id="arg-baseline-trend-exclusion-criterion">baseline_trend_exclusion_criterion<a class="anchor" aria-label="anchor" href="#arg-baseline-trend-exclusion-criterion"></a></dt>
-<dd><p>If a number, participants whose baseline trend (<code>trend_A</code>) has an absolute value greater than this are excluded. Useful for sensitivity analyses.</p></dd>
-
-
-<dt id="arg-baseline-variance-exclude-outliers">baseline_variance_exclude_outliers<a class="anchor" aria-label="anchor" href="#arg-baseline-variance-exclude-outliers"></a></dt>
-<dd><p>If <code>TRUE</code>, participants whose baseline was flagged as unusually variable are excluded. Requires that <code><a href="sced_analysis.html">sced_analysis()</a></code> was run with <code>assess_deviation_outliers = TRUE</code>. Useful for sensitivity analyses.</p></dd>
 
 
 <dt id="arg-variance">variance<a class="anchor" aria-label="anchor" href="#arg-variance"></a></dt>
@@ -94,7 +86,7 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with the following elements.</p><dl><dt>data</dt>
-<dd><p>The rows of <code>results</code> that remain after any exclusions.</p></dd>
+<dd><p>The <code>results</code> that were analysed.</p></dd>
 
 <dt>median_median_difference_unstandardized_effect_size</dt>
 <dd><p>Median across participants of the difference in medians between phases.</p></dd>
@@ -124,12 +116,18 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>This analysis takes no account of time.</strong> It counts anything that changes scores over time, such as natural recovery,
+    <p><strong>Use <code><a href="sced_multilevel.html">sced_multilevel()</a></code> instead if you can.</strong> This two-step approach, of analysing each participant and then combining
+the results, is a fallback for when that model cannot be used.</p>
+<p><strong>This analysis takes no account of time.</strong> It counts anything that changes scores over time, such as natural recovery,
 as part of the effect. In simulations of 6 participants who changed over time for reasons other than the intervention,
 it was significant in 49 to 67% of studies, although the intervention did nothing. If participants started phase B at
 different timepoints, use <code><a href="sced_multilevel.html">sced_multilevel()</a></code> with <code>time = "calendar"</code> or <code>time = "linear"</code> instead, for which this was
 about 5%. If they all started at the same timepoint, no analysis can separate the intervention from time, so
-interpret the result only as a description of how much scores changed. See <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>.</p>
+interpret the result only as a description of how much scores changed. See <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>. The function
+gives a warning about this each time, and the text that it returns says that the result is not adjusted for time.</p>
+<p>There is no option to exclude participants because of their baseline, as choosing whom to leave out after seeing the
+data can bias the result. The baseline trends and variability that <code><a href="sced_analysis.html">sced_analysis()</a></code> returns are descriptions, to help
+you interpret the results.</p>
 <p>The model of Hedges' g is fitted by restricted maximum likelihood with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma.uni()</a></code>. Its defaults were chosen for the
 small numbers of participants and data points that are typical of Single Case Experimental Designs. The
 simulations behind them are described in <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>
@@ -158,14 +156,15 @@ available with <code><a href="../articles/pooling-ruscios-a.html">vignette("pool
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># fewer resamples than the default, so that the example runs quickly</span></span></span>
-<span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="sced_analysis.html">sced_analysis</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span>, n_boots <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="sced_analysis.html">sced_analysis</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># there is a warning that this is not adjusted for time</span></span></span>
 <span class="r-in"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu">sced_meta_analysis</span><span class="op">(</span>results <span class="op">=</span> <span class="va">results</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>This meta-analysis is not adjusted for time, so any change over time, such as natural recovery, is counted as part of the effect. Use sced_multilevel() with its `time` argument instead if you can. See ?sced_meta_analysis.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">meta</span><span class="op">$</span><span class="va">meta_effect_size</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004, not adjusted for time"</span>
 <span class="r-in"><span><span class="va">meta</span><span class="op">$</span><span class="va">meta_ruscios_A</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005, not adjusted for time"</span>
 <span class="r-in"><span><span class="va">meta</span><span class="op">$</span><span class="va">meta_heterogeneity</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Heterogeneity tests: Q(df = 5) = 6.49, p = .2613, tau^2 = 0.05, I^2 = 22.64, H^2 = 1.29"</span>
 <span class="r-in"><span></span></span>

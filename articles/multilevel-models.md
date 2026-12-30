@@ -51,9 +51,11 @@ mean(differences)
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
 estimates the same thing from everyone’s scores together. Like the
 average above, the result is in the units of the scores, and is not
-standardized. We leave time out for now, with `time = "none"`, and
-return to it [below](#add-time). If you do not set `time`, there is a
-warning.
+standardized. The model also returns [a standardized
+version](https://ianhussey.github.io/sced/articles/standardized-effects.html),
+in `model$standardized`. We leave time out for now, with
+`time = "none"`, and return to it [below](#add-time). If you do not set
+`time`, there is a warning.
 
 ``` r
 
@@ -127,7 +129,8 @@ mean.](multilevel-models_files/figure-html/unnamed-chunk-7-1.png)
 Part of any extreme result is luck, so an estimate that leans towards
 the other participants is more accurate on average. It is not an
 unbiased estimate for one person, so do not use it if your question is
-only about that person.
+only about that person. For that, there is [another
+estimate](#one-participants-change).
 
 ## Add time
 
@@ -151,7 +154,7 @@ recovery <- do.call(rbind, lapply(1:6, function(i) {
   data
 }))
 
-sced_plot(recovery)
+sced_plot(recovery, level = "median")
 ```
 
 ![Six participants whose scores rise steadily throughout, with phase B
@@ -162,7 +165,8 @@ The two step analysis finds a large effect:
 
 - Meta analysis: N = 6, unstandardized effect size (median
   median-difference) = 0.53, median Ruscio’s A = 0.66, Hedges’ g = 0.55,
-  95% CI \[0.25, 0.84\], 95% PI \[0.25, 0.84\], p = .0049
+  95% CI \[0.25, 0.84\], 95% PI \[0.25, 0.84\], p = .0049, not adjusted
+  for time
 
 The `time` argument of
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
@@ -193,17 +197,19 @@ effects |>
 
 A modified Brinley plot shows the difference. Each point is a
 participant, and points on the diagonal did not change. The
-participants’ scores did rise, so their points are above the diagonal.
-The diamond is the model’s estimate, and once it is adjusted for time,
-its confidence interval (the black line) crosses the diagonal.
+participants’ scores did rise, so the hollow points, which show their
+means as they were, are above the diagonal. The filled points and the
+diamond are adjusted for time. They are scattered around the diagonal,
+and all of the intervals cross it.
 
 ``` r
 
-sced_plot_brinley(recovery, time = "calendar", show_change_interval = FALSE)
+sced_plot_brinley(recovery, time = "calendar")
 ```
 
-![Modified Brinley plot. All participants are above the diagonal, but
-the confidence interval of the time-adjusted mean change crosses
+![Modified Brinley plot. All participants' unadjusted means are above
+the diagonal, but their time-adjusted changes are scattered around it,
+and all intervals cross
 it.](multilevel-models_files/figure-html/unnamed-chunk-12-1.png)
 
 Once time is in the model, there is no longer evidence of an effect.
@@ -234,6 +240,66 @@ Decide before you look at the results. Adding time makes intervals
 wider, because part of the difference between phases can no longer be
 attributed to either cause. That uncertainty is real, and not a reason
 to leave time out.
+
+## One participant’s change
+
+The filled points in the plot above are in the model’s `participants`,
+with their 95% intervals:
+
+``` r
+
+sced_multilevel(recovery, time = "calendar")$participants[c("Participant", "difference", "adjusted", "adjusted_ci_lwr",
+                                                           "adjusted_ci_upr", "multilevel")] |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Difference in means", "Adjusted", "Lower", "Upper", "Pulled towards the mean"))
+```
+
+| Participant | Difference in means | Adjusted | Lower | Upper | Pulled towards the mean |
+|:------------|--------------------:|---------:|------:|------:|------------------------:|
+| 1           |                0.40 |    -0.27 | -1.67 |  1.13 |                    0.07 |
+| 2           |                0.45 |     0.00 | -1.30 |  1.30 |                    0.07 |
+| 3           |                0.40 |    -0.15 | -1.55 |  1.24 |                    0.07 |
+| 4           |                0.81 |     0.45 | -0.81 |  1.72 |                    0.07 |
+| 5           |                0.93 |     0.41 | -0.89 |  1.71 |                    0.07 |
+| 6           |                0.43 |    -0.02 | -1.28 |  1.25 |                    0.07 |
+
+`adjusted` is each participant’s own change, in the units of the scores,
+after taking out the change over time that everyone shares. Participants
+do not borrow from each other here, except to estimate that shared
+change, how much scores vary, and their autocorrelation.
+
+Why not use the estimates that are pulled towards the mean, which are
+more accurate on average? Because they fail for the participant who
+differs from the others. This table shows how often 95% intervals
+contained the true change in 250 simulated studies per condition, with
+20 timepoints and different starts, and autocorrelations of 0 and 0.4.
+
+|  | Difference in means (Welch) | Pulled towards the mean | Adjusted |
+|:---|---:|---:|---:|
+| All participants, scores change over time | 58-70% | 93-100% | 94-97% |
+| One participant does not change, the other 3 do | 61-72% | 96% | 96-98% |
+| One participant does not change, the other 5 do | 57-67% | 81-82% | 93-95% |
+| One participant does not change, the other 9 do | 56-66% | 48-51% | 97% |
+
+With 10 participants, intervals around the estimates that are pulled
+towards the mean would wrongly show a change for the one person who did
+not change in about half of studies.
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+therefore gives intervals only for `adjusted`.
+
+These intervals have limits too:
+
+- **They assume that everyone’s scores are equally variable.** When they
+  were not, those of the most variable participants contained the true
+  change in 88-89% of cases, and those of the least variable in 99% or
+  more.
+- **They share one estimate of the change over time.** If it is off,
+  they are all off together.
+- **They are not for counting.** To judge whether there was a change
+  overall, use `effect`.
+
+The code is in the
+[repository](https://github.com/ianhussey/sced/blob/master/simulations/person_intervals.R).
 
 ## A test without a model
 
@@ -392,7 +458,8 @@ package does this for models without autocorrelation.
   information.
 - [scdhlm](https://jepusto.github.io/scdhlm/) is made for single case
   designs, and calculates effect sizes that are comparable with those of
-  group designs.
+  group designs for a wider range of models than
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
 
 ## References
 

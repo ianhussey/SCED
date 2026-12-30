@@ -27,9 +27,7 @@ The simulation can be reproduced with
 | Hedges’ g, standard error | Bootstrap | Large sample formula |
 
 The effect sizes themselves are the same as before. So is the
-meta-analysis, whose defaults did not use the bootstrap. The permutation
-*p* values can differ in their last digits, because they now use
-different random numbers.
+meta-analysis, whose defaults did not use the bootstrap.
 
 ``` r
 
@@ -51,8 +49,11 @@ results[c("Participant", "ruscios_A", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
 |           5 |       0.96 |  0.78 |  0.99 |      2.17 |  1.26 |  3.17 |
 |           6 |       0.95 |  0.76 |  0.99 |      2.17 |  1.26 |  3.17 |
 
-Use `interval = "bootstrap"` for the previous method, e.g., to reproduce
-an earlier result.
+Use `interval = "bootstrap"` for the previous method. This needs the
+bootES package, which is not installed along with sced since version
+0.11.0: run `install.packages("bootES")`. The standard error and
+interval of Hedges’ g differ slightly from those of earlier versions,
+because they use different random numbers.
 
 ## Why the bootstrap fails
 

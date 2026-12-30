@@ -11,14 +11,22 @@ Get your data into R
 
 ## Analysis
 
-The main workflow, from data to meta-analysis
+The main workflow
 
 - [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
   : Plot each participant's data
 - [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
   : Plot all participants' changes in one modified Brinley plot
+- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  : Fit one multilevel model to all participants' data
 - [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   : Analyse each participant's data
+
+## Two step analysis
+
+The fallback if a multilevel model cannot be used. It does not control
+for time.
+
 - [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
   : Meta-analyse Hedges' g and Ruscio's A across participants
 
@@ -33,10 +41,8 @@ Check how much results depend on the assumption of independence
 
 ## Multiple baseline designs
 
-Models and tests that account for changes over time
+A test that accounts for changes over time without a model
 
-- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
-  : Fit one multilevel model to all participants' data
 - [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)
   : Randomization test for multiple baseline designs
 
@@ -54,6 +60,12 @@ Designs that withdraw the intervention, such as ABAB
 
 ## Planning and example data
 
+Assign starts, and check a design before you run it
+
+- [`sced_assign_starts()`](https://ianhussey.github.io/sced/reference/sced_assign_starts.md)
+  : Randomly assign participants to starts of the intervention
+- [`sced_power()`](https://ianhussey.github.io/sced/reference/sced_power.md)
+  : Plan a study by simulation
 - [`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
   : Power analysis for the meta-analysis
 - [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)

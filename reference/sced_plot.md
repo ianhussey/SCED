@@ -1,16 +1,23 @@
 # Plot each participant's data
 
 Each panel is a participant, labelled on the right. Participants are
-ordered by the timepoint at which phase B first starts. Points and solid
-lines are scores, dashed lines are the median of each phase, straight
-solid lines are the linear trend within each phase, and vertical dotted
-lines mark the changes of phase. If any participant has more than two
-phases, as in an ABAB design, each phase is labelled with its condition.
+ordered by the timepoint at which phase B first starts. Points and the
+line through them are scores, and vertical dotted lines mark the changes
+of phase. If any participant has more than two phases, as in an ABAB
+design, each phase is labelled with its condition.
 
 ## Usage
 
 ``` r
-sced_plot(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE)
+sced_plot(
+  data,
+  show_MAD_interval = FALSE,
+  stepped_phase_change = FALSE,
+  level = c("multilevel", "mean", "median", "none"),
+  time = c("none", "linear", "calendar"),
+  show_trend = level == "median",
+  model = NULL
+)
 ```
 
 ## Arguments
@@ -28,19 +35,80 @@ sced_plot(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE)
 - show_MAD_interval:
 
   If `TRUE`, shade the interval of one median absolute deviation either
-  side of each phase's median.
+  side of each phase's median. This draws medians instead of the
+  multilevel model.
 
 - stepped_phase_change:
 
   If `TRUE`, join the vertical lines of neighbouring panels, so that one
   stepped line runs down the plot. This is a common way to show the
   staggered starts of a multiple baseline design. It changes only the
-  plot: no analysis in this package makes use of the staggered start. If
-  you add your own facets to the plot, the panels are no longer joined.
+  lines. If you add your own facets to the plot, the panels are no
+  longer joined.
+
+- level:
+
+  What to draw as the level of each phase. `"multilevel"` is the
+  multilevel model, which needs at least three participants. If it
+  cannot be fitted, `"mean"` is used instead, with a warning. `"mean"`
+  and `"median"` describe the scores of each phase, and are not adjusted
+  for time. `"none"` draws only the scores.
+
+- time:
+
+  How the multilevel model accounts for time: `"none"`, `"linear"`, or
+  `"calendar"`. See
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  for how to choose. If you leave it out, the change is not adjusted for
+  time, and there is a warning. Set `time = "none"` yourself if that is
+  what you want.
+
+- show_trend:
+
+  If `TRUE`, draw the linear trend within each phase as a straight line.
+  It describes the scores, and is not part of the multilevel model.
+  Shown by default only with `level = "median"`.
+
+- model:
+
+  An optional result of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  for the same `data`. The plot then draws this model instead of fitting
+  its own, so that it always matches the results that you report. Its
+  `time` is used, so leave out the `time` argument.
 
 ## Value
 
 A ggplot object, which can be modified with ggplot2's functions.
+
+## Details
+
+The blue lines are the participant's means in each phase. By default,
+they come from the same multilevel model as in
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+and
+[`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md),
+so all three show the same results. The caption says which method is
+drawn, and how it accounts for time.
+
+## How to read the means of the multilevel model
+
+The line in phase A is the mean of the participant's scores. The line in
+phase B is that mean plus the participant's own change, which is
+`adjusted` in the `participants` of
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+The shaded area is the 95% confidence interval of the change. The phase
+A mean continues through phase B as a thin line: if the shaded area
+includes it, the interval includes no change.
+
+If the model includes time, the line in phase B is not in the middle of
+that phase's scores when scores change over time for everyone. The
+dashed grey line is the mean of the scores as they were. The gap between
+the two is what the model attributes to time.
+
+Do not count how many participants' intervals exclude zero change to
+judge whether there was a change overall. Use `effect` from
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
 
 ## See also
 
@@ -50,13 +118,19 @@ to compare all participants' changes in one plot.
 ## Examples
 
 ``` r
-sced_plot(data = simulated_data)
+sced_plot(simulated_data, time = "calendar")
 
 
-sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
+# draw a model that you have already fitted
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
+sced_plot(simulated_data, model = multilevel) +
   ggplot2::ylab("Symptom severity")
 
 
 # one line through all panels, for multiple baseline designs
-sced_plot(data = simulated_data, stepped_phase_change = TRUE)
+sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
+
+
+# describe the scores of each phase, without a model
+sced_plot(simulated_data, level = "median")
 ```

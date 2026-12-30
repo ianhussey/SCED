@@ -11,8 +11,6 @@ across participants, with a confidence interval.
 ``` r
 sced_meta_analysis(
   results,
-  baseline_trend_exclusion_criterion = NULL,
-  baseline_variance_exclude_outliers = FALSE,
   variance = c("analytic", "bootstrap"),
   test = c("knha", "z"),
   ruscios_A_weights = c("equal", "random_effects")
@@ -25,20 +23,6 @@ sced_meta_analysis(
 
   Output of
   [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
-
-- baseline_trend_exclusion_criterion:
-
-  If a number, participants whose baseline trend (`trend_A`) has an
-  absolute value greater than this are excluded. Useful for sensitivity
-  analyses.
-
-- baseline_variance_exclude_outliers:
-
-  If `TRUE`, participants whose baseline was flagged as unusually
-  variable are excluded. Requires that
-  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
-  was run with `assess_deviation_outliers = TRUE`. Useful for
-  sensitivity analyses.
 
 - variance:
 
@@ -73,7 +57,7 @@ A list with the following elements.
 
 - data:
 
-  The rows of `results` that remain after any exclusions.
+  The `results` that were analysed.
 
 - median_median_difference_unstandardized_effect_size:
 
@@ -116,6 +100,12 @@ A list with the following elements.
 
 ## Details
 
+**Use
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+instead if you can.** This two-step approach, of analysing each
+participant and then combining the results, is a fallback for when that
+model cannot be used.
+
 **This analysis takes no account of time.** It counts anything that
 changes scores over time, such as natural recovery, as part of the
 effect. In simulations of 6 participants who changed over time for
@@ -128,6 +118,14 @@ was about 5%. If they all started at the same timepoint, no analysis can
 separate the intervention from time, so interpret the result only as a
 description of how much scores changed. See
 [`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md).
+The function gives a warning about this each time, and the text that it
+returns says that the result is not adjusted for time.
+
+There is no option to exclude participants because of their baseline, as
+choosing whom to leave out after seeing the data can bias the result.
+The baseline trends and variability that
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+returns are descriptions, to help you interpret the results.
 
 The model of Hedges' g is fitted by restricted maximum likelihood with
 [`metafor::rma.uni()`](https://wviechtb.github.io/metafor/reference/rma.uni.html).
@@ -184,14 +182,15 @@ covers the other choices.
 ## Examples
 
 ``` r
-# fewer resamples than the default, so that the example runs quickly
-results <- sced_analysis(data = simulated_data, n_boots = 200)
+results <- sced_analysis(data = simulated_data)
+# there is a warning that this is not adjusted for time
 meta <- sced_meta_analysis(results = results)
+#> Warning: This meta-analysis is not adjusted for time, so any change over time, such as natural recovery, is counted as part of the effect. Use sced_multilevel() with its `time` argument instead if you can. See ?sced_meta_analysis.
 
 meta$meta_effect_size
-#> [1] "Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004"
+#> [1] "Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004, not adjusted for time"
 meta$meta_ruscios_A
-#> [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005"
+#> [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005, not adjusted for time"
 meta$meta_heterogeneity
 #> [1] "Heterogeneity tests: Q(df = 5) = 6.49, p = .2613, tau^2 = 0.05, I^2 = 22.64, H^2 = 1.29"
 

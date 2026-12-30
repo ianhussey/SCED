@@ -32,18 +32,23 @@ library(sced)
 set.seed(42)
 abab <- simulate_data(participants = 4, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
 
-sced_plot(abab)
+sced_plot(abab, time = "linear")
 ```
 
 ![Four participants' scores over 32 timepoints, in the phases A, B, A,
 and B. Scores are higher in both phases
 B.](abab_files/figure-html/unnamed-chunk-2-1.png)
 
+The blue lines are from the [multilevel
+model](#analyse-all-participants) below, which estimates one change for
+each participant and adjusts it for a linear trend over time. The shaded
+area is its 95% confidence interval.
+
 ## Look at each change
 
 [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
-compares each phase with the one before it. Positive values mean that
-scores went up.
+compares each phase with the one before it. It is not adjusted for time.
+Positive values mean that scores went up.
 
 ``` r
 
@@ -71,8 +76,7 @@ changes[c("Participant", "change", "median_difference", "ruscios_A", "hedges_g",
 
 If the intervention works, scores should go up when it starts, down when
 it is withdrawn, and up again when it starts again. (If it should lower
-scores, use `invert_effect_sizes = TRUE`.) Look out for two other
-patterns:
+scores, use `improvement = "lower"`.) Look out for two other patterns:
 
 - **Scores do not return to the baseline when the intervention is
   withdrawn.** Either the intervention did not cause the first change,
@@ -81,29 +85,29 @@ patterns:
   recovery or practice, and not an effect of the intervention.
 
 Each phase is short, so the intervals are wide. Judge the pattern across
-all changes, and do not count how many are significant.
+all changes, and do not count how many intervals exclude zero.
 
 ## Analyse each participant
 
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
-compares all timepoints in condition A with all those in condition B.
+compares all timepoints in condition A with all those in condition B. It
+is not adjusted for time either.
 
 ``` r
 
-results <- sced_analysis(abab, n_boots = 500)
+results <- sced_analysis(abab)
 
-results[c("Participant", "n_A", "n_B", "p", "median_difference", "ruscios_A", "hedges_g")] |>
-  transform(p = format_pval_better(p)) |>
+results[c("Participant", "n_A", "n_B", "median_difference", "ruscios_A", "hedges_g")] |>
   round_df(2) |>
   knitr::kable()
 ```
 
-| Participant | n_A | n_B | p       | median_difference | ruscios_A | hedges_g |
-|------------:|----:|----:|:--------|------------------:|----------:|---------:|
-|           1 |  16 |  16 | = .0006 |              1.80 |      0.87 |     1.51 |
-|           2 |  16 |  16 | = .0004 |              1.64 |      0.89 |     1.48 |
-|           3 |  16 |  16 | = .0004 |              1.85 |      0.87 |     1.60 |
-|           4 |  16 |  16 | = .008  |              1.67 |      0.77 |     1.04 |
+| Participant | n_A | n_B | median_difference | ruscios_A | hedges_g |
+|------------:|----:|----:|------------------:|----------:|---------:|
+|           1 |  16 |  16 |              1.80 |      0.87 |     1.51 |
+|           2 |  16 |  16 |              1.64 |      0.89 |     1.48 |
+|           3 |  16 |  16 |              1.85 |      0.87 |     1.60 |
+|           4 |  16 |  16 |              1.67 |      0.77 |     1.04 |
 
 It describes the overall difference. It does not check whether scores
 returned to the baseline, so report it together with the plot and the

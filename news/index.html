@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,8 +20,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -43,6 +45,80 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.17.0" id="sced-0170">sced 0.17.0<a class="anchor" aria-label="anchor" href="#sced-0170"></a></h2>
+<ul><li>The <code>participants</code> of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> now include each participant’s standardized change with its 95% confidence interval (<code>standardized</code>, <code>standardized_ci_lwr</code>, <code>standardized_ci_upr</code>). It is their time-adjusted change divided by the within-participant standard deviation from the same model, so it is the model’s counterpart of Hedges’ g.</li>
+<li>The README and <code><a href="../articles/sced.html">vignette("sced")</a></code> now show the multilevel model’s results both in the units of the scores and standardized, for the mean change and for each participant.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.16.0" id="sced-0160">sced 0.16.0<a class="anchor" aria-label="anchor" href="#sced-0160"></a></h2>
+<ul><li>
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> now also returns the mean change as a standardized effect size, with a 95% confidence interval, in the new element <code>standardized</code>. It is given in two versions. <code>"total"</code> divides by the standard deviation between single scores of different people, and is the counterpart of Cohen’s d in a group study, and close to d_rm and d_av. <code>"within"</code> divides by the standard deviation of one person’s scores, like the Hedges’ g of <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>. All other results are unchanged.</li>
+<li>New article, <a href="https://ianhussey.github.io/sced/articles/standardized-effects.html">Standardized effects from the multilevel model</a>, explains which one to use, reviews what others have recommended, and compares possible denominators and intervals in simulations.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.0" id="sced-0150">sced 0.15.0<a class="anchor" aria-label="anchor" href="#sced-0150"></a></h2>
+<p>All plots, and the main table of participants, now show the same multilevel model by default.</p>
+<ul><li>
+<strong><code><a href="../reference/sced_plot.html">sced_plot()</a></code> now draws the multilevel model.</strong> It shows each participant’s phase A mean, their phase B mean adjusted for time, and the 95% confidence interval of their change, as in <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code>. Previously it drew phase medians and trends, which are not adjusted for time. Use <code>level = "median"</code> for the previous plot. <code>level = "mean"</code> and <code>level = "none"</code> are new.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> has a <code>time</code> argument, and a <code>model</code> argument to draw a saved result of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>. As in the other functions, there is a warning if you do not set <code>time</code>. With fewer than three participants, it draws phase means instead, with a warning.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> has a caption that says which method it shows, and how it accounts for time.</li>
+<li>
+<code>show_trend</code> draws the linear trend within each phase, which is off by default with the multilevel model.</li>
+<li>The <code>participants</code> of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> now include the means that the plots draw: <code>mean_A</code>, <code>mean_B</code>, and <code>adjusted_mean_B</code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.13.0" id="sced-0130">sced 0.13.0<a class="anchor" aria-label="anchor" href="#sced-0130"></a></h2>
+<p>The functions now agree on the direction of an improvement, and on how they treat time and baselines. Results are unchanged, except for the text of <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>.</p>
+<ul><li>
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>, <code><a href="../reference/sced_changes.html">sced_changes()</a></code>, <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code>, and <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> have a new argument, <code>improvement</code>, as <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> already had. With <code>improvement = "lower"</code>, positive changes and effect sizes mean that scores went down, so that they are improvements. Previously, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> had no such option, and its results could have the opposite sign to those of the other functions.</li>
+<li>
+<code>invert_effect_sizes = TRUE</code> still works, but is deprecated. It gives a warning to use <code>improvement = "lower"</code> instead.</li>
+<li>
+<code>sced_plot_brinley(model = )</code> uses the <code>improvement</code> of the model.</li>
+<li>
+<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> now gives a warning that it is not adjusted for time, and the text that it returns says so too. Use <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> with its <code>time</code> argument instead if you can.</li>
+<li>
+<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> no longer has the arguments <code>baseline_trend_exclusion_criterion</code> and <code>baseline_variance_exclude_outliers</code>. Leaving out participants because of their baseline after seeing the data can bias the result, and the multilevel model has no such option. <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> still describes each participant’s baseline trend and variability. If you planned an exclusion in advance, remove those participants from your data before the analysis, and report the results with everyone too.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.12.0" id="sced-0120">sced 0.12.0<a class="anchor" aria-label="anchor" href="#sced-0120"></a></h2>
+<p>Each participant’s change is now adjusted for time, in the same way as the mean change. The estimates and intervals of the mean change, and the effect sizes of <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>, are unchanged.</p>
+<ul><li>
+<code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> now draws each participant’s point and interval from the multilevel model, adjusted for time and autocorrelation. Previously, only the diamond was adjusted for time, so it could disagree with the participants. Hollow points show the phase B means without the adjustment. Points and intervals are not adjusted with <code>summary = "median"</code>, <code>show_MAD_interval = TRUE</code>, or <code>compare = "baseline"</code>, or if <code>pooled</code> is not <code>"multilevel"</code>.</li>
+<li>
+<code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> has a new argument, <code>model</code>, to draw a result of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> that you already have, instead of fitting the model again. The plot then always matches the results that you report.</li>
+<li>
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> returns these changes and their 95% intervals in <code>participants</code>, as <code>adjusted</code>, <code>adjusted_ci_lwr</code>, and <code>adjusted_ci_upr</code>. In simulations where scores changed over time, they contained the true change in 94-97% of cases, and the previous intervals of the plot in 58-70%. They are not pulled towards the mean, unlike the existing column <code>multilevel</code>. See <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html#one-participants-change">From SCED to multilevel modeling</a>.</li>
+<li>
+<code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> no longer returns <em>p</em> values and tipping points, or has the <code>alpha</code> argument, for the same reason that <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> no longer returns <em>p</em> values. It still returns Hedges’ g and its interval for each assumed autocorrelation, in <code>results</code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.0" id="sced-0110">sced 0.11.0<a class="anchor" aria-label="anchor" href="#sced-0110"></a></h2>
+<p><code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> no longer returns <em>p</em> values for individual participants. Effect sizes, their default intervals, and the results of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> are unchanged.</p>
+<ul><li>The permutation test and its <code>p</code> column were removed from <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>. <strong>We advise against calculating <em>p</em> values for individual participants in another way.</strong> They invite people to count how many participants had a significant result, and to use the count to judge whether scores changed overall. This is vote counting, and it is invalid. See <a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values">Uses and misuses of SCED</a>.</li>
+<li>To summarize the change across participants, or to generalize beyond them, use the multilevel model, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>. If you cannot use it, fall back on the two steps of <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>, which do not control for changes over time. The documentation now presents them in this order.</li>
+<li>
+<code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> no longer has the <code>significance</code> argument, which marked participants by these <em>p</em> values.</li>
+<li>The coin package is no longer needed. The bootES package is now optional, and is needed only for <code>sced_analysis(interval = "bootstrap")</code>, which tells you how to install it. With that option, the standard error and interval of Hedges’ g differ slightly from those of earlier versions, because they use different random numbers.</li>
+<li>
+<code>n_boots</code> and <code>seed</code> now affect <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> only if <code>interval = "bootstrap"</code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.1" id="sced-0101">sced 0.10.1<a class="anchor" aria-label="anchor" href="#sced-0101"></a></h2>
+<ul><li>Rounding now uses the roundwork package instead of janitor. Rounded results are the same, except that small negative numbers in formatted text are now shown as, e.g., “0.00” instead of “-0.00”.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="sced-0100">sced 0.10.0<a class="anchor" aria-label="anchor" href="#sced-0100"></a></h2>
+<p>New functions to plan a study. Results of all analyses are unchanged.</p>
+<ul><li>New function <code><a href="../reference/sced_power.html">sced_power()</a></code> simulates a planned study many times, and reports the power, false positives, and precision of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and <code><a href="../reference/sced_randomization_test.html">sced_randomization_test()</a></code>.</li>
+<li>New function <code><a href="../reference/sced_assign_starts.html">sced_assign_starts()</a></code> randomly assigns participants to the timepoints at which they start the intervention, for multiple baseline designs. It returns the seed, so that the assignment can be checked.</li>
+<li>
+<code><a href="../reference/simulate_data.html">simulate_data()</a></code> can now simulate staggered starts, with one value of <code>timepoints_a</code> and <code>timepoints_b</code> per participant, a <code>trend</code> over time, and participants who differ in their baseline (<code>sd_baseline</code>) and effect (<code>sd_effect</code>). The same seed still gives the same data as before if these are not used.</li>
+<li>New article, <a href="https://ianhussey.github.io/sced/articles/plan-a-study.html">Plan a study</a>, shows how to use these, with the power of designs with 4 to 10 participants.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="sced-090">sced 0.9.0<a class="anchor" aria-label="anchor" href="#sced-090"></a></h2>
 <p>ABAB designs are now supported, along with others that alternate between two conditions, such as ABA. Results for A-B designs are unchanged.</p>

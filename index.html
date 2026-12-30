@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Analyse Single Case Experimental Designs in R">
-<meta name="description" content="Plots and statistical tests for Single Case Experimental Designs (SCEDs), in which each participant is measured repeatedly in different phases, e.g., before and after the start of an intervention. For each participant, provides a permutation test, using the method of Phipson and Smyth (2010) &lt;doi:10.2202/1544-6115.1585&gt;, and two effect sizes. These are Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, also known as the Non-overlap of All Pairs or the probability of superiority, with the confidence interval of Newcombe (2006) &lt;doi:10.1002/sim.2324&gt;, and Hedges g with a noncentral t confidence interval. Estimates autocorrelation, and how strong it would have to be to change each participants result. Combines participants with the mean Ruscios A, and with a random effects meta-analysis of Hedges' g that uses the method of Knapp and Hartung (2003) &lt;doi:10.1002/sim.1482&gt;. Approximates the power of this meta-analysis, based on Valentine, Pigott, and Rothstein (2010) &lt;doi:10.3102/1076998609346961&gt;. Analyses multiple baseline designs with a multilevel model that accounts for changes over time, using the method of Kenward and Roger (1997) &lt;doi:10.2307/2533558&gt;, and with the randomization test of Wampold and Worsham (1986). A difference between phases shows that scores changed, but not by itself that the intervention caused the change.">
-<meta property="og:description" content="Plots and statistical tests for Single Case Experimental Designs (SCEDs), in which each participant is measured repeatedly in different phases, e.g., before and after the start of an intervention. For each participant, provides a permutation test, using the method of Phipson and Smyth (2010) &lt;doi:10.2202/1544-6115.1585&gt;, and two effect sizes. These are Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, also known as the Non-overlap of All Pairs or the probability of superiority, with the confidence interval of Newcombe (2006) &lt;doi:10.1002/sim.2324&gt;, and Hedges g with a noncentral t confidence interval. Estimates autocorrelation, and how strong it would have to be to change each participants result. Combines participants with the mean Ruscios A, and with a random effects meta-analysis of Hedges' g that uses the method of Knapp and Hartung (2003) &lt;doi:10.1002/sim.1482&gt;. Approximates the power of this meta-analysis, based on Valentine, Pigott, and Rothstein (2010) &lt;doi:10.3102/1076998609346961&gt;. Analyses multiple baseline designs with a multilevel model that accounts for changes over time, using the method of Kenward and Roger (1997) &lt;doi:10.2307/2533558&gt;, and with the randomization test of Wampold and Worsham (1986). A difference between phases shows that scores changed, but not by itself that the intervention caused the change.">
+<meta name="description" content="Plots and statistical tests for Single Case Experimental Designs (SCEDs), in which each participant is measured repeatedly in different phases, e.g., before and after the start of an intervention. Analyses all participants together with a multilevel model that can account for changes over time, using the method of Kenward and Roger (1997) &lt;doi:10.2307/2533558&gt;, and multiple baseline designs also with the randomization test of Wampold and Worsham (1986). For each participant, provides two effect sizes. These are Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, also known as the Non-overlap of All Pairs or the probability of superiority, with the confidence interval of Newcombe (2006) &lt;doi:10.1002/sim.2324&gt;, and Hedges g with a noncentral t confidence interval. Estimates autocorrelation, and how each participants effect size depends on it. If a multilevel model cannot be used, combines participants with the mean Ruscios A, and with a random effects meta-analysis of Hedges' g that uses the method of Knapp and Hartung (2003) &lt;doi:10.1002/sim.1482&gt;. Approximates the power of this meta-analysis, based on Valentine, Pigott, and Rothstein (2010) &lt;doi:10.3102/1076998609346961&gt;. A difference between phases shows that scores changed, but not by itself that the intervention caused the change.">
+<meta property="og:description" content="Plots and statistical tests for Single Case Experimental Designs (SCEDs), in which each participant is measured repeatedly in different phases, e.g., before and after the start of an intervention. Analyses all participants together with a multilevel model that can account for changes over time, using the method of Kenward and Roger (1997) &lt;doi:10.2307/2533558&gt;, and multiple baseline designs also with the randomization test of Wampold and Worsham (1986). For each participant, provides two effect sizes. These are Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, also known as the Non-overlap of All Pairs or the probability of superiority, with the confidence interval of Newcombe (2006) &lt;doi:10.1002/sim.2324&gt;, and Hedges g with a noncentral t confidence interval. Estimates autocorrelation, and how each participants effect size depends on it. If a multilevel model cannot be used, combines participants with the mean Ruscios A, and with a random effects meta-analysis of Hedges' g that uses the method of Knapp and Hartung (2003) &lt;doi:10.1002/sim.1482&gt;. Approximates the power of this meta-analysis, based on Valentine, Pigott, and Rothstein (2010) &lt;doi:10.3102/1076998609346961&gt;. A difference between phases shows that scores changed, but not by itself that the intervention caused the change.">
 <meta property="og:image" content="https://ianhussey.github.io/sced/logo.png">
 </head>
 <body>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,8 +42,10 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -75,8 +77,8 @@
 
 <p>sced is an R package to plot, analyse, and meta-analyse data from Single Case Experimental Designs, where each participant is measured repeatedly in different phases, e.g., before (A) and after (B) the start of an intervention.</p>
 <p><strong>A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.</strong> Read <a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html">uses and misuses of SCED</a> before you use this package.</p>
-<p><img src="reference/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and lines show the median and trend of each phase"></p>
-<p><em>Example data from six simulated participants, plotted with <code><a href="reference/sced_plot.html">sced_plot()</a></code>. Dotted lines mark the start of the intervention, dashed lines are the median of each phase, and straight solid lines are the trend within each phase.</em></p>
+<p><img src="reference/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B"></p>
+<p><em>Example data from six simulated participants, plotted with <code><a href="reference/sced_plot.html">sced_plot()</a></code>. Dotted lines mark the start of the intervention. Blue lines are each participant’s mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change. Dashed lines are the phase B means without the adjustment.</em></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -101,23 +103,125 @@
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
 <p>These examples use data that is included in the package, <code>simulated_data</code>. Use <code>my_data</code> instead for your own.</p>
-<p>Plot each participant, as above:</p>
+<p>Analyse everyone together with one multilevel model. The plots and tables below all show this model:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
-<p>Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The grey lines are the intervals of each participant’s own change:</p>
+<code class="sourceCode R"><span><span class="va">multilevel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">simulated_data</span>, time <span class="op">=</span> <span class="st">"calendar"</span>, improvement <span class="op">=</span> <span class="st">"higher"</span><span class="op">)</span></span></code></pre></div>
+<p>The participants started the intervention at different times, so <code>time = "calendar"</code> can adjust for changes over time that they share, such as natural recovery. See <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>.</p>
+<p>Plot each participant, as above:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, time <span class="op">=</span> <span class="st">"calendar"</span>, improvement <span class="op">=</span> <span class="st">"higher"</span>, important_change <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p align="center">
-<img src="reference/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal, in the area for improvements of more than 1 point, and no interval crosses the diagonal"></p>
-<p>The participants started the intervention at different times, so <code>time = "calendar"</code> adjusts the mean change for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the <a href="https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot">worked example</a>.</p>
-<p>Run a permutation test and calculate effect sizes for each participant:</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span>, model <span class="op">=</span> <span class="va">multilevel</span><span class="op">)</span></span></code></pre></div>
+<p>Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The filled points and grey lines are each participant’s own change and its interval. Hollow points are their phase B means without the adjustment for time:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, model <span class="op">=</span> <span class="va">multilevel</span>, important_change <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p align="center">
+<img src="reference/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal. The interval of the mean change does not cross the diagonal, but those of participants 1 and 4 do"></p>
+<p>The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the <a href="https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot">worked example</a>.</p>
+<p>The change across participants, which is what to report and to generalize from:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">multilevel</span><span class="op">$</span><span class="va">effect</span>        <span class="co"># in the units of the scores</span></span>
+<span><span class="va">multilevel</span><span class="op">$</span><span class="va">standardized</span>  <span class="co"># in standard deviations (SDs)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Mean change</th>
+<th>Estimate [95% CI]</th>
+<th>Compare it with</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>In the units of the scores</td>
+<td>1.26 [0.59, 1.93]</td>
+<td>Studies that used the same measure</td>
+</tr>
+<tr>
+<td>Divided by the total SD</td>
+<td>1.25 [0.58, 1.96]</td>
+<td>Cohen’s d in group studies</td>
+</tr>
+<tr>
+<td>Divided by the SD within participants</td>
+<td>1.25 [0.58, 1.96]</td>
+<td>Hedges’ g in single case studies</td>
+</tr>
+</tbody>
+</table>
+<p>The two standardized estimates are the same here because these simulated participants have the same baseline level. In real data they can differ greatly, so <a href="https://ianhussey.github.io/sced/articles/standardized-effects.html">say which one you report</a>.</p>
+<p>Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21]. If your participants were randomly assigned to their starts, also use <code><a href="reference/sced_randomization_test.html">sced_randomization_test()</a></code>.</p>
+<p>The same numbers as in the plots, for each participant, and their change divided by the SD within participants:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">multilevel</span><span class="op">$</span><span class="va">participants</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th>Participant</th>
+<th>Phase A mean</th>
+<th>Phase B mean, adjusted</th>
+<th>Change, adjusted</th>
+<th>Standardized change, adjusted</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.41</td>
+<td>0.96</td>
+<td>0.55 [-0.46, 1.57]</td>
+<td>0.55 [-0.46, 1.58]</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-0.16</td>
+<td>1.29</td>
+<td>1.45 [0.44, 2.47]</td>
+<td>1.44 [0.43, 2.50]</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-0.21</td>
+<td>1.03</td>
+<td>1.24 [0.26, 2.22]</td>
+<td>1.23 [0.26, 2.25]</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.35</td>
+<td>1.17</td>
+<td>0.82 [-0.16, 1.80]</td>
+<td>0.82 [-0.16, 1.82]</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.07</td>
+<td>2.15</td>
+<td>2.08 [1.07, 3.10]</td>
+<td>2.07 [1.06, 3.15]</td>
+</tr>
+<tr>
+<td>6</td>
+<td>-0.01</td>
+<td>1.43</td>
+<td>1.44 [0.43, 2.46]</td>
+<td>1.44 [0.43, 2.49]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>There are no <em>p</em> values for individual participants, on purpose</strong>, and we advise against calculating them in another way. They invite people to count how many participants had a significant result, which is an <a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values">invalid way to judge whether scores changed</a>.</p>
+<p><code><a href="reference/sced_analysis.html">sced_analysis()</a></code> describes each participant’s scores with effect sizes that do not depend on the units of the scores. <strong>These are not adjusted for time</strong>, so they do not show the same thing as the plots and the tables above:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
-<p>These are the main columns of the results, rounded, with 95% confidence intervals in brackets. Ruscio’s A is the chance that a randomly selected score from phase B is higher than one from phase A.</p>
+<p>These are its main columns, with 95% confidence intervals in brackets. Ruscio’s A is the chance that a randomly selected score from phase B is higher than one from phase A.</p>
 <table class="table">
 <thead><tr>
 <th>Participant</th>
-<th><em>p</em></th>
 <th>Median difference</th>
 <th>Ruscio’s A</th>
 <th>Hedges’ g</th>
@@ -125,64 +229,58 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>.0118</td>
 <td>1.81</td>
 <td>0.80 [0.58, 0.91]</td>
 <td>1.04 [0.25, 1.86]</td>
 </tr>
 <tr>
 <td>2</td>
-<td>&lt; .0001</td>
 <td>2.42</td>
 <td>0.89 [0.68, 0.96]</td>
 <td>1.89 [1.02, 2.85]</td>
 </tr>
 <tr>
 <td>3</td>
-<td>.0001</td>
 <td>1.59</td>
 <td>0.92 [0.73, 0.97]</td>
 <td>1.71 [0.90, 2.60]</td>
 </tr>
 <tr>
 <td>4</td>
-<td>.0025</td>
 <td>1.67</td>
 <td>0.84 [0.64, 0.93]</td>
 <td>1.16 [0.40, 1.96]</td>
 </tr>
 <tr>
 <td>5</td>
-<td>&lt; .0001</td>
 <td>2.75</td>
 <td>0.96 [0.78, 0.99]</td>
 <td>2.17 [1.26, 3.17]</td>
 </tr>
 <tr>
 <td>6</td>
-<td>&lt; .0001</td>
 <td>2.15</td>
 <td>0.95 [0.76, 0.99]</td>
 <td>2.17 [1.26, 3.17]</td>
 </tr>
 </tbody>
 </table>
-<p>Combine the participants in a random effects meta-analysis:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p><strong>If you cannot use the multilevel model</strong>, the fallback is to combine the results of <code><a href="reference/sced_analysis.html">sced_analysis()</a></code> in a random effects meta-analysis. <strong>This does not control for time</strong>, so it counts anything that changes scores over time, such as natural recovery, as part of the effect. In simulations where scores changed but the intervention did nothing, it was significant in 49-67% of studies, and <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code> with time in the model in 5-6%:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
 <span><span class="va">meta</span><span class="op">$</span><span class="va">meta_effect_size</span></span></code></pre></div>
 <blockquote>
-<p>Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio’s A = 0.90, Hedges’ g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004</p>
+<p>Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio’s A = 0.90, Hedges’ g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004, not adjusted for time</p>
 </blockquote>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span>, xlab <span class="op">=</span> <span class="st">"Hedges' g"</span>, addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/forest.png" width="100%" alt="Forest plot of Hedges' g for the six participants, with a meta-analysed effect of 1.68, 95% CI 1.17 to 2.20"></p>
-<p>The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.</p>
-<p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation">analytic choices</a>. To model autocorrelation, time, and variation between participants together, use <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code>.</p>
-<p><strong>If participants started the intervention at different times</strong>, i.e., in a multiple baseline design, use <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code> with its <code>time</code> argument, instead of the meta-analysis. If they were randomly assigned to their starts, also use <code><a href="reference/sced_randomization_test.html">sced_randomization_test()</a></code>. These account for changes over time, such as natural recovery, that <code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> counts as part of the effect. In simulations where scores changed but the intervention did nothing, the meta-analysis was significant in 49-67% of studies, and <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code> with time in the model in 5-6%. See <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>.</p>
+<p>The intervals for each participant differ from those in the table of effect sizes because the meta-analysis calculates them in another way.</p>
+<p><strong>The intervals of <code><a href="reference/sced_analysis.html">sced_analysis()</a></code>, and the meta-analysis, assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes intervals too narrow. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation">analytic choices</a>. <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code> estimates autocorrelation as part of the model.</p>
 <p><strong>If you withdrew the intervention and started it again</strong>, as in an ABAB design, use <code><a href="reference/sced_changes.html">sced_changes()</a></code> to see whether scores followed it each time. See <a href="https://ianhussey.github.io/sced/articles/abab.html">ABAB designs</a>.</p>
-<p>Most analyses need only <code><a href="reference/sced_plot.html">sced_plot()</a></code>, <code><a href="reference/sced_plot_brinley.html">sced_plot_brinley()</a></code>, <code><a href="reference/sced_analysis.html">sced_analysis()</a></code>, <code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>, and <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code>. The <a href="https://ianhussey.github.io/sced/reference/">reference page</a> lists every function, including those for power analysis and simulating data.</p>
+<p><strong>If you are planning a study</strong>, use <code><a href="reference/sced_power.html">sced_power()</a></code> to check how many participants and timepoints you need, and <code><a href="reference/sced_assign_starts.html">sced_assign_starts()</a></code> to randomly assign participants to starts. See <a href="https://ianhussey.github.io/sced/articles/plan-a-study.html">plan a study</a>.</p>
+<p>Most analyses need only <code><a href="reference/sced_plot.html">sced_plot()</a></code>, <code><a href="reference/sced_plot_brinley.html">sced_plot_brinley()</a></code>, <code><a href="reference/sced_analysis.html">sced_analysis()</a></code>, <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code>, and <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code>. The <a href="https://ianhussey.github.io/sced/reference/">reference page</a> lists every function, including those for power analysis and simulating data.</p>
 </div>
 <div class="section level2">
 <h2 id="which-page-do-i-need">Which page do I need?<a class="anchor" aria-label="anchor" href="#which-page-do-i-need"></a>
@@ -191,11 +289,15 @@
 <li>
 <a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html">Uses and misuses of SCED</a>: what an A-B design can and cannot show. Read this first.</li>
 <li>
+<a href="https://ianhussey.github.io/sced/articles/plan-a-study.html">Plan a study</a>: how to choose a design, the number of participants and timepoints, and when each participant starts.</li>
+<li>
 <a href="https://ianhussey.github.io/sced/articles/enter-your-data.html">Enter your data</a>: how to fill in the template and load it. No experience with R is needed.</li>
 <li>
-<a href="https://ianhussey.github.io/sced/articles/sced.html">Worked example</a>: a full analysis, from formatting your data to the meta-analysis.</li>
+<a href="https://ianhussey.github.io/sced/articles/sced.html">Worked example</a>: a full analysis, from formatting your data to the results across participants.</li>
 <li>
 <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>: an introduction to multilevel models, and how to analyse multiple baseline designs.</li>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/standardized-effects.html">Standardized effects from the multilevel model</a>: how to get a counterpart of Cohen’s d, and which standard deviation to divide by.</li>
 <li>
 <a href="https://ianhussey.github.io/sced/articles/abab.html">ABAB designs</a>: how to analyse designs that withdraw the intervention and start it again.</li>
 <li>
@@ -214,7 +316,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.9.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.17.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
 <p>Give the version that you used, which <code>packageVersion("sced")</code> returns.</p>
 </div>
 <div class="section level2">

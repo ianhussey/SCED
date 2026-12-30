@@ -121,6 +121,10 @@ multiple-baseline designs. *Behavioral Assessment, 8*(2), 135-143.
 
 ## See also
 
+[`sced_assign_starts()`](https://ianhussey.github.io/sced/reference/sced_assign_starts.md)
+to randomly assign participants to starts,
+[`sced_power()`](https://ianhussey.github.io/sced/reference/sced_power.md)
+to plan the study, and
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
 to estimate the size of the effect.
 

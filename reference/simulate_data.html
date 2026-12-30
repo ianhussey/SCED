@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,8 +20,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -56,7 +58,10 @@
 <span>  timepoints_b <span class="op">=</span> <span class="fl">15</span>,</span>
 <span>  cohens_d <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  autocorrelation <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  design <span class="op">=</span> <span class="st">"AB"</span></span>
+<span>  design <span class="op">=</span> <span class="st">"AB"</span>,</span>
+<span>  trend <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_baseline <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  sd_effect <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -69,15 +74,15 @@
 
 
 <dt id="arg-timepoints-a">timepoints_a<a class="anchor" aria-label="anchor" href="#arg-timepoints-a"></a></dt>
-<dd><p>Number of timepoints in each phase A.</p></dd>
+<dd><p>Number of timepoints in each phase A. Either one number, or one per participant, e.g., for the staggered starts of a multiple baseline design.</p></dd>
 
 
 <dt id="arg-timepoints-b">timepoints_b<a class="anchor" aria-label="anchor" href="#arg-timepoints-b"></a></dt>
-<dd><p>Number of timepoints in each phase B.</p></dd>
+<dd><p>Number of timepoints in each phase B. Either one number, or one per participant.</p></dd>
 
 
 <dt id="arg-cohens-d">cohens_d<a class="anchor" aria-label="anchor" href="#arg-cohens-d"></a></dt>
-<dd><p>The true effect size, which is the same for all participants. The default of 1.5 corresponds to a Ruscio's A of about .86.</p></dd>
+<dd><p>The true effect size, i.e., the mean across participants if <code>sd_effect</code> is not 0. The default of 1.5 corresponds to a Ruscio's A of about .86.</p></dd>
 
 
 <dt id="arg-autocorrelation">autocorrelation<a class="anchor" aria-label="anchor" href="#arg-autocorrelation"></a></dt>
@@ -87,10 +92,26 @@
 <dt id="arg-design">design<a class="anchor" aria-label="anchor" href="#arg-design"></a></dt>
 <dd><p>The order of the phases, starting with A and alternating, e.g., <code>"AB"</code>, <code>"ABA"</code>, or <code>"ABAB"</code>. The effect is the same in every phase B, and wears off at once.</p></dd>
 
+
+<dt id="arg-trend">trend<a class="anchor" aria-label="anchor" href="#arg-trend"></a></dt>
+<dd><p>Change per timepoint that happens regardless of the intervention, such as natural recovery. The same for all participants.</p></dd>
+
+
+<dt id="arg-sd-baseline">sd_baseline<a class="anchor" aria-label="anchor" href="#arg-sd-baseline"></a></dt>
+<dd><p>Standard deviation of the baseline level between participants. The default of 0 means that all have the same level.</p></dd>
+
+
+<dt id="arg-sd-effect">sd_effect<a class="anchor" aria-label="anchor" href="#arg-sd-effect"></a></dt>
+<dd><p>Standard deviation of the true effect between participants. The default of 0 means that all have the same effect.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with the columns <code>Timepoint</code>, <code>Score</code>, <code>Participant</code>, and <code>Condition</code>, in the format required by <code><a href="sced_analysis.html">sced_analysis()</a></code> and <code><a href="sced_plot.html">sced_plot()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>All effects are in units of the standard deviation of one participant's scores within a phase. To use the simulated data to plan a study, see <code><a href="sced_power.html">sced_power()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -123,7 +144,14 @@
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the intervention is withdrawn and reintroduced</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="fu">simulate_data</span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">2</span>, timepoints_a <span class="op">=</span> <span class="fl">5</span>, timepoints_b <span class="op">=</span> <span class="fl">5</span>, design <span class="op">=</span> <span class="st">"ABAB"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>At least three participants are needed for a multilevel model. The plot shows the mean of each phase instead.</span>
 <span class="r-plt img"><img src="simulate_data-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a multiple baseline study, in which everyone also slowly recovers</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="fu">simulate_data</span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">3</span>, timepoints_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">11</span><span class="op">)</span>, timepoints_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">9</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                        trend <span class="op">=</span> <span class="fl">0.05</span>, sd_baseline <span class="op">=</span> <span class="fl">1</span>, sd_effect <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>`time` was not set, so any change over time, such as natural recovery, is counted as part of the effect. Set `time = "calendar"` or `time = "linear"` to adjust for it. This matters: see ?sced_multilevel. To leave time out without this warning, set `time = "none"`.</span>
+<span class="r-plt img"><img src="simulate_data-2.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

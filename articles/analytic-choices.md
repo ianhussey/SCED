@@ -20,12 +20,13 @@ less plausible. See
 All of the package’s tests and intervals treat the measurements within a
 phase as independent. Measurements of one person close together in time
 are often similar, i.e., positively autocorrelated. There is then less
-information in the data than the number of timepoints suggests, and *p*
-values are too small.
+information in the data than the number of timepoints suggests, so *p*
+values are too small and intervals are too narrow.
 
-This table shows how often the permutation test in
-[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+This table shows how often a permutation test of one participant’s data
 is significant (p ≤ .05) when there is no effect. It should be 5%.
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+returned this test before version 0.11.0.
 
 | Autocorrelation | 10 timepoints per phase | 20 timepoints per phase |
 |----------------:|------------------------:|------------------------:|
@@ -75,9 +76,9 @@ In short phases, a nonsignificant result would say very little.
 ### Checking its consequences
 
 [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
-recalculates each participant’s results under several assumed
-autocorrelations. This table shows its false positive rate for different
-assumptions. It should be 5%.
+recalculates each participant’s Hedges’ g and its interval under several
+assumed autocorrelations. This table shows how often the 95% interval
+excludes zero when there is no effect. It should be 5%.
 
 | True autocorrelation | Timepoints per phase | Assuming none | Assuming the true value | Using the participant’s own estimate | Using the pooled estimate |
 |---:|---:|---:|---:|---:|---:|
@@ -106,14 +107,19 @@ The recommended approach is therefore:
     [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md),
     and consider its confidence interval, which was itself too narrow
     with 5 timepoints per phase and strong autocorrelation.
-2.  Report each participant’s tipping point from
-    [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md),
-    i.e., the lowest autocorrelation at which the result is no longer
-    significant.
-3.  Be cautious about results whose tipping point is within the
-    plausible range for your measure.
-4.  Put more weight on the meta-analysis than on participants’ *p*
-    values.
+2.  Report how each participant’s interval for Hedges’ g changes across
+    the range of autocorrelations that is plausible for your measure,
+    with
+    [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md).
+3.  For a participant’s change in the units of the scores, use the
+    `participants` of
+    [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md),
+    whose intervals account for autocorrelation and, if you ask for it,
+    time.
+4.  Base conclusions about the participants as a group on
+    [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md),
+    which estimates autocorrelation, and not on how many participants
+    have a significant result.
 
 Autocorrelation also makes Hedges’ g too large, because scores within a
 short phase then vary less than they would over a longer time. With an
@@ -135,14 +141,44 @@ participants.
 does this, and
 [`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
 introduces it. The [scdhlm](https://jepusto.github.io/scdhlm/) package
-has more options. Its effect sizes are also designed to be comparable
-with those of group designs, unlike the Hedges’ g in this package. It
-needs several participants, and more decisions about the model.
+has more options. Both give effect sizes that are comparable with those
+of group designs, unlike the Hedges’ g of
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+See
+[`vignette("standardized-effects")`](https://ianhussey.github.io/sced/articles/standardized-effects.md).
+scdhlm needs several participants, and more decisions about the model.
 
 When you design a study, leaving more time between measurements can
 reduce autocorrelation. You can use the `autocorrelation` argument of
 [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
 to check how your design would be affected.
+
+## No *p* values for each participant
+
+Until version 0.11.0,
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+returned the *p* value of a permutation test for each participant. We
+removed it, and advise against calculating such *p* values in another
+way, because they invite people to count how many participants had a
+significant result. That is vote counting, and it is invalid.
+[`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md)
+explains why. The table above shows a second problem: with
+autocorrelation, these tests are significant far too often.
+
+To summarize the change across participants, or to generalize beyond
+them, use the multilevel model,
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+If you cannot use it, fall back on the two steps of
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+and
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md).
+**The two steps do not control for time**, so they count anything that
+changes scores over time as part of the effect.
+
+For the same reason,
+[`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
+no longer returns *p* values since version 0.12.0. Do not count the
+intervals that exclude zero either.
 
 ## Effect sizes for each participant
 
@@ -161,7 +197,9 @@ standard deviations, so it is sensitive to outliers and to unequal
 variances. It is standardized by how much *one person’s* scores vary
 over time. That is usually less than scores vary between people, so
 values are larger than those of group designs. They should not be
-compared with those from group designs or with Cohen’s cutoffs.
+compared with those from group designs or with Cohen’s cutoffs. For an
+effect size that can be compared with group designs, see
+[`vignette("standardized-effects")`](https://ianhussey.github.io/sced/articles/standardized-effects.md).
 
 **Their intervals.** Before version 0.8.0, these were bootstrapped. They
 now come from formulas, because in simulations of short phases the
@@ -252,13 +290,20 @@ prediction intervals remain uncertain whichever method is used.
 **Trend.** This is a regression of the ranked scores on the ranked
 timepoints. The package does not correct effect sizes for baseline
 trends, because this requires assuming that the trend would have
-continued unchanged. Any cutoff for exclusion is a convention, so choose
-it in advance.
+continued unchanged.
 
 **Variability.** Participants are flagged if their baseline is much more
 variable than others’. Because this is relative to the sample, it cannot
-show whether baselines are stable in general. Excluding participants
-based on it is best kept to sensitivity analyses.
+show whether baselines are stable in general.
+
+**No exclusions.** Until version 0.13.0,
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+could leave out participants with a baseline trend or an unusually
+variable baseline. We removed this. Any cutoff is a convention, the
+checks are imprecise when baselines are short, and choosing whom to
+leave out after seeing the data can bias the result. To deal with
+changes over time, include time in
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
 
 ## Power
 

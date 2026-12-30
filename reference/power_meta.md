@@ -83,6 +83,12 @@ studies do you need? A primer on statistical power for meta-analysis.
 *Journal of Educational and Behavioral Statistics, 35*(2), 215-247.
 [doi:10.3102/1076998609346961](https://doi.org/10.3102/1076998609346961)
 
+## See also
+
+[`sced_power()`](https://ianhussey.github.io/sced/reference/sced_power.md)
+for the power of the multilevel model and the randomization test, which
+account for changes over time.
+
 ## Examples
 
 ``` r

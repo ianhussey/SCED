@@ -1,7 +1,7 @@
 # Analysing Single Case Experimental Designs with sced
 
-This vignette works through an analysis from raw data to a
-meta-analysis. Before you start, read
+This vignette works through an analysis, from raw data to the results
+across participants. Before you start, read
 [`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md):
 a single baseline A-B design cannot tell you whether an intervention
 caused a change. For the reasoning behind the methods, and their limits,
@@ -59,118 +59,178 @@ head(simulated_data)
     ## 5         5 -0.21           1         A
     ## 6         6 -0.36           1         A
 
-## Plot each participant
+## Analyse all participants together
 
-Vertical dotted lines mark the start of the intervention, dashed lines
-are the median of each phase, and straight solid lines are the linear
-trend within each phase.
+One multilevel model gives the results for everyone: the mean change,
+and each participant’s own change. **The plots and tables in the next
+three sections all show this one model**, so they always agree.
 
 ``` r
 
-sced_plot(simulated_data)
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
 ```
 
-![](sced_files/figure-html/unnamed-chunk-5-1.png)
+The participants started the intervention at different times. This makes
+it possible to separate the intervention from changes over time that
+everyone shares, such as natural recovery, and `time = "calendar"` does
+so. Without it, natural recovery would count as part of the change. The
+function warns you if you do not choose.
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
+introduces these models, and explains why this matters and which option
+to use.
+
+If all your participants started at the same timepoint, no analysis can
+separate the intervention from changes over time. The results then
+describe how much scores changed, and cannot show why.
+
+## Plot each participant
+
+Each panel is a participant, and vertical dotted lines mark the start of
+the intervention. Blue lines are the participant’s mean in phase A, and
+their mean in phase B, adjusted for time. The shaded area is the 95%
+confidence interval of their change. If it includes the thin blue line,
+which continues the phase A mean, the interval includes no change.
+Dashed grey lines are the phase B means before the adjustment.
+
+``` r
+
+sced_plot(simulated_data, model = multilevel)
+```
+
+![One panel per participant, with scores over time. Blue lines mark the
+mean of each phase, which is higher in phase B for all six. The shaded
+intervals of participants 1 and 4 include their phase A
+mean.](sced_files/figure-html/unnamed-chunk-6-1.png)
 
 The plot is a ggplot object, so you can change it further, e.g., with
-`sced_plot(simulated_data) + ggplot2::ylab("Symptom severity")`.
+`sced_plot(simulated_data, model = multilevel) + ggplot2::ylab("Symptom severity")`.
 
 If the intervention started at different times for different
 participants, as in a multiple baseline design, you can join the
 vertical lines into one stepped line that runs through all panels. This
-changes only the plot. The analyses below make no use of the staggered
-start.
+changes only how the plot looks.
 
 ``` r
 
-sced_plot(simulated_data, stepped_phase_change = TRUE)
+sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
 ```
 
-![](sced_files/figure-html/unnamed-chunk-6-1.png)
+![](sced_files/figure-html/unnamed-chunk-7-1.png)
 
-## Analyse each participant
-
-``` r
-
-results <- sced_analysis(simulated_data)
-```
-
-This returns one row per participant. The main results are the *p* value
-of a permutation test, and three effect sizes.
+The same numbers as a table, with standardized changes:
 
 ``` r
 
-results[c("Participant", "p", "median_difference",
-          "ruscios_A", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
-          "hedges_g", "hedges_g_ci_lwr", "hedges_g_ci_upr")] |>
-  transform(p = format_pval_better(p)) |>
+multilevel$participants[c("Participant", "mean_A", "adjusted_mean_B",
+                          "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr",
+                          "standardized", "standardized_ci_lwr", "standardized_ci_upr")] |>
   round_df(2) |>
-  knitr::kable(col.names = c("Participant", "p", "Median difference",
-                             "Ruscio's A", "Lower", "Upper", "Hedges' g", "Lower", "Upper"))
+  knitr::kable(col.names = c("Participant", "Phase A mean", "Phase B mean, adjusted for time",
+                             "Change, adjusted for time", "Lower", "Upper",
+                             "Standardized change, adjusted for time", "Lower", "Upper"))
 ```
 
-| Participant | p | Median difference | Ruscio’s A | Lower | Upper | Hedges’ g | Lower | Upper |
-|---:|:---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | = .0118 | 1.81 | 0.80 | 0.58 | 0.91 | 1.04 | 0.25 | 1.86 |
-| 2 | \< .0001 | 2.42 | 0.89 | 0.68 | 0.96 | 1.89 | 1.02 | 2.85 |
-| 3 | = .0001 | 1.59 | 0.92 | 0.73 | 0.97 | 1.71 | 0.90 | 2.60 |
-| 4 | = .0025 | 1.67 | 0.84 | 0.64 | 0.93 | 1.16 | 0.40 | 1.96 |
-| 5 | \< .0001 | 2.75 | 0.96 | 0.78 | 0.99 | 2.17 | 1.26 | 3.17 |
-| 6 | \< .0001 | 2.15 | 0.95 | 0.76 | 0.99 | 2.17 | 1.26 | 3.17 |
+| Participant | Phase A mean | Phase B mean, adjusted for time | Change, adjusted for time | Lower | Upper | Standardized change, adjusted for time | Lower | Upper |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.41 | 0.96 | 0.55 | -0.46 | 1.57 | 0.55 | -0.46 | 1.58 |
+| 2 | -0.16 | 1.29 | 1.45 | 0.44 | 2.47 | 1.44 | 0.43 | 2.50 |
+| 3 | -0.21 | 1.03 | 1.24 | 0.26 | 2.22 | 1.23 | 0.26 | 2.25 |
+| 4 | 0.35 | 1.17 | 0.82 | -0.16 | 1.80 | 0.82 | -0.16 | 1.82 |
+| 5 | 0.07 | 2.15 | 2.08 | 1.07 | 3.10 | 2.07 | 1.06 | 3.15 |
+| 6 | -0.01 | 1.43 | 1.44 | 0.43 | 2.46 | 1.44 | 0.43 | 2.49 |
 
-For participant 2, for example, the median score was 2.42 points higher
-in phase B than in phase A. There was a 88% chance that a randomly
-selected score from phase B was higher than one from phase A. The *p*
-value was \< .0001.
+The change is in the units of the scores. The standardized change is the
+same change divided by how much one participant’s scores vary within a
+phase, as estimated by the model. In these data that is 1, so the two
+are almost the same. It is on the scale of Hedges’ g for single cases,
+and should not be compared with Cohen’s d from group studies.
 
-If your intervention is meant to decrease scores, use
-`sced_analysis(data, invert_effect_sizes = TRUE)`, so that positive
-effects mean improvement.
+**There are no *p* values for individual participants, on purpose.**
+Please do not calculate them in another way, or count how many
+participants’ intervals exclude zero. Such counts are often used to
+judge whether an intervention “worked”, and this is invalid
+([`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md)
+explains why). To draw conclusions across participants, use the mean
+change across participants, below.
+
+## The mean change
+
+``` r
+
+multilevel$effect |>
+  round_df(2)
+```
+
+    ##   k estimate   se    df p ci_lwr ci_upr pi_lwr pi_upr
+    ## 1 6     1.26 0.33 37.32 0   0.59   1.93   0.31   2.21
+
+`estimate` is the mean change from phase A to phase B, in the units of
+the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and
+`pi_lwr` and `pi_upr` the 95% prediction interval for the change of a
+new participant. Use this to summarize the change across participants,
+or to generalize beyond them.
+
+To compare the change with studies that used other measures, use the
+standardized mean change from the same model:
+
+``` r
+
+multilevel$standardized |>
+  round_df(2)
+```
+
+    ##   denominator estimate ci_lwr ci_upr sd  sd_df
+    ## 1       total     1.25   0.58   1.96  1 138.90
+    ## 2      within     1.25   0.58   1.96  1 138.15
+
+There are two versions, so say which one you report. `"total"` divides
+by how much scores vary between and within people, and can be compared
+with Cohen’s d from group studies. `"within"` divides by how much one
+participant’s scores vary, as in the table of participants above. They
+are the same here because these simulated participants do not differ in
+their baseline level, but in real data `"total"` is often much smaller.
+[`vignette("standardized-effects")`](https://ianhussey.github.io/sced/articles/standardized-effects.md)
+explains the choice.
 
 ## Compare participants in one plot
 
 A modified Brinley plot shows everyone’s change at once. Each point is a
 participant, with their mean in phase A on one axis and in phase B on
 the other. Points on the diagonal did not change. The diamond is the
-mean change, estimated with a multilevel model, and the black line
-through it is its 95% confidence interval. The dashed line is its 95%
-prediction interval, which is where the change of a new, similar
-participant would be expected to be. The grey lines are the 95%
-confidence intervals of each participant’s own change. An interval
-includes no change if it crosses the diagonal.
-
-The participants’ own intervals assume that there is no autocorrelation,
-and are too narrow if there is.
+mean change, and the black line through it is its 95% confidence
+interval. The dashed line is its 95% prediction interval, which is where
+the change of a new, similar participant would be expected to be. The
+grey lines are the 95% confidence intervals of each participant’s own
+change. Hollow points are the phase B means before the adjustment for
+time. An interval includes no change if it crosses the diagonal.
 
 ``` r
 
-sced_plot_brinley(simulated_data, time = "calendar")
+sced_plot_brinley(simulated_data, model = multilevel)
 ```
 
 ![Modified Brinley plot. All six participants and the mean change are
-above the diagonal.](sced_files/figure-html/unnamed-chunk-9-1.png)
+above the diagonal. The intervals of participants 1 and 4 cross
+it.](sced_files/figure-html/unnamed-chunk-11-1.png)
 
 You can add what you know about the outcome. Here, higher scores are
 better, and we suppose that changes of less than 1 point are too small
-to matter. Choose this amount before you see the results. Hollow points
-would mark participants whose change was not significant.
+to matter. Choose this amount before you see the results.
 
 ``` r
 
-sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher",
-                  important_change = 1, significance = results)
+sced_plot_brinley(simulated_data, model = multilevel, improvement = "higher",
+                  important_change = 1)
 ```
 
 ![The same plot with areas shaded for improvement and deterioration of
-more than 1 point. All points are filled and in the improvement
-area.](sced_files/figure-html/unnamed-chunk-10-1.png)
+more than 1 point. Four filled points are in the improvement area, and
+two are between the
+lines.](sced_files/figure-html/unnamed-chunk-12-1.png)
 
-The participants started the intervention at different times, so
-`time = "calendar"` adjusts the diamond for changes over time that they
-share. Without it, natural recovery would count as part of the change.
-The function warns you if you do not choose. See
-[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
-for why this matters and how to choose.
+Both plots can also fit the model themselves. Without `model`, set
+`time` in the same way as in
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
 
 The plot says “improvement” and not “benefit” because it cannot show
 that the intervention caused the change. It also hides time, so check
@@ -184,7 +244,7 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 
 ![Modified Brinley plot of the second half of phase A against the first
 half. Four points are above the diagonal, one is on it, and one is
-below.](sced_files/figure-html/unnamed-chunk-11-1.png)
+below.](sced_files/figure-html/unnamed-chunk-13-1.png)
 
 Four of the six participants’ scores rose a little during the baseline,
 but one fell by more, and the interval of the mean change includes zero.
@@ -195,6 +255,58 @@ Use `show_data = TRUE` to draw every score,
 for a simpler plot, `cutoff` to mark a clinical cutoff, and see
 [`?sced_plot_brinley`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 for the other options.
+
+## Describe each participant with effect sizes
+
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+compares each participant’s phases without a model. **These results are
+not adjusted for time**, so they do not show the same thing as the plots
+and tables above. They describe how far apart the scores of the two
+phases were, in a way that does not depend on the units of the scores.
+
+``` r
+
+results <- sced_analysis(simulated_data)
+```
+
+This returns one row per participant. The main results are three effect
+sizes, two of them with 95% confidence intervals.
+
+``` r
+
+results[c("Participant", "median_difference",
+          "ruscios_A", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
+          "hedges_g", "hedges_g_ci_lwr", "hedges_g_ci_upr")] |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Median difference",
+                             "Ruscio's A", "Lower", "Upper", "Hedges' g", "Lower", "Upper"))
+```
+
+| Participant | Median difference | Ruscio’s A | Lower | Upper | Hedges’ g | Lower | Upper |
+|------------:|------------------:|-----------:|------:|------:|----------:|------:|------:|
+|           1 |              1.81 |       0.80 |  0.58 |  0.91 |      1.04 |  0.25 |  1.86 |
+|           2 |              2.42 |       0.89 |  0.68 |  0.96 |      1.89 |  1.02 |  2.85 |
+|           3 |              1.59 |       0.92 |  0.73 |  0.97 |      1.71 |  0.90 |  2.60 |
+|           4 |              1.67 |       0.84 |  0.64 |  0.93 |      1.16 |  0.40 |  1.96 |
+|           5 |              2.75 |       0.96 |  0.78 |  0.99 |      2.17 |  1.26 |  3.17 |
+|           6 |              2.15 |       0.95 |  0.76 |  0.99 |      2.17 |  1.26 |  3.17 |
+
+For participant 2, for example, the median score was 2.42 points higher
+in phase B than in phase A. There was a 88% chance that a randomly
+selected score from phase B was higher than one from phase A.
+
+If lower scores are better, use
+`sced_analysis(data, improvement = "lower")`, so that positive effects
+mean improvement.
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+and
+[`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+have the same option.
+
+To see these descriptions in the plot instead of the model, use
+`sced_plot(simulated_data, level = "median")`. It also draws the linear
+trend within each phase. The caption of every plot says which method it
+shows.
 
 ### Check the baselines
 
@@ -220,15 +332,18 @@ results[c("Participant", "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "deviati
 |           6 |           0.05 | -0.44 |  0.54 |                               0.52 |
 
 Intervals on trends are wide when there are few timepoints, so a
-baseline without a significant trend is not evidence that there was no
-trend.
+baseline without a clear trend is not evidence that there was no trend.
+Use these columns to interpret the results, and not to decide whom to
+leave out after you have seen the data. That can bias the result.
 
 ### Check for autocorrelation
 
-The *p* values and intervals above assume that measurements are
-independent of one another. Measurements of one person are often
-positively autocorrelated, i.e., more similar the closer together they
-are, which makes *p* values too small.
+The intervals of
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+assume that measurements are independent of one another. Measurements of
+one person are often positively autocorrelated, i.e., more similar the
+closer together they are, which makes these intervals too narrow. The
+multilevel model estimates autocorrelation and accounts for it.
 
 [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md)
 estimates this, pooled across participants. An estimate of 0 means that
@@ -246,65 +361,67 @@ sced_autocorrelation(simulated_data)
 
 Even the pooled estimate is often imprecise.
 [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
-therefore shows how strong autocorrelation would have to be for each
-participant’s result to no longer be significant.
+therefore shows each participant’s Hedges’ g and its interval under
+several assumed autocorrelations:
 
 ``` r
 
 sensitivity <- sced_sensitivity(simulated_data)
-sensitivity$tipping_points
-```
-
-    ## # A tibble: 6 × 2
-    ##   Participant tipping_point
-    ##         <dbl>         <dbl>
-    ## 1           1          0.27
-    ## 2           2          0.71
-    ## 3           3          0.46
-    ## 4           4          0.37
-    ## 5           5          0.52
-    ## 6           6          0.74
-
-Participant 1’s result would no longer be significant if autocorrelation
-were 0.27 or higher, so it is less robust than participant 6’s, for whom
-this is 0.74. The *p* values, effect sizes and intervals under each
-assumption are in `sensitivity$results`:
-
-``` r
 
 subset(sensitivity$results, Participant == 1) |>
   round_df(2) |>
-  knitr::kable(col.names = c("Participant", "Autocorrelation", "p", "Hedges' g", "Lower", "Upper"))
+  knitr::kable(col.names = c("Participant", "Autocorrelation", "Hedges' g", "Lower", "Upper"))
 ```
 
-| Participant | Autocorrelation |    p | Hedges’ g | Lower | Upper |
-|------------:|----------------:|-----:|----------:|------:|------:|
-|           1 |             0.0 | 0.01 |      1.04 |  0.25 |  1.86 |
-|           1 |             0.2 | 0.03 |      1.01 |  0.09 |  1.96 |
-|           1 |             0.4 | 0.11 |      0.86 | -0.20 |  1.95 |
-|           1 |             0.6 | 0.32 |      0.59 | -0.58 |  1.78 |
+| Participant | Autocorrelation | Hedges’ g | Lower | Upper |
+|------------:|----------------:|----------:|------:|------:|
+|           1 |             0.0 |      1.04 |  0.25 |  1.86 |
+|           1 |             0.2 |      1.01 |  0.09 |  1.96 |
+|           1 |             0.4 |      0.86 | -0.20 |  1.95 |
+|           1 |             0.6 |      0.59 | -0.58 |  1.78 |
 
-## Meta-analyse across participants
+The stronger the autocorrelation, the less certain participant 1’s
+effect size is. Use this to judge how precisely an effect is known, and
+not to count the intervals that exclude zero.
+
+## If you cannot use the multilevel model
+
+The fallback is a two-step analysis:
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+for each participant, and then a meta-analysis of the results.
+
+**This does not control for time.** It counts anything that changes
+scores over time as part of the effect. If participants improve for
+another reason, such as natural recovery, it will often be significant
+even though the intervention does nothing. This happened in 49-67% of
+simulated studies with 6 participants.
 
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 fits a random effects meta-analysis to the Hedges’ g values, and returns
-text that reports the results.
+text that reports the results. It warns you each time that it is not
+adjusted for time.
 
 ``` r
 
 meta <- sced_meta_analysis(results)
 ```
 
+    ## Warning: This meta-analysis is not adjusted for time, so any change over time,
+    ## such as natural recovery, is counted as part of the effect. Use
+    ## sced_multilevel() with its `time` argument instead if you can. See
+    ## ?sced_meta_analysis.
+
 - Meta analysis: N = 6, unstandardized effect size (median
   median-difference) = 1.98, median Ruscio’s A = 0.90, Hedges’ g = 1.68,
-  95% CI \[1.17, 2.20\], 95% PI \[0.90, 2.47\], p = .0004
+  95% CI \[1.17, 2.20\], 95% PI \[0.90, 2.47\], p = .0004, not adjusted
+  for time
 - Heterogeneity tests: Q(df = 5) = 6.49, p = .2613, tau^2 = 0.05, I^2 =
   22.64, H^2 = 1.29
 
 The mean Ruscio’s A across participants is also returned:
 
 - Meta analysis: N = 6, mean Ruscio’s A = 0.89, 95% CI \[0.81, 0.94\], p
-  = .0005
+  = .0005, not adjusted for time
 
 This is the chance that a randomly selected score from phase B is higher
 than one from phase A, for the average participant.
@@ -327,7 +444,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](sced_files/figure-html/unnamed-chunk-18-1.png)
+![](sced_files/figure-html/unnamed-chunk-20-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
@@ -335,82 +452,19 @@ intervals that
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 returns.
 
-### Account for time
-
-**The meta-analysis counts anything that changes scores over time as
-part of the effect.** If participants improve for another reason, such
-as natural recovery, it will often be significant even though the
-intervention does nothing. This happened in 49-67% of simulated studies
-with 6 participants.
-
-In the example data, participants started phase B at different
-timepoints. This makes it possible to separate the intervention from
-changes over time that everyone shares, with a multilevel model:
-
-``` r
-
-sced_multilevel(simulated_data, time = "calendar")$effect |>
-  round_df(2)
-```
-
-    ##   k estimate   se    df p ci_lwr ci_upr pi_lwr pi_upr
-    ## 1 6     1.26 0.33 37.32 0   0.59   1.93   0.31   2.21
-
-`estimate` is the mean change from phase A to phase B, in the units of
-the scores. **If your participants also started at different timepoints,
-base your conclusions on this analysis and not on the meta-analysis.**
-[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
-introduces these models, and explains which `time` option to use.
-
-If all your participants started at the same timepoint, no analysis can
-do this. The meta-analysis then describes how much scores changed, and
-cannot show why.
-
-### Sensitivity analyses
-
-You can check whether conclusions depend on participants with a baseline
-trend:
-
-``` r
-
-sced_meta_analysis(results, baseline_trend_exclusion_criterion = 0.5)$meta_effect_size
-```
-
-    ## [1] "Meta analysis: N = 5, unstandardized effect size (median median-difference) = 2.15, median Ruscio's A = 0.92, Hedges' g = 1.81, 95% CI [1.28, 2.33], 95% PI [1.28, 2.33], p = .0007"
-
-Or on participants whose baseline was unusually variable:
-
-``` r
-
-results_outliers <- sced_analysis(simulated_data, assess_deviation_outliers = TRUE)
-results_outliers[c("Participant", "deviation_A", "deviation_A_likely_outlier")]
-```
-
-    ## # A tibble: 6 × 3
-    ##   Participant deviation_A deviation_A_likely_outlier
-    ##         <dbl>       <dbl> <lgl>                     
-    ## 1           1       0.534 FALSE                     
-    ## 2           2       0.860 FALSE                     
-    ## 3           3       1.25  FALSE                     
-    ## 4           4       0.786 FALSE                     
-    ## 5           5       1.68  TRUE                      
-    ## 6           6       0.519 FALSE
-
-``` r
-
-sced_meta_analysis(results_outliers, baseline_variance_exclude_outliers = TRUE)$meta_effect_size
-```
-
-    ## [1] "Meta analysis: N = 5, unstandardized effect size (median median-difference) = 1.81, median Ruscio's A = 0.89, Hedges' g = 1.59, 95% CI [0.99, 2.19], 95% PI [0.73, 2.45], p = .0018"
-
-Choose exclusion criteria before looking at the results, and report the
-analysis with all participants too.
-
 ## Plan a study
 
+[`vignette("plan-a-study")`](https://ianhussey.github.io/sced/articles/plan-a-study.md)
+is a guide to planning a multiple baseline study:
+[`sced_power()`](https://ianhussey.github.io/sced/reference/sced_power.md)
+checks how often a design would find an effect, and
+[`sced_assign_starts()`](https://ianhussey.github.io/sced/reference/sced_assign_starts.md)
+randomly assigns participants to starts.
+
 [`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
-approximates the power of the meta-analysis. `tau2` is the variance of
-true effects between participants, on the same scale as the tau² that
+approximates the power of the meta-analysis, which takes no account of
+time. `tau2` is the variance of true effects between participants, on
+the same scale as the tau² that
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 reports.
 

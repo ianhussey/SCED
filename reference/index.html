@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,8 +20,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -68,7 +70,7 @@
       </dl></div><div class="section level2">
       <h2 id="analysis">Analysis<a class="anchor" aria-label="anchor" href="#analysis"></a></h2>
 
-      <div class="section-desc"><p>The main workflow, from data to meta-analysis</p></div>
+      <div class="section-desc"><p>The main workflow</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -91,12 +93,28 @@
 
         <dt>
 
+          <code><a href="sced_multilevel.html">sced_multilevel()</a></code>
+
+        </dt>
+        <dd>Fit one multilevel model to all participants' data</dd>
+
+        <dt>
+
           <code><a href="sced_analysis.html">sced_analysis()</a></code>
 
         </dt>
         <dd>Analyse each participant's data</dd>
+      </dl></div><div class="section level2">
+      <h2 id="two-step-analysis">Two step analysis<a class="anchor" aria-label="anchor" href="#two-step-analysis"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>The fallback if a multilevel model cannot be used. It does not control for time.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="sced_meta_analysis.html">sced_meta_analysis()</a></code>
 
@@ -128,7 +146,7 @@
       </dl></div><div class="section level2">
       <h2 id="multiple-baseline-designs">Multiple baseline designs<a class="anchor" aria-label="anchor" href="#multiple-baseline-designs"></a></h2>
 
-      <div class="section-desc"><p>Models and tests that account for changes over time</p></div>
+      <div class="section-desc"><p>A test that accounts for changes over time without a model</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -136,13 +154,6 @@
 
 
       <dl><dt>
-
-          <code><a href="sced_multilevel.html">sced_multilevel()</a></code>
-
-        </dt>
-        <dd>Fit one multilevel model to all participants' data</dd>
-
-        <dt>
 
           <code><a href="sced_randomization_test.html">sced_randomization_test()</a></code>
 
@@ -183,7 +194,7 @@
       </dl></div><div class="section level2">
       <h2 id="planning-and-example-data">Planning and example data<a class="anchor" aria-label="anchor" href="#planning-and-example-data"></a></h2>
 
-
+      <div class="section-desc"><p>Assign starts, and check a design before you run it</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -191,6 +202,20 @@
 
 
       <dl><dt>
+
+          <code><a href="sced_assign_starts.html">sced_assign_starts()</a></code>
+
+        </dt>
+        <dd>Randomly assign participants to starts of the intervention</dd>
+
+        <dt>
+
+          <code><a href="sced_power.html">sced_power()</a></code>
+
+        </dt>
+        <dd>Plan a study by simulation</dd>
+
+        <dt>
 
           <code><a href="power_meta.html">power_meta()</a></code>
 

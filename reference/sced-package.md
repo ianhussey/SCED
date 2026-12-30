@@ -2,29 +2,28 @@
 
 Plots and statistical tests for Single Case Experimental Designs
 (SCEDs), in which each participant is measured repeatedly in different
-phases, e.g., before and after the start of an intervention. For each
-participant, provides a permutation test, using the method of Phipson
-and Smyth (2010)
-[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585) ,
-and two effect sizes. These are Ruscio's (2008) A
+phases, e.g., before and after the start of an intervention. Analyses
+all participants together with a multilevel model that can account for
+changes over time, using the method of Kenward and Roger (1997)
+[doi:10.2307/2533558](https://doi.org/10.2307/2533558) , and multiple
+baseline designs also with the randomization test of Wampold and Worsham
+(1986). For each participant, provides two effect sizes. These are
+Ruscio's (2008) A
 [doi:10.1037/1082-989X.13.1.19](https://doi.org/10.1037/1082-989X.13.1.19)
 , also known as the Non-overlap of All Pairs or the probability of
 superiority, with the confidence interval of Newcombe (2006)
 [doi:10.1002/sim.2324](https://doi.org/10.1002/sim.2324) , and Hedges' g
 with a noncentral t confidence interval. Estimates autocorrelation, and
-how strong it would have to be to change each participant's result.
-Combines participants with the mean Ruscio's A, and with a random
-effects meta-analysis of Hedges' g that uses the method of Knapp and
-Hartung (2003) [doi:10.1002/sim.1482](https://doi.org/10.1002/sim.1482)
-. Approximates the power of this meta-analysis, based on Valentine,
-Pigott, and Rothstein (2010)
+how each participant's effect size depends on it. If a multilevel model
+cannot be used, combines participants with the mean Ruscio's A, and with
+a random effects meta-analysis of Hedges' g that uses the method of
+Knapp and Hartung (2003)
+[doi:10.1002/sim.1482](https://doi.org/10.1002/sim.1482) . Approximates
+the power of this meta-analysis, based on Valentine, Pigott, and
+Rothstein (2010)
 [doi:10.3102/1076998609346961](https://doi.org/10.3102/1076998609346961)
-. Analyses multiple baseline designs with a multilevel model that
-accounts for changes over time, using the method of Kenward and Roger
-(1997) [doi:10.2307/2533558](https://doi.org/10.2307/2533558) , and with
-the randomization test of Wampold and Worsham (1986). A difference
-between phases shows that scores changed, but not by itself that the
-intervention caused the change.
+. A difference between phases shows that scores changed, but not by
+itself that the intervention caused the change.
 
 ## Details
 
@@ -37,12 +36,15 @@ to load it. Use
 to plot each participant's data,
 [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 to compare all participants' changes in one plot,
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+to analyse all participants together,
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
-to analyse each participant,
+to describe each participant's change,
 [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
 to compare consecutive phases in designs such as ABAB, and
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-to combine participants. The included dataset
+to combine participants if a multilevel model cannot be used. The
+included dataset
 [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
 shows the format that data must be in. See
 [`vignette("sced")`](https://ianhussey.github.io/sced/articles/sced.md)

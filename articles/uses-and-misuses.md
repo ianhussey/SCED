@@ -60,23 +60,29 @@ recovery <- simulate_data(participants = 6, timepoints_a = 10, timepoints_b = 10
                           cohens_d = 0)  # no effect of the intervention
 recovery$Score <- 20 + recovery$Score - 0.15 * recovery$Timepoint  # natural recovery
 
-sced_plot(recovery)
+sced_plot(recovery, level = "median")
 ```
 
 ![](uses-and-misuses_files/figure-html/unnamed-chunk-2-1.png)
 
 ``` r
 
-results <- sced_analysis(recovery, invert_effect_sizes = TRUE)
+results <- sced_analysis(recovery, improvement = "lower")
 meta <- sced_meta_analysis(results)
 ```
 
-The difference between phases is significant for 6 of the 6
-participants, and the meta-analysis finds a large improvement:
+    ## Warning: This meta-analysis is not adjusted for time, so any change over time,
+    ## such as natural recovery, is counted as part of the effect. Use
+    ## sced_multilevel() with its `time` argument instead if you can. See
+    ## ?sced_meta_analysis.
+
+Participants’ Hedges’ g ranges from 1.17 to 2.75, where positive values
+are improvements, and the meta-analysis finds a large improvement:
 
 - Meta analysis: N = 6, unstandardized effect size (median
   median-difference) = 1.87, median Ruscio’s A = 0.87, Hedges’ g = 1.62,
-  95% CI \[1.01, 2.23\], 95% PI \[0.63, 2.61\], p = .0011
+  95% CI \[1.01, 2.23\], 95% PI \[0.63, 2.61\], p = .0011, not adjusted
+  for time
 
 The statistics are right that scores were better in phase B. It would be
 wrong to conclude that the intervention made them better.
@@ -139,17 +145,23 @@ selected <- do.call(rbind, lapply(seq_len(nrow(recruited)), function(i) {
              Score = level + rnorm(20, sd = 4))
 }))
 
-results_selected <- sced_analysis(selected, invert_effect_sizes = TRUE)
+results_selected <- sced_analysis(selected, improvement = "lower")
 meta_selected <- sced_meta_analysis(results_selected)
 ```
 
+    ## Warning: This meta-analysis is not adjusted for time, so any change over time,
+    ## such as natural recovery, is counted as part of the effect. Use
+    ## sced_multilevel() with its `time` argument instead if you can. See
+    ## ?sced_meta_analysis.
+
 The average baseline trend was close to zero (-0.08), on a scale from -1
-to 1. Even so, 24 of the 50 participants improved significantly, 10 got
-significantly worse, and the meta-analysis finds an average improvement:
+to 1. Even so, the meta-analysis of the 50 participants finds an average
+improvement:
 
 - Meta analysis: N = 50, unstandardized effect size (median
   median-difference) = 2.55, median Ruscio’s A = 0.67, Hedges’ g = 0.83,
-  95% CI \[0.36, 1.30\], 95% PI \[-2.41, 4.07\], p = .0009
+  95% CI \[0.36, 1.30\], 95% PI \[-2.41, 4.07\], p = .0009, not adjusted
+  for time
 
 This is caused entirely by who was recruited. A longer baseline helps
 only if it lasts long enough for scores to return to their usual level
@@ -279,6 +291,8 @@ known as **vote counting**, and it is invalid.
   person and a non-significant one for another does not show that they
   differ ([Gelman & Stern,
   2006](https://doi.org/10.1198/000313006X152649)).
+- **Counting intervals is the same mistake.** A 95% interval that
+  excludes zero is the same as a significant result.
 - **It ignores what matters**, i.e., how large the changes were, and how
   precisely they were estimated.
 
@@ -286,18 +300,32 @@ The Cochrane Handbook describes vote counting based on statistical
 significance as unacceptable ([McKenzie & Brennan,
 2024](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-12)).
 
-**Use a meta-analysis instead.** It combines the size of each
-participant’s change, takes its precision into account, and estimates
-how much the change differs between participants. This is what
-[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-does. Report the prediction interval as well as the mean, because it
-describes how much the change is likely to vary from person to person.
+**This is why
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+does not return *p* values.** It did before version 0.11.0. We advise
+against calculating them for each participant in another way, because
+once they are in a table, you or your readers are likely to count them.
 
-If participants started the intervention at different timepoints,
-[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
-is better still. It also combines participants, and can account for
-changes over time that a meta-analysis would count as part of the
-effect.
+**To summarize the change across participants, or to generalize beyond
+them, analyse them together:**
+
+1.  **Use the multilevel model,
+    [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).**
+    It estimates the mean change and how much the change differs between
+    participants, and its `time` argument can account for changes over
+    time. See
+    [`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md).
+2.  **Only if you cannot use that model, fall back on two steps**:
+    [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
+    and then
+    [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md).
+    This also combines the size of each participant’s change, and takes
+    its precision into account. But **it does not control for time**, so
+    natural recovery and anything else that changes scores over time is
+    counted as part of the effect, as in example 1.
+
+Report the prediction interval as well as the mean, because it describes
+how much the change is likely to vary from person to person.
 
 Classic introductions to meta-analysis are Hedges and Olkin (1985),
 Borenstein et al. (2009), and Cooper et al. (2019). All are listed
@@ -318,9 +346,9 @@ below.
   [Cuijpers et al. (2017)](https://doi.org/10.1017/S2045796016000809)
   argue that pre-post effect sizes should not be used in meta-analyses
   of treatments.
-- **Treating the meta-analysis as evidence of efficacy.** Meta-analysis
-  is the right way to combine participants, but it inherits the limits
-  of the design. The examples above show this.
+- **Treating the meta-analysis as evidence of efficacy.** Combining
+  participants gives a better description of the change, but it inherits
+  the limits of the design. The examples above show this.
 
 For the reasoning behind this package’s own methods, and their
 weaknesses, see

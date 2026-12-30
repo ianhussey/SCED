@@ -13,7 +13,10 @@ simulate_data(
   timepoints_b = 15,
   cohens_d = 1.5,
   autocorrelation = 0,
-  design = "AB"
+  design = "AB",
+  trend = 0,
+  sd_baseline = 0,
+  sd_effect = 0
 )
 ```
 
@@ -25,16 +28,20 @@ simulate_data(
 
 - timepoints_a:
 
-  Number of timepoints in each phase A.
+  Number of timepoints in each phase A. Either one number, or one per
+  participant, e.g., for the staggered starts of a multiple baseline
+  design.
 
 - timepoints_b:
 
-  Number of timepoints in each phase B.
+  Number of timepoints in each phase B. Either one number, or one per
+  participant.
 
 - cohens_d:
 
-  The true effect size, which is the same for all participants. The
-  default of 1.5 corresponds to a Ruscio's A of about .86.
+  The true effect size, i.e., the mean across participants if
+  `sd_effect` is not 0. The default of 1.5 corresponds to a Ruscio's A
+  of about .86.
 
 - autocorrelation:
 
@@ -48,6 +55,21 @@ simulate_data(
   `"AB"`, `"ABA"`, or `"ABAB"`. The effect is the same in every phase B,
   and wears off at once.
 
+- trend:
+
+  Change per timepoint that happens regardless of the intervention, such
+  as natural recovery. The same for all participants.
+
+- sd_baseline:
+
+  Standard deviation of the baseline level between participants. The
+  default of 0 means that all have the same level.
+
+- sd_effect:
+
+  Standard deviation of the true effect between participants. The
+  default of 0 means that all have the same effect.
+
 ## Value
 
 A tibble with the columns `Timepoint`, `Score`, `Participant`, and
@@ -55,6 +77,12 @@ A tibble with the columns `Timepoint`, `Score`, `Participant`, and
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 and
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md).
+
+## Details
+
+All effects are in units of the standard deviation of one participant's
+scores within a phase. To use the simulated data to plan a study, see
+[`sced_power()`](https://ianhussey.github.io/sced/reference/sced_power.md).
 
 ## Examples
 
@@ -87,4 +115,11 @@ simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, cohens_d = 1
 
 # the intervention is withdrawn and reintroduced
 sced_plot(simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, design = "ABAB"))
+#> Warning: At least three participants are needed for a multilevel model. The plot shows the mean of each phase instead.
+
+
+# a multiple baseline study, in which everyone also slowly recovers
+sced_plot(simulate_data(participants = 3, timepoints_a = c(5, 8, 11), timepoints_b = c(15, 12, 9),
+                        trend = 0.05, sd_baseline = 1, sd_effect = 0.5))
+#> Warning: `time` was not set, so any change over time, such as natural recovery, is counted as part of the effect. Set `time = "calendar"` or `time = "linear"` to adjust for it. This matters: see ?sced_multilevel. To leave time out without this warning, set `time = "none"`.
 ```

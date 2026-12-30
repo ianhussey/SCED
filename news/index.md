@@ -1,5 +1,214 @@
 # Changelog
 
+## sced 0.17.0
+
+- The `participants` of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  now include each participant’s standardized change with its 95%
+  confidence interval (`standardized`, `standardized_ci_lwr`,
+  `standardized_ci_upr`). It is their time-adjusted change divided by
+  the within-participant standard deviation from the same model, so it
+  is the model’s counterpart of Hedges’ g.
+- The README and
+  [`vignette("sced")`](https://ianhussey.github.io/sced/articles/sced.md)
+  now show the multilevel model’s results both in the units of the
+  scores and standardized, for the mean change and for each participant.
+
+## sced 0.16.0
+
+- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  now also returns the mean change as a standardized effect size, with a
+  95% confidence interval, in the new element `standardized`. It is
+  given in two versions. `"total"` divides by the standard deviation
+  between single scores of different people, and is the counterpart of
+  Cohen’s d in a group study, and close to d_rm and d_av. `"within"`
+  divides by the standard deviation of one person’s scores, like the
+  Hedges’ g of
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+  All other results are unchanged.
+- New article, [Standardized effects from the multilevel
+  model](https://ianhussey.github.io/sced/articles/standardized-effects.html),
+  explains which one to use, reviews what others have recommended, and
+  compares possible denominators and intervals in simulations.
+
+## sced 0.15.0
+
+All plots, and the main table of participants, now show the same
+multilevel model by default.
+
+- **[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+  now draws the multilevel model.** It shows each participant’s phase A
+  mean, their phase B mean adjusted for time, and the 95% confidence
+  interval of their change, as in
+  [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md).
+  Previously it drew phase medians and trends, which are not adjusted
+  for time. Use `level = "median"` for the previous plot.
+  `level = "mean"` and `level = "none"` are new.
+- [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+  has a `time` argument, and a `model` argument to draw a saved result
+  of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+  As in the other functions, there is a warning if you do not set
+  `time`. With fewer than three participants, it draws phase means
+  instead, with a warning.
+- [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+  has a caption that says which method it shows, and how it accounts for
+  time.
+- `show_trend` draws the linear trend within each phase, which is off by
+  default with the multilevel model.
+- The `participants` of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  now include the means that the plots draw: `mean_A`, `mean_B`, and
+  `adjusted_mean_B`.
+
+## sced 0.13.0
+
+The functions now agree on the direction of an improvement, and on how
+they treat time and baselines. Results are unchanged, except for the
+text of
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md).
+
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
+  [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md),
+  [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md),
+  and
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  have a new argument, `improvement`, as
+  [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  already had. With `improvement = "lower"`, positive changes and effect
+  sizes mean that scores went down, so that they are improvements.
+  Previously,
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  had no such option, and its results could have the opposite sign to
+  those of the other functions.
+- `invert_effect_sizes = TRUE` still works, but is deprecated. It gives
+  a warning to use `improvement = "lower"` instead.
+- `sced_plot_brinley(model = )` uses the `improvement` of the model.
+- [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+  now gives a warning that it is not adjusted for time, and the text
+  that it returns says so too. Use
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  with its `time` argument instead if you can.
+- [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+  no longer has the arguments `baseline_trend_exclusion_criterion` and
+  `baseline_variance_exclude_outliers`. Leaving out participants because
+  of their baseline after seeing the data can bias the result, and the
+  multilevel model has no such option.
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  still describes each participant’s baseline trend and variability. If
+  you planned an exclusion in advance, remove those participants from
+  your data before the analysis, and report the results with everyone
+  too.
+
+## sced 0.12.0
+
+Each participant’s change is now adjusted for time, in the same way as
+the mean change. The estimates and intervals of the mean change, and the
+effect sizes of
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
+are unchanged.
+
+- [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  now draws each participant’s point and interval from the multilevel
+  model, adjusted for time and autocorrelation. Previously, only the
+  diamond was adjusted for time, so it could disagree with the
+  participants. Hollow points show the phase B means without the
+  adjustment. Points and intervals are not adjusted with
+  `summary = "median"`, `show_MAD_interval = TRUE`, or
+  `compare = "baseline"`, or if `pooled` is not `"multilevel"`.
+- [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  has a new argument, `model`, to draw a result of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  that you already have, instead of fitting the model again. The plot
+  then always matches the results that you report.
+- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  returns these changes and their 95% intervals in `participants`, as
+  `adjusted`, `adjusted_ci_lwr`, and `adjusted_ci_upr`. In simulations
+  where scores changed over time, they contained the true change in
+  94-97% of cases, and the previous intervals of the plot in 58-70%.
+  They are not pulled towards the mean, unlike the existing column
+  `multilevel`. See [From SCED to multilevel
+  modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html#one-participants-change).
+- [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
+  no longer returns *p* values and tipping points, or has the `alpha`
+  argument, for the same reason that
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  no longer returns *p* values. It still returns Hedges’ g and its
+  interval for each assumed autocorrelation, in `results`.
+
+## sced 0.11.0
+
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+no longer returns *p* values for individual participants. Effect sizes,
+their default intervals, and the results of
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+and
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+are unchanged.
+
+- The permutation test and its `p` column were removed from
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+  **We advise against calculating *p* values for individual participants
+  in another way.** They invite people to count how many participants
+  had a significant result, and to use the count to judge whether scores
+  changed overall. This is vote counting, and it is invalid. See [Uses
+  and misuses of
+  SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values).
+- To summarize the change across participants, or to generalize beyond
+  them, use the multilevel model,
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+  If you cannot use it, fall back on the two steps of
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  and
+  [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md),
+  which do not control for changes over time. The documentation now
+  presents them in this order.
+- [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  no longer has the `significance` argument, which marked participants
+  by these *p* values.
+- The coin package is no longer needed. The bootES package is now
+  optional, and is needed only for
+  `sced_analysis(interval = "bootstrap")`, which tells you how to
+  install it. With that option, the standard error and interval of
+  Hedges’ g differ slightly from those of earlier versions, because they
+  use different random numbers.
+- `n_boots` and `seed` now affect
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  only if `interval = "bootstrap"`.
+
+## sced 0.10.1
+
+- Rounding now uses the roundwork package instead of janitor. Rounded
+  results are the same, except that small negative numbers in formatted
+  text are now shown as, e.g., “0.00” instead of “-0.00”.
+
+## sced 0.10.0
+
+New functions to plan a study. Results of all analyses are unchanged.
+
+- New function
+  [`sced_power()`](https://ianhussey.github.io/sced/reference/sced_power.md)
+  simulates a planned study many times, and reports the power, false
+  positives, and precision of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  and
+  [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md).
+- New function
+  [`sced_assign_starts()`](https://ianhussey.github.io/sced/reference/sced_assign_starts.md)
+  randomly assigns participants to the timepoints at which they start
+  the intervention, for multiple baseline designs. It returns the seed,
+  so that the assignment can be checked.
+- [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
+  can now simulate staggered starts, with one value of `timepoints_a`
+  and `timepoints_b` per participant, a `trend` over time, and
+  participants who differ in their baseline (`sd_baseline`) and effect
+  (`sd_effect`). The same seed still gives the same data as before if
+  these are not used.
+- New article, [Plan a
+  study](https://ianhussey.github.io/sced/articles/plan-a-study.html),
+  shows how to use these, with the power of designs with 4 to 10
+  participants.
+
 ## sced 0.9.0
 
 ABAB designs are now supported, along with others that alternate between

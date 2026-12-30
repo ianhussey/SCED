@@ -7,7 +7,7 @@ to A2, and from A2 to B2.
 ## Usage
 
 ``` r
-sced_changes(data, invert_effect_sizes = FALSE)
+sced_changes(data, invert_effect_sizes = FALSE, improvement = NULL)
 ```
 
 ## Arguments
@@ -24,9 +24,13 @@ sced_changes(data, invert_effect_sizes = FALSE)
 
 - invert_effect_sizes:
 
-  By default, positive values mean that scores went up from one phase to
-  the next. Set this to `TRUE` so that they mean that scores went down,
-  if the intervention is expected to decrease scores.
+  Deprecated. Use `improvement = "lower"` instead of `TRUE`.
+
+- improvement:
+
+  Whether `"higher"` or `"lower"` scores are an improvement. With
+  `"lower"`, positive values mean that scores went down from one phase
+  to the next. With `"higher"` or `NULL`, they mean that scores went up.
 
 ## Value
 
@@ -66,13 +70,13 @@ columns. The effect sizes are described in
 ## Details
 
 Each phase is compared with the one before it, and positive values mean
-that scores went up. If scores follow the intervention, the signs should
-alternate: e.g., up when it starts, down when it is withdrawn, and up
-when it starts again. If they do, it is less plausible that something
-else that happened at the same time caused the changes. If scores do not
-return towards the baseline when the intervention is withdrawn, then
-either it did not cause the first change, or its effect lasts. The data
-cannot tell you which.
+that scores went up, unless `improvement = "lower"`. If scores follow
+the intervention, the signs should alternate: e.g., up when it starts,
+down when it is withdrawn, and up when it starts again. If they do, it
+is less plausible that something else that happened at the same time
+caused the changes. If scores do not return towards the baseline when
+the intervention is withdrawn, then either it did not cause the first
+change, or its effect lasts. The data cannot tell you which.
 
 There are no *p* values, because the pattern across all changes is what
 matters, and not whether each is significant. The intervals assume that
@@ -94,12 +98,12 @@ to plot the phases.
 
 ``` r
 set.seed(42)
-abab <- simulate_data(participants = 2, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
-sced_plot(abab)
+abab <- simulate_data(participants = 3, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
+sced_plot(abab, time = "linear")
 
 
 round_df(sced_changes(abab), 2)
-#> # A tibble: 6 × 11
+#> # A tibble: 9 × 11
 #>   Participant change   n_before n_after median_difference ruscios_A
 #>         <dbl> <chr>       <dbl>   <dbl>             <dbl>     <dbl>
 #> 1           1 A1 to B1        8       8              1.41      0.85
@@ -108,6 +112,9 @@ round_df(sced_changes(abab), 2)
 #> 4           2 A1 to B1        8       8              2.12      0.94
 #> 5           2 B1 to A2        8       8             -1.13      0.13
 #> 6           2 A2 to B2        8       8              1.44      0.86
+#> 7           3 A1 to B1        8       8              0.93      0.78
+#> 8           3 B1 to A2        8       8             -1.48      0.1 
+#> 9           3 A2 to B2        8       8              2.25      0.94
 #> # ℹ 5 more variables: ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>,
 #> #   hedges_g <dbl>, hedges_g_ci_lwr <dbl>, hedges_g_ci_upr <dbl>
 ```

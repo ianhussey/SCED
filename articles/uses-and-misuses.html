@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,8 +39,10 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -141,17 +143,23 @@ phase B.</p>
 <span>                          cohens_d <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>  <span class="co"># no effect of the intervention</span></span>
 <span><span class="va">recovery</span><span class="op">$</span><span class="va">Score</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="va">recovery</span><span class="op">$</span><span class="va">Score</span> <span class="op">-</span> <span class="fl">0.15</span> <span class="op">*</span> <span class="va">recovery</span><span class="op">$</span><span class="va">Timepoint</span>  <span class="co"># natural recovery</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">recovery</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">recovery</span>, level <span class="op">=</span> <span class="st">"median"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="uses-and-misuses_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="576"></p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">recovery</span>, invert_effect_sizes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">recovery</span>, improvement <span class="op">=</span> <span class="st">"lower"</span><span class="op">)</span></span>
 <span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
-<p>The difference between phases is significant for 6 of the 6
-participants, and the meta-analysis finds a large improvement:</p>
+<pre><code><span><span class="co">## Warning: This meta-analysis is not adjusted for time, so any change over time,</span></span>
+<span><span class="co">## such as natural recovery, is counted as part of the effect. Use</span></span>
+<span><span class="co">## sced_multilevel() with its `time` argument instead if you can. See</span></span>
+<span><span class="co">## ?sced_meta_analysis.</span></span></code></pre>
+<p>Participants’ Hedges’ g ranges from 1.17 to 2.75, where positive
+values are improvements, and the meta-analysis finds a large
+improvement:</p>
 <ul>
 <li>Meta analysis: N = 6, unstandardized effect size (median
 median-difference) = 1.87, median Ruscio’s A = 0.87, Hedges’ g = 1.62,
-95% CI [1.01, 2.23], 95% PI [0.63, 2.61], p = .0011</li>
+95% CI [1.01, 2.23], 95% PI [0.63, 2.61], p = .0011, not adjusted for
+time</li>
 </ul>
 <p>The statistics are right that scores were better in phase B. It would
 be wrong to conclude that the intervention made them better.</p>
@@ -170,7 +178,7 @@ two times. Nobody is treated, and the average of the population does not
 change. The two times correlate at .70, i.e., reasonable test-retest
 reliability. We then recruit only the quarter of people with the highest
 scores at time 1.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
 <span><span class="va">reliability</span> <span class="op">&lt;-</span> <span class="fl">.70</span></span>
@@ -192,7 +200,7 @@ to normal.</p>
 with 10 measurements in each. Within a phase, scores vary randomly
 around the person’s level at that time, so <strong>there is no trend in
 the baselines</strong>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">recruited</span> <span class="op">&lt;-</span> <span class="va">depression</span><span class="op">[</span><span class="va">depression</span><span class="op">$</span><span class="va">recruited</span>, <span class="op">]</span></span>
 <span></span>
 <span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">recruited</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -203,16 +211,20 @@ the baselines</strong>.</p>
 <span>             Score <span class="op">=</span> <span class="va">level</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span>, sd <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">results_selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">selected</span>, invert_effect_sizes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">results_selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">selected</span>, improvement <span class="op">=</span> <span class="st">"lower"</span><span class="op">)</span></span>
 <span><span class="va">meta_selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results_selected</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: This meta-analysis is not adjusted for time, so any change over time,</span></span>
+<span><span class="co">## such as natural recovery, is counted as part of the effect. Use</span></span>
+<span><span class="co">## sced_multilevel() with its `time` argument instead if you can. See</span></span>
+<span><span class="co">## ?sced_meta_analysis.</span></span></code></pre>
 <p>The average baseline trend was close to zero (-0.08), on a scale from
--1 to 1. Even so, 24 of the 50 participants improved significantly, 10
-got significantly worse, and the meta-analysis finds an average
-improvement:</p>
+-1 to 1. Even so, the meta-analysis of the 50 participants finds an
+average improvement:</p>
 <ul>
 <li>Meta analysis: N = 50, unstandardized effect size (median
 median-difference) = 2.55, median Ruscio’s A = 0.67, Hedges’ g = 0.83,
-95% CI [0.36, 1.30], 95% PI [-2.41, 4.07], p = .0009</li>
+95% CI [0.36, 1.30], 95% PI [-2.41, 4.07], p = .0009, not adjusted for
+time</li>
 </ul>
 <p>This is caused entirely by who was recruited. A longer baseline helps
 only if it lasts long enough for scores to return to their usual level
@@ -350,22 +362,41 @@ result for one person and a non-significant one for another does not
 show that they differ (<a href="https://doi.org/10.1198/000313006X152649" class="external-link">Gelman &amp; Stern,
 2006</a>).</li>
 <li>
+<strong>Counting intervals is the same mistake.</strong> A 95%
+interval that excludes zero is the same as a significant result.</li>
+<li>
 <strong>It ignores what matters</strong>, i.e., how large the
 changes were, and how precisely they were estimated.</li>
 </ul>
 <p>The Cochrane Handbook describes vote counting based on statistical
 significance as unacceptable (<a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-12" class="external-link">McKenzie
 &amp; Brennan, 2024</a>).</p>
-<p><strong>Use a meta-analysis instead.</strong> It combines the size of
-each participant’s change, takes its precision into account, and
-estimates how much the change differs between participants. This is what
-<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> does. Report the prediction interval
-as well as the mean, because it describes how much the change is likely
-to vary from person to person.</p>
-<p>If participants started the intervention at different timepoints,
-<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> is better still. It also combines
-participants, and can account for changes over time that a meta-analysis
-would count as part of the effect.</p>
+<p><strong>This is why <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> does not return
+<em>p</em> values.</strong> It did before version 0.11.0. We advise
+against calculating them for each participant in another way, because
+once they are in a table, you or your readers are likely to count
+them.</p>
+<p><strong>To summarize the change across participants, or to generalize
+beyond them, analyse them together:</strong></p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Use the multilevel model,
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>.</strong> It estimates the mean change
+and how much the change differs between participants, and its
+<code>time</code> argument can account for changes over time. See
+<code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>.</li>
+<li>
+<strong>Only if you cannot use that model, fall back on two
+steps</strong>: <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>, and then
+<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>. This also combines the size of each
+participant’s change, and takes its precision into account. But
+<strong>it does not control for time</strong>, so natural recovery and
+anything else that changes scores over time is counted as part of the
+effect, as in example 1.</li>
+</ol>
+<p>Report the prediction interval as well as the mean, because it
+describes how much the change is likely to vary from person to
+person.</p>
 <p>Classic introductions to meta-analysis are Hedges and Olkin (1985),
 Borenstein et al. (2009), and Cooper et al. (2019). All are listed
 below.</p>
@@ -392,8 +423,8 @@ al. (2017)</a> argue that pre-post effect sizes should not be used in
 meta-analyses of treatments.</li>
 <li>
 <strong>Treating the meta-analysis as evidence of efficacy.</strong>
-Meta-analysis is the right way to combine participants, but it inherits
-the limits of the design. The examples above show this.</li>
+Combining participants gives a better description of the change, but it
+inherits the limits of the design. The examples above show this.</li>
 </ul>
 <p>For the reasoning behind this package’s own methods, and their
 weaknesses, see <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>

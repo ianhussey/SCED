@@ -1,8 +1,8 @@
 # Analyse each participant's data
 
-Calculates a permutation test, effect sizes, and descriptive statistics
-for each participant in a Single Case Experimental Design with two
-conditions, such as A-B or ABAB.
+Calculates effect sizes and descriptive statistics for each participant
+in a Single Case Experimental Design with two conditions, such as A-B or
+ABAB.
 
 ## Usage
 
@@ -14,7 +14,8 @@ sced_analysis(
   adjust_probability_ceiling = FALSE,
   assess_deviation_outliers = FALSE,
   seed = 1,
-  interval = c("analytic", "bootstrap")
+  interval = c("analytic", "bootstrap"),
+  improvement = NULL
 )
 ```
 
@@ -32,17 +33,12 @@ sced_analysis(
 
 - n_boots:
 
-  The permutation test uses `10 * n_boots` permutations. With
-  `interval = "bootstrap"`, this is also the number of bootstrapped
-  resamples.
+  Number of bootstrapped resamples. Only used if
+  `interval = "bootstrap"`.
 
 - invert_effect_sizes:
 
-  By default, positive effects mean that scores are higher in phase B
-  than in phase A. Set this to `TRUE` if the intervention is expected to
-  decrease scores, so that positive effects mean that scores are lower
-  in phase B. This applies to `median_difference`, `ruscios_A`, and
-  `hedges_g`. It does not affect the trends.
+  Deprecated. Use `improvement = "lower"` instead of `TRUE`.
 
 - adjust_probability_ceiling:
 
@@ -56,9 +52,9 @@ sced_analysis(
 
 - seed:
 
-  Seed for the permutations and bootstraps, so that results are
-  reproducible. Your session's random number generator is left as it
-  was. Use `NULL` to use the session's generator.
+  Seed for the bootstraps, so that results are reproducible. Only used
+  if `interval = "bootstrap"`. Your session's random number generator is
+  left as it was. Use `NULL` to use the session's generator.
 
 - interval:
 
@@ -66,7 +62,16 @@ sced_analysis(
   Ruscio's A and Hedges' g. `"analytic"` uses formulas (see Details).
   `"bootstrap"` uses bias corrected and accelerated bootstrapped
   intervals, as versions before 0.8.0 did. These are too narrow when
-  phases are short.
+  phases are short, and need the bootES package to be installed.
+
+- improvement:
+
+  Whether `"higher"` or `"lower"` scores are an improvement. With
+  `"lower"`, positive effects mean that scores were lower in phase B, so
+  positive effects are always improvements. With `"higher"` or `NULL`,
+  they mean that scores were higher in phase B. This applies to
+  `median_difference`, `ruscios_A`, and `hedges_g`. It does not affect
+  the trends.
 
 ## Value
 
@@ -94,8 +99,8 @@ A tibble with one row per participant and the following columns.
   the influence diagnostics of
   [`metafor::influence.rma.uni()`](https://wviechtb.github.io/metafor/reference/influence.rma.uni.html).
   Participants are flagged if they are influential and their deviation
-  is above average. This should be combined with inspection of the plot
-  and judgement, and not used to exclude participants thoughtlessly.
+  is above average. It is a description, to be combined with inspection
+  of the plot, and not a reason to exclude participants.
 
 - trend_A, trend_B:
 
@@ -113,12 +118,6 @@ A tibble with one row per participant and the following columns.
   pooled estimate of
   [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md)
   instead. `NA` if scores do not vary within phases.
-
-- p:
-
-  Two-sided *p* value from a Monte Carlo permutation test of the
-  difference in mean scores between phases. `NA` if all scores are
-  identical.
 
 - median_difference:
 
@@ -154,10 +153,9 @@ A tibble with one row per participant and the following columns.
 
 ## Details
 
-All inferential statistics assume that the data points within a phase
-are independent of one another. Repeated measurements of one person are
-often autocorrelated. Positive autocorrelation makes *p* values too
-small and intervals too narrow; see
+All intervals assume that the data points within a phase are independent
+of one another. Repeated measurements of one person are often
+autocorrelated. Positive autocorrelation makes intervals too narrow; see
 [`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md)
 for how large this effect can be. Use
 [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
@@ -178,9 +176,34 @@ results of the SingleCaseES package.
 
 The results describe how much each participant's scores changed, and not
 why. They take no account of changes over time that would have happened
-anyway. If participants started phase B at different timepoints, use
-[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
-to estimate the effect across participants.
+anyway.
+
+## Why there are no *p* values
+
+Versions before 0.11.0 returned the *p* value of a permutation test for
+each participant. This was removed, and we advise against calculating
+*p* values for individual participants in another way. They invite
+people to count how many participants had a significant result, and to
+use that count to judge whether scores changed overall. This is vote
+counting, and it is invalid: a non-significant result does not show that
+a participant did not change, and adding participants can make the wrong
+conclusion more likely. Counting the intervals that exclude zero change
+is the same mistake. See
+[`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md).
+
+To summarize the change across participants, or to generalize beyond
+them, analyse them together:
+
+1.  Use the multilevel model,
+    [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+    Set its `time` argument to account for changes over time.
+
+2.  Only if you cannot use that model, fall back on two steps:
+    `sced_analysis()`, and then
+    [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md).
+    **This does not control for time**, so it counts anything that
+    changes scores over time, such as natural recovery, as part of the
+    effect.
 
 ## More than two phases
 
@@ -207,11 +230,6 @@ based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
 evaluation. *Statistics in Medicine, 25*(4), 559-573.
 [doi:10.1002/sim.2324](https://doi.org/10.1002/sim.2324)
 
-Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be
-zero. *Statistical Applications in Genetics and Molecular Biology,
-9*(1).
-[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
-
 Ruscio, J. (2008). A probability-based measure of effect size:
 Robustness to base rates and other factors. *Psychological Methods,
 13*(1), 19-30.
@@ -219,6 +237,8 @@ Robustness to base rates and other factors. *Psychological Methods,
 
 ## See also
 
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+to analyse all participants together,
 [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
 for designs with more than two phases,
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
@@ -226,17 +246,17 @@ and
 [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 to plot the data,
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-to combine participants, and the article [Pooling Ruscio's
+to combine participants if a multilevel model cannot be used, and the
+article [Pooling Ruscio's
 A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for
 how Ruscio's A is combined.
 
 ## Examples
 
 ``` r
-# fewer resamples than the default, so that the example runs quickly
-results <- sced_analysis(data = simulated_data, n_boots = 200)
+results <- sced_analysis(data = simulated_data)
 round_df(results, 2)
-#> # A tibble: 6 × 24
+#> # A tibble: 6 × 23
 #>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A
 #>         <dbl> <dbl> <dbl>       <dbl>       <dbl> <lgl>                    <dbl>
 #> 1           1    10    20        0.53        1.2  NA                       -0.58
@@ -246,9 +266,9 @@ round_df(results, 2)
 #> 5           5    20    10        1.68        0.47 NA                        0.17
 #> 6           6    20    10        0.52        0.61 NA                        0.05
 #> # ℹ abbreviated name: ¹​deviation_A_likely_outlier
-#> # ℹ 17 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
+#> # ℹ 16 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
 #> #   trend_B <dbl>, trend_B_ci_lwr <dbl>, trend_B_ci_upr <dbl>,
-#> #   autocorrelation <dbl>, p <dbl>, median_difference <dbl>, ruscios_A <dbl>,
+#> #   autocorrelation <dbl>, median_difference <dbl>, ruscios_A <dbl>,
 #> #   ruscios_A_se <dbl>, ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>,
 #> #   hedges_g <dbl>, hedges_g_se <dbl>, hedges_g_ci_lwr <dbl>,
 #> #   hedges_g_ci_upr <dbl>, interval_method <chr>

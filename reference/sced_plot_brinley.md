@@ -17,13 +17,13 @@ sced_plot_brinley(
   improvement = NULL,
   important_change = NULL,
   cutoff = NULL,
-  significance = NULL,
   show_data = FALSE,
   show_MAD_interval = FALSE,
   show_change_interval = summary == "mean" && !show_MAD_interval,
   show_prediction_interval = pooled == "multilevel",
   label = TRUE,
-  limits = NULL
+  limits = NULL,
+  model = NULL
 )
 ```
 
@@ -49,7 +49,8 @@ sced_plot_brinley(
 
   Use the `"mean"` or `"median"` of each phase, or of each half of
   phase A. This affects the participants' points. The multilevel model
-  always estimates a difference in means.
+  always estimates a difference in means, so with `"median"` the points
+  are not adjusted for time.
 
 - pooled:
 
@@ -88,17 +89,6 @@ sced_plot_brinley(
 
   An optional score to mark on both axes, such as a clinical cutoff.
 
-- significance:
-
-  An optional result of
-  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
-  for the same data. Points are then filled for participants whose
-  permutation test had *p* \< .05, and hollow for the others. These
-  tests assume that there is no autocorrelation. They compare the
-  phases, so this cannot be used with `compare = "baseline"`. Do not
-  count the filled points to judge whether there was a change overall,
-  as this is vote counting. Use the diamond and its interval.
-
 - show_data:
 
   If `TRUE`, draw every score in a lighter colour. Each participant's
@@ -111,7 +101,7 @@ sced_plot_brinley(
   If `TRUE`, draw a cross on each point that extends one median absolute
   deviation either side, to show how much that participant's scores
   varied within each phase or half. It does not show whether they
-  changed.
+  changed. The points are then not adjusted for time.
 
 - show_change_interval:
 
@@ -119,15 +109,15 @@ sced_plot_brinley(
   change as a vertical line through their point, which is read in the
   same way as the diamond's: it includes zero change if it crosses the
   diagonal. Shown by default, unless `summary = "median"` or
-  `show_MAD_interval = TRUE`. These are Welch *t* intervals of the
-  difference in means, so they need `summary = "mean"`. They are not
-  adjusted for time, and assume that there is no autocorrelation. In
-  simulations with 5 to 10 timepoints in phase A and 10 to 20 in phase
-  B, they contained the true change in about 95% of cases without
-  autocorrelation, 90% with an autocorrelation of 0.2, and 81-84% with
-  0.4. They can disagree with the permutation tests of `significance`.
-  Participants with fewer than two timepoints in a phase, or whose
-  scores do not vary, have no line.
+  `show_MAD_interval = TRUE`. It needs `summary = "mean"`. With
+  `pooled = "multilevel"`, these are the intervals of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md),
+  which are adjusted for time and autocorrelation. See there for how
+  accurate they are. With other values of `pooled`, or
+  `compare = "baseline"`, they are Welch *t* intervals of the difference
+  in means, which are not adjusted for either. Do not count the
+  intervals that exclude zero to judge whether there was a change
+  overall. Use the diamond and its interval.
 
 - show_prediction_interval:
 
@@ -143,6 +133,18 @@ sced_plot_brinley(
 
   An optional pair of numbers for the ends of both axes, such as the
   lowest and highest possible scores.
+
+- model:
+
+  An optional result of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  for the same `data`. The plot then draws this model instead of fitting
+  its own, so that it always matches the results that you report. Its
+  `time` is used, so leave out the `time` argument, and so is its
+  `improvement`, if it has one. If `NULL`, the model is fitted for the
+  plot, with autocorrelation. It is the same as that of
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  with the same `time`.
 
 ## Value
 
@@ -161,8 +163,9 @@ a new, similar participant would be expected to be. It is usually wider
 than the confidence interval, because people differ. See
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
 for its limits. The grey lines are the 95% confidence intervals of each
-participant's own change. All of these lines are read in the same way:
-they include zero change if they cross the diagonal.
+participant's own change, adjusted for time in the same way as the
+diamond. All of these lines are read in the same way: they include zero
+change if they cross the diagonal.
 
 The diamond is placed above or below the mean of the participants' phase
 A scores. The caption says what is drawn.
@@ -170,16 +173,17 @@ A scores. The caption says what is drawn.
 **If participants started the intervention at different times, set
 `time`.** Without it, anything that changes everyone's scores over time,
 such as natural recovery, is counted as part of the change. With it, the
-diamond is adjusted for time but the participants' points are not, so
-the diamond can lie away from the middle of the points. That gap is the
-part of the change that the model attributes to time.
+diamond and the participants' points are both adjusted for time. Each
+point is drawn at the participant's phase A mean plus their adjusted
+change, which is `adjusted` in the `participants` of
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+Hollow points show the means of phase B as they were. The gap between
+the two is what the model attributes to time.
 
-`important_change` and `significance` answer different questions. The
-first asks whether a change is large enough to matter, and is one
-distance from the diagonal for everyone, so it is drawn as lines. The
-second asks whether a participant's change could be due to chance. It
-depends on how variable their scores are and on how many there are, so
-it differs between participants and is shown by their point.
+Do not count how many participants' intervals exclude zero change to
+judge whether there was a change overall, as this is vote counting. Use
+the diamond and its interval. See the section on *p* values in
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
 
 ## Why "improvement" and not "benefit"
 
@@ -240,6 +244,11 @@ sced_plot_brinley(simulated_data, time = "calendar")
 
 
 sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
+
+
+# draw a model that you have already fitted
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
+sced_plot_brinley(simulated_data, model = multilevel)
 
 
 # were scores already changing during the baseline?

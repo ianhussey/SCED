@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,8 +39,10 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/standardized-effects.html">Standardized effects from the multilevel model</a></li>
     <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
@@ -107,14 +109,18 @@ standard deviations, and its effect wears off at once.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">abab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_data.html">simulate_data</a></span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">4</span>, timepoints_a <span class="op">=</span> <span class="fl">8</span>, timepoints_b <span class="op">=</span> <span class="fl">8</span>, design <span class="op">=</span> <span class="st">"ABAB"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">abab</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">abab</span>, time <span class="op">=</span> <span class="st">"linear"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="abab_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="Four participants' scores over 32 timepoints, in the phases A, B, A, and B. Scores are higher in both phases B." width="672"></p>
+<p>The blue lines are from the <a href="#analyse-all-participants">multilevel model</a> below, which
+estimates one change for each participant and adjusts it for a linear
+trend over time. The shaded area is its 95% confidence interval.</p>
 </div>
 <div class="section level2">
 <h2 id="look-at-each-change">Look at each change<a class="anchor" aria-label="anchor" href="#look-at-each-change"></a>
 </h2>
 <p><code><a href="../reference/sced_changes.html">sced_changes()</a></code> compares each phase with the one before
-it. Positive values mean that scores went up.</p>
+it. It is not adjusted for time. Positive values mean that scores went
+up.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_changes.html">sced_changes</a></span><span class="op">(</span><span class="va">abab</span><span class="op">)</span></span>
 <span></span>
@@ -253,8 +259,8 @@ it. Positive values mean that scores went up.</p>
 </table>
 <p>If the intervention works, scores should go up when it starts, down
 when it is withdrawn, and up again when it starts again. (If it should
-lower scores, use <code>invert_effect_sizes = TRUE</code>.) Look out for
-two other patterns:</p>
+lower scores, use <code>improvement = "lower"</code>.) Look out for two
+other patterns:</p>
 <ul>
 <li>
 <strong>Scores do not return to the baseline when the intervention
@@ -266,35 +272,25 @@ This suggests recovery or practice, and not an effect of the
 intervention.</li>
 </ul>
 <p>Each phase is short, so the intervals are wide. Judge the pattern
-across all changes, and do not count how many are significant.</p>
+across all changes, and do not count how many intervals exclude
+zero.</p>
 </div>
 <div class="section level2">
 <h2 id="analyse-each-participant">Analyse each participant<a class="anchor" aria-label="anchor" href="#analyse-each-participant"></a>
 </h2>
 <p><code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> compares all timepoints in condition A
-with all those in condition B.</p>
+with all those in condition B. It is not adjusted for time either.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">abab</span>, n_boots <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">abab</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"n_A"</span>, <span class="st">"n_B"</span>, <span class="st">"p"</span>, <span class="st">"median_difference"</span>, <span class="st">"ruscios_A"</span>, <span class="st">"hedges_g"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="../reference/format_pval_better.html">format_pval_better</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"n_A"</span>, <span class="st">"n_B"</span>, <span class="st">"median_difference"</span>, <span class="st">"ruscios_A"</span>, <span class="st">"hedges_g"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<colgroup>
-<col width="18%">
-<col width="6%">
-<col width="6%">
-<col width="12%">
-<col width="27%">
-<col width="15%">
-<col width="13%">
-</colgroup>
 <thead><tr class="header">
 <th align="right">Participant</th>
 <th align="right">n_A</th>
 <th align="right">n_B</th>
-<th align="left">p</th>
 <th align="right">median_difference</th>
 <th align="right">ruscios_A</th>
 <th align="right">hedges_g</th>
@@ -304,7 +300,6 @@ with all those in condition B.</p>
 <td align="right">1</td>
 <td align="right">16</td>
 <td align="right">16</td>
-<td align="left">= .0006</td>
 <td align="right">1.80</td>
 <td align="right">0.87</td>
 <td align="right">1.51</td>
@@ -313,7 +308,6 @@ with all those in condition B.</p>
 <td align="right">2</td>
 <td align="right">16</td>
 <td align="right">16</td>
-<td align="left">= .0004</td>
 <td align="right">1.64</td>
 <td align="right">0.89</td>
 <td align="right">1.48</td>
@@ -322,7 +316,6 @@ with all those in condition B.</p>
 <td align="right">3</td>
 <td align="right">16</td>
 <td align="right">16</td>
-<td align="left">= .0004</td>
 <td align="right">1.85</td>
 <td align="right">0.87</td>
 <td align="right">1.60</td>
@@ -331,7 +324,6 @@ with all those in condition B.</p>
 <td align="right">4</td>
 <td align="right">16</td>
 <td align="right">16</td>
-<td align="left">= .008</td>
 <td align="right">1.67</td>
 <td align="right">0.77</td>
 <td align="right">1.04</td>
