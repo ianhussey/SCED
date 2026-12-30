@@ -97,6 +97,13 @@ receiver operating characteristic curve. *Multivariate Behavioral
 Research, 47*(2), 201-223.
 [doi:10.1080/00273171.2012.658329](https://doi.org/10.1080/00273171.2012.658329)
 
+## See also
+
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+to combine participants, and the article [Pooling Ruscio's
+A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for
+how Ruscio's A is combined.
+
 ## Examples
 
 ``` r

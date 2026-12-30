@@ -6,7 +6,8 @@ including Ruscio's (2008) A
 [doi:10.1037/1082-989X.13.1.19](https://doi.org/10.1037/1082-989X.13.1.19)
 , which is also known as the Non-overlap of All Pairs or the probability
 of superiority, and Hedges' g. Effects can be combined across
-participants with a random effects meta-analysis.
+participants with a random effects meta-analysis of Hedges' g, and with
+the mean Ruscio's A.
 
 ## Details
 

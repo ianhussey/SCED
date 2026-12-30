@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -438,30 +439,16 @@ cutoffs.</p>
 <h2 id="meta-analysis">Meta-analysis<a class="anchor" aria-label="anchor" href="#meta-analysis"></a>
 </h2>
 <div class="section level3">
-<h3 id="why-hedges-g-and-not-ruscios-a">Why Hedges’ g and not Ruscio’s A<a class="anchor" aria-label="anchor" href="#why-hedges-g-and-not-ruscios-a"></a>
+<h3 id="hedges-g-and-ruscios-a">Hedges’ g and Ruscio’s A<a class="anchor" aria-label="anchor" href="#hedges-g-and-ruscios-a"></a>
 </h3>
-<p>A meta-analysis needs an effect size and its sampling variance for
-each participant. Probabilities such as A cause problems for both:</p>
-<ul>
-<li>Values pile up at 1, which is common when interventions work. The
-estimated variance is then zero, which would give those participants
-extreme weight.</li>
-<li>A model of the raw probabilities can return intervals beyond 1.</li>
-<li>A logit transformation keeps intervals within bounds, but the logit
-of 1 is infinite. Such values have to be replaced with an arbitrary one
-just below 1.</li>
-<li>Beta regression models how a set of proportions is distributed. It
-has no place for the known precision of each participant’s estimate, and
-it also excludes values of exactly 0 and 1.</li>
-</ul>
-<p><a href="https://jepusto.netlify.app/files/AERA-2022-synthesis-of-NAP.pdf" class="external-link">Pustejovsky
-and colleagues</a> simulated the two most promising options, a model of
-logit-transformed values and a binomial mixed model. Neither had
-acceptable bias and coverage, and they concluded that neither was ready
-for practical use.</p>
-<p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> therefore pools Hedges’ g only. It
-returns the median A across participants as a description of the
-sample.</p>
+<p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> fits a random effects model to
+Hedges’ g. This does not work for Ruscio’s A, whose values pile up at 1,
+where their estimated sampling variance is zero. The function instead
+returns the mean A across participants, with a confidence interval based
+on how much A varies between them.
+<code><a href="../articles/pooling-ruscios-a.html">vignette("pooling-ruscios-a")</a></code> compares this with the
+alternatives.</p>
+<p>The rest of this section is about Hedges’ g.</p>
 </div>
 <div class="section level3">
 <h3 id="sampling-variances">Sampling variances<a class="anchor" aria-label="anchor" href="#sampling-variances"></a>

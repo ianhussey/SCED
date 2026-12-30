@@ -166,31 +166,18 @@ compared with those from group designs or with Cohen’s cutoffs.
 
 ## Meta-analysis
 
-### Why Hedges’ g and not Ruscio’s A
-
-A meta-analysis needs an effect size and its sampling variance for each
-participant. Probabilities such as A cause problems for both:
-
-- Values pile up at 1, which is common when interventions work. The
-  estimated variance is then zero, which would give those participants
-  extreme weight.
-- A model of the raw probabilities can return intervals beyond 1.
-- A logit transformation keeps intervals within bounds, but the logit of
-  1 is infinite. Such values have to be replaced with an arbitrary one
-  just below 1.
-- Beta regression models how a set of proportions is distributed. It has
-  no place for the known precision of each participant’s estimate, and
-  it also excludes values of exactly 0 and 1.
-
-[Pustejovsky and
-colleagues](https://jepusto.netlify.app/files/AERA-2022-synthesis-of-NAP.pdf)
-simulated the two most promising options, a model of logit-transformed
-values and a binomial mixed model. Neither had acceptable bias and
-coverage, and they concluded that neither was ready for practical use.
+### Hedges’ g and Ruscio’s A
 
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-therefore pools Hedges’ g only. It returns the median A across
-participants as a description of the sample.
+fits a random effects model to Hedges’ g. This does not work for
+Ruscio’s A, whose values pile up at 1, where their estimated sampling
+variance is zero. The function instead returns the mean A across
+participants, with a confidence interval based on how much A varies
+between them.
+[`vignette("pooling-ruscios-a")`](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.md)
+compares this with the alternatives.
+
+The rest of this section is about Hedges’ g.
 
 ### Sampling variances
 

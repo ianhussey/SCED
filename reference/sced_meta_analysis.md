@@ -1,9 +1,10 @@
-# Meta-analyse Hedges' g across participants
+# Meta-analyse Hedges' g and Ruscio's A across participants
 
 Fits a random effects meta-analysis to the Hedges' g effect sizes
 provided by
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
-treating each participant as a study.
+treating each participant as a study. Also estimates the mean Ruscio's A
+across participants, with a confidence interval.
 
 ## Usage
 
@@ -13,7 +14,8 @@ sced_meta_analysis(
   baseline_trend_exclusion_criterion = NULL,
   baseline_variance_exclude_outliers = FALSE,
   variance = c("analytic", "bootstrap"),
-  test = c("knha", "z")
+  test = c("knha", "z"),
+  ruscios_A_weights = c("equal", "random_effects")
 )
 ```
 
@@ -55,6 +57,15 @@ sced_meta_analysis(
   versions before 0.3.0 did, and produces intervals that are too narrow
   when there are few participants and heterogeneity between them.
 
+- ruscios_A_weights:
+
+  How to weight participants when calculating the mean Ruscio's A.
+  `"equal"` gives every participant the same weight. `"random_effects"`
+  gives more weight to participants with more data points, but less so
+  the more that A varies between participants. This is more precise if A
+  varies little and numbers of data points differ greatly, but is biased
+  if the effect is related to the number of data points.
+
 ## Value
 
 A list with the following elements.
@@ -83,9 +94,20 @@ A list with the following elements.
   95% confidence interval (`ci.lb`, `ci.ub`), and its 95% prediction
   interval (`pi.lb`, `pi.ub`).
 
+- meta_analysed_ruscios_A:
+
+  Data frame with the number of participants (`k`), the mean Ruscio's A
+  (`pred`), its 95% confidence interval (`ci.lb`, `ci.ub`), and the
+  degrees of freedom (`df`) and *p* value (`pval`) of a t test against
+  .50.
+
 - meta_effect_size:
 
-  Text that reports the effect size.
+  Text that reports the pooled Hedges' g.
+
+- meta_ruscios_A:
+
+  Text that reports the mean Ruscio's A.
 
 - meta_heterogeneity:
 
@@ -93,18 +115,23 @@ A list with the following elements.
 
 ## Details
 
-The model is fitted by restricted maximum likelihood with
+The model of Hedges' g is fitted by restricted maximum likelihood with
 [`metafor::rma.uni()`](https://wviechtb.github.io/metafor/reference/rma.uni.html).
 Its defaults were chosen for the small numbers of participants and data
 points that are typical of Single Case Experimental Designs. The
 simulations behind them are described in
 [`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md).
 
-Ruscio's A is not meta-analysed. Its values pile up at the boundary of
-1, where its sampling variance is estimated as zero, and simulations
-have found that the available workarounds do not have acceptable bias
-and coverage. The median A across participants is returned as a
-descriptive statistic instead.
+Ruscio's A is pooled differently, because its values pile up at the
+boundary of 1, where its sampling variance is estimated as zero. The
+estimate is the mean A across participants. Its confidence interval
+comes from how much A varies between participants, and is calculated on
+the logit scale so that it stays between 0 and 1. The *p* value tests
+whether the mean differs from .50. There is no interval or *p* value if
+every participant has the same A, e.g., if no participant's phases
+overlap. The article [Pooling Ruscio's
+A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html)
+explains this choice and the alternatives, with simulations.
 
 ## References
 
@@ -117,9 +144,28 @@ meta-regression with a single covariate. *Statistics in Medicine,
 22*(17), 2693-2710.
 [doi:10.1002/sim.1482](https://doi.org/10.1002/sim.1482)
 
+Newcombe, R. G. (2006). Confidence intervals for an effect size measure
+based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
+evaluation. *Statistics in Medicine, 25*(4), 559-573.
+[doi:10.1002/sim.2324](https://doi.org/10.1002/sim.2324)
+
+Tipton, E. (2015). Small sample adjustments for robust variance
+estimation with meta-regression. *Psychological Methods, 20*(3),
+375-393. [doi:10.1037/met0000011](https://doi.org/10.1037/met0000011)
+
 Viechtbauer, W. (2010). Conducting meta-analyses in R with the metafor
 package. *Journal of Statistical Software, 36*(3), 1-48.
 [doi:10.18637/jss.v036.i03](https://doi.org/10.18637/jss.v036.i03)
+
+## See also
+
+The article [Pooling Ruscio's
+A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for
+the method used for Ruscio's A, the options that were discarded, and the
+simulations that compare them. It is also available with
+[`vignette("pooling-ruscios-a")`](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.md).
+[`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md)
+covers the other choices.
 
 ## Examples
 
@@ -130,6 +176,8 @@ meta <- sced_meta_analysis(results = results)
 
 meta$meta_effect_size
 #> [1] "Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004"
+meta$meta_ruscios_A
+#> [1] "Meta analysis: N = 6, mean Ruscio's A = 0.89, 95% CI [0.81, 0.94], p = .0005"
 meta$meta_heterogeneity
 #> [1] "Heterogeneity tests: Q(df = 5) = 6.49, p = .2613, tau^2 = 0.05, I^2 = 22.64, H^2 = 1.29"
 

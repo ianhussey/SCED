@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -38,6 +39,12 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="sced-060">sced 0.6.0<a class="anchor" aria-label="anchor" href="#sced-060"></a></h2>
+<ul><li>
+<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> now also pools Ruscio’s A. It returns the mean A across participants, with a 95% confidence interval that stays between 0 and 1 and a <em>p</em> value, in <code>meta_analysed_ruscios_A</code> and as text in <code>meta_ruscios_A</code>. The results for Hedges’ g are unchanged. Participants have equal weights by default. Use <code>ruscios_A_weights = "random_effects"</code> to weight by the number of data points and the variation between participants.</li>
+<li>New article, <a href="https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html">Pooling Ruscio’s A</a>, compares this method with the alternatives in simulations. It is linked from the help pages.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="sced-050">sced 0.5.0<a class="anchor" aria-label="anchor" href="#sced-050"></a></h2>
 <ul><li>The package is now called <code>sced</code>, in lower case. Use <code><a href="https://github.com/ianhussey/sced" class="external-link">library(sced)</a></code>, and change <code>SCED::</code> to <code>sced::</code> in existing code. The old version stays installed under its old name until you run <code>remove.packages("SCED")</code>. On computers whose file system ignores case, which includes most Macs and Windows computers, do this before you install the new version. The functions are unchanged.</li>

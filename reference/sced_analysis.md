@@ -167,6 +167,11 @@ Robustness to base rates and other factors. *Psychological Methods,
 
 ## See also
 
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+to combine participants, and the article [Pooling Ruscio's
+A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for
+how Ruscio's A is combined.
+
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
 to plot the data and
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)

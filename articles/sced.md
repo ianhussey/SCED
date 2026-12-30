@@ -203,9 +203,20 @@ meta <- sced_meta_analysis(results)
 - Heterogeneity tests: Q(df = 5) = 6.49, p = .2613, tau^2 = 0.05, I^2 =
   22.64, H^2 = 1.29
 
-The confidence interval (CI) is for the mean effect across participants.
-The prediction interval (PI) is for the true effect in a new
-participant, so it is wider when effects differ between participants.
+The mean Ruscio’s A across participants is also returned:
+
+- Meta analysis: N = 6, mean Ruscio’s A = 0.89, 95% CI \[0.81, 0.94\], p
+  = .0005
+
+This is the chance that a randomly selected score from phase B is higher
+than one from phase A, for the average participant.
+[`vignette("pooling-ruscios-a")`](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.md)
+explains how it is calculated.
+
+For Hedges’ g, the confidence interval (CI) is for the mean effect
+across participants. The prediction interval (PI) is for the true effect
+in a new participant, so it is wider when effects differ between
+participants.
 
 The fitted model can be passed to metafor’s functions, e.g., to draw a
 forest plot.

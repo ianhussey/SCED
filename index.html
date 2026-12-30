@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Analyse A-B Single Case Experimental Designs in R">
-<meta name="description" content="Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges g. Effects can be combined across participants with a random effects meta-analysis.">
-<meta property="og:description" content="Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges g. Effects can be combined across participants with a random effects meta-analysis.">
+<meta name="description" content="Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges g. Effects can be combined across participants with a random effects meta-analysis of Hedges g, and with the mean Ruscios A.">
+<meta property="og:description" content="Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscios (2008) A &lt;doi:10.1037/1082-989X.13.1.19&gt;, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges g. Effects can be combined across participants with a random effects meta-analysis of Hedges g, and with the mean Ruscios A.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
@@ -87,7 +88,7 @@
 <div class="float">
 <img src="reference/figures/plot.png" alt="Plot of six participants’ scores over time, with the start of the intervention marked"><div class="figcaption">Plot of six participants’ scores over time, with the start of the intervention marked</div>
 </div>
-<p>See the <a href="https://ianhussey.github.io/sced/articles/sced.html">worked example</a> for a full analysis, and <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html">analytic choices</a> for the reasoning behind the methods and their limits.</p>
+<p>See the <a href="https://ianhussey.github.io/sced/articles/sced.html">worked example</a> for a full analysis, and <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html">analytic choices</a> for the reasoning behind the methods and their limits. <a href="https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html">Pooling Ruscio’s A</a> compares ways of combining Ruscio’s A across participants.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -112,7 +113,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code></td>
-<td>Random effects meta-analysis of Hedges’ g across participants</td>
+<td>Random effects meta-analysis of Hedges’ g, and mean Ruscio’s A, across participants</td>
 </tr>
 <tr>
 <td><code><a href="reference/sced_autocorrelation.html">sced_autocorrelation()</a></code></td>

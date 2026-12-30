@@ -9,7 +9,7 @@ The main workflow, from data to meta-analysis
 - [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   : Analyse each participant's data
 - [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-  : Meta-analyse Hedges' g across participants
+  : Meta-analyse Hedges' g and Ruscio's A across participants
 
 ## Autocorrelation
 
