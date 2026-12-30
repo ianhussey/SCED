@@ -26,7 +26,7 @@ This table shows how often the permutation test in `sced_analysis()` is signific
 | 0.4 | 18% | 19% |
 | 0.6 | 31% | 32% |
 
-The permutation test makes no assumption about the distribution of scores, but it does assume that they are exchangeable, and autocorrelated scores are not. Bootstrapped intervals are affected in the same way. The test of the mean effect in the meta-analysis is much more robust, because it also takes into account how much effects vary between participants. Its false positive rate remained at 5% with an autocorrelation of 0.4, six participants, and 10 timepoints per phase.
+The permutation test makes no assumption about the distribution of scores, but it does assume that they are exchangeable, and autocorrelated scores are not. Intervals for each participant's effect sizes are affected in the same way. The test of the mean effect in the meta-analysis is much more robust, because it also takes into account how much effects vary between participants. Its false positive rate remained at 5% with an autocorrelation of 0.4, six participants, and 10 timepoints per phase.
 
 ## Estimating it
 
@@ -95,9 +95,9 @@ When you design a study, leaving more time between measurements can reduce autoc
 
 **Ruscio's A.** This is the probability that a random score from phase B is higher than a random score from phase A. It is the same quantity as the Non-overlap of All Pairs that is common in this literature. It makes no assumption about distributions, but has a ceiling: once the phases do not overlap, A is 1 however far apart they are.
 
-Its bootstrapped interval is also unreliable near the ceiling. When phases do not overlap at all, the interval is [1, 1], which should not be read as certainty. Intervals for values close to 1 are too narrow when phases are short.
-
 **Hedges' g.** This has no ceiling, but it depends on the means and standard deviations, so it is sensitive to outliers and to unequal variances. It is standardized by how much *one person's* scores vary over time. That is usually less than scores vary between people, so values are larger than those of group designs. They should not be compared with those from group designs or with Cohen's cutoffs.
+
+**Their intervals.** Before version 0.8.0, these were bootstrapped. They now come from formulas, because in simulations of short phases the bootstrapped intervals often missed the true effect. `vignette("effect-size-intervals")` reports the simulations, and how the results compare with those of the SingleCaseES package.
 
 # Meta-analysis
 

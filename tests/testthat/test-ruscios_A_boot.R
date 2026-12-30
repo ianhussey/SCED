@@ -45,12 +45,12 @@ test_that("custom column names and data without variation work", {
 })
 
 test_that("sced_analysis reports the same direction for A and Hedges' g", {
-  res <- suppressWarnings(sced_analysis(reported, n_boots = 2000))
+  res <- suppressWarnings(sced_analysis(reported, n_boots = 2000, interval = "bootstrap"))
   expect_equal(res$ruscios_A, ruscios_A_boot(reported)$ruscios_A)
   expect_gt(res$hedges_g, 0)
   expect_equal(round(c(res$ruscios_A_ci_lwr, res$ruscios_A_ci_upr), 3), c(0.826, 1))
 
-  inverted <- suppressWarnings(sced_analysis(reported, n_boots = 2000, invert_effect_sizes = TRUE))
+  inverted <- suppressWarnings(sced_analysis(reported, n_boots = 2000, interval = "bootstrap", invert_effect_sizes = TRUE))
   expect_equal(inverted$ruscios_A, 1 - res$ruscios_A)
   expect_equal(inverted$ruscios_A_ci_lwr, 1 - res$ruscios_A_ci_upr)
   expect_equal(inverted$ruscios_A_ci_upr, 1 - res$ruscios_A_ci_lwr)

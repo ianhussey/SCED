@@ -20,7 +20,7 @@ sced_meta_analysis(
 
 \item{baseline_variance_exclude_outliers}{If \code{TRUE}, participants whose baseline was flagged as unusually variable are excluded. Requires that \code{sced_analysis()} was run with \code{assess_deviation_outliers = TRUE}. Useful for sensitivity analyses.}
 
-\item{variance}{Which sampling variances to use. \code{"analytic"} uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. \code{"bootstrap"} uses the bootstrapped standard errors, as versions before 0.3.0 did, and underestimates large effects when phases are short.}
+\item{variance}{Which sampling variances to use. \code{"analytic"} uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. \code{"bootstrap"} uses the bootstrapped standard errors of \code{sced_analysis(interval = "bootstrap")}, as versions before 0.3.0 did, and underestimates large effects when phases are short.}
 
 \item{test}{How to calculate the confidence interval and \emph{p} value. \code{"knha"} uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. \code{"z"} uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.}
 

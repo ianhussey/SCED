@@ -1,6 +1,6 @@
 Package: sced
 Title: Analysis and Meta-Analysis of Single Case Experimental Designs
-Version: 0.7.0
+Version: 0.8.0
 Authors@R: c(
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559")),
@@ -9,10 +9,11 @@ Description: Plots and statistical tests for Single Case Experimental Designs
     (SCEDs), in which each participant is measured repeatedly in different
     phases, e.g., before and after the start of an intervention. For each
     participant, provides a permutation test, using the method of Phipson and
-    Smyth (2010) <doi:10.2202/1544-6115.1585>, and two effect sizes with
-    bootstrapped confidence intervals. These are Ruscio's (2008) A
-    <doi:10.1037/1082-989X.13.1.19>, also known as the Non-overlap of All Pairs
-    or the probability of superiority, and Hedges' g. Estimates
+    Smyth (2010) <doi:10.2202/1544-6115.1585>, and two effect sizes. These are
+    Ruscio's (2008) A <doi:10.1037/1082-989X.13.1.19>, also known as the
+    Non-overlap of All Pairs or the probability of superiority, with the
+    confidence interval of Newcombe (2006) <doi:10.1002/sim.2324>, and Hedges' g
+    with a noncentral t confidence interval. Estimates
     autocorrelation, and how strong it would have to be to change each
     participant's result. Combines participants with the mean Ruscio's A, and
     with a random effects meta-analysis of Hedges' g that uses the method of
@@ -48,6 +49,7 @@ Suggests:
     knitr,
     RProbSup,
     rmarkdown,
+    SingleCaseES,
     testthat (>= 3.0.0),
     vdiffr (>= 1.0.0)
 VignetteBuilder: knitr
@@ -56,4 +58,3 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
-RoxygenNote: 7.3.1

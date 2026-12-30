@@ -141,12 +141,26 @@ gls_effect <- function(score, condition, autocorrelation) {
 noncentral_t_limits <- function(t_value, df) {
   # pt() is only accurate for noncentrality parameters up to about 37
   limit <- 37
-  find <- function(probability) {
-    f <- function(ncp) suppressWarnings(stats::pt(t_value, df, ncp)) - probability
-    if (f(-limit) <= 0 || f(limit) >= 0) {
-      return(NA_real_)
+  if (abs(t_value) < limit) {
+    find <- function(probability) {
+      f <- function(ncp) suppressWarnings(stats::pt(t_value, df, ncp)) - probability
+      if (f(-limit) <= 0 || f(limit) >= 0) {
+        return(NA_real_)
+      }
+      stats::uniroot(f, c(-limit, limit), tol = 1e-7)$root
     }
-    stats::uniroot(f, c(-limit, limit), tol = 1e-7)$root
+    limits <- c(find(0.975), find(0.025))
+    if (!anyNA(limits)) {
+      return(limits)
+    }
+  }
+
+  # beyond that, average the normal probability over the distribution of the sample standard deviation
+  ratio <- sqrt(stats::qchisq((seq_len(5000) - 0.5) / 5000, df) / df)
+  range <- t_value * ratio
+  find <- function(probability) {
+    f <- function(ncp) mean(stats::pnorm(range - ncp)) - probability
+    stats::uniroot(f, c(min(range) - 10, max(range) + 10), tol = 1e-7)$root
   }
   c(find(0.975), find(0.025))
 }
