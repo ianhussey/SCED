@@ -44,7 +44,7 @@ recovery <- simulate_data(participants = 6, timepoints_a = 10, timepoints_b = 10
                           cohens_d = 0)  # no effect of the intervention
 recovery$Score <- 20 + recovery$Score - 0.15 * recovery$Timepoint  # natural recovery
 
-sced_plot(recovery)
+sced_plot(recovery, level = "median")
 ```
 
 ```{r}

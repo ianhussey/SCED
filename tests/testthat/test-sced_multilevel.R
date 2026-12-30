@@ -4,7 +4,8 @@ test_that("the mean change is recovered, in the units of Score", {
   data$Score <- 50 + 10 * data$Score
   result <- sced_multilevel(data, time = "none")
   expect_equal(result$effect$estimate, 20, tolerance = 0.1)
-  expect_named(result$participants, c("Participant", "difference", "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr", "multilevel"))
+  expect_named(result$participants, c("Participant", "mean_A", "mean_B", "adjusted_mean_B", "difference", "adjusted",
+                                      "adjusted_ci_lwr", "adjusted_ci_upr", "multilevel"))
 })
 
 test_that("without autocorrelation and with balanced data, the estimate is the mean difference", {
@@ -155,8 +156,11 @@ test_that("positive changes are improvements if lower scores are better", {
   data$Score <- -data$Score
   negated <- sced_multilevel(data, time = "calendar")
   expect_equal(lower$effect, negated$effect, tolerance = 1e-4)
-  expect_equal(lower$participants, negated$participants, tolerance = 1e-4)
   expect_equal(lower$standardized, negated$standardized, tolerance = 1e-4)
+  means <- c("mean_A", "mean_B", "adjusted_mean_B")
+  others <- setdiff(names(plain$participants), means)
+  expect_equal(lower$participants[others], negated$participants[others], tolerance = 1e-4)
+  expect_equal(lower$participants[means], plain$participants[means]) # these stay in the units of the scores
   expect_equal(lower$variation, plain$variation)
   expect_equal(invert_multilevel(lower)$effect, plain$effect)
   expect_equal(c(plain$improvement, lower$improvement), c(NA, "lower"))

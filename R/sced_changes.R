@@ -32,8 +32,8 @@
 #' @export
 #' @examples
 #' set.seed(42)
-#' abab <- simulate_data(participants = 2, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
-#' sced_plot(abab)
+#' abab <- simulate_data(participants = 3, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
+#' sced_plot(abab, time = "linear")
 #'
 #' round_df(sced_changes(abab), 2)
 sced_changes <- function(data, invert_effect_sizes = FALSE, improvement = NULL) {

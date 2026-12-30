@@ -8,9 +8,9 @@ sced is an R package to plot, analyse, and meta-analyse data from Single Case Ex
 
 **A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html) before you use this package.
 
-<img src="man/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and lines show the median and trend of each phase" />
+<img src="man/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B" />
 
-*Example data from six simulated participants, plotted with `sced_plot()`. Dotted lines mark the start of the intervention, dashed lines are the median of each phase, and straight solid lines are the trend within each phase.*
+*Example data from six simulated participants, plotted with `sced_plot()`. Dotted lines mark the start of the intervention. Blue lines are each participant's mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change. Dashed lines are the phase B means without the adjustment.*
 
 ## Installation
 
@@ -41,29 +41,62 @@ my_data <- sced_read("my_data.xlsx")
 
 These examples use data that is included in the package, `simulated_data`. Use `my_data` instead for your own.
 
+Analyse everyone together with one multilevel model. The plots and tables below all show this model:
+
+```r
+multilevel <- sced_multilevel(simulated_data, time = "calendar", improvement = "higher")
+```
+
+The participants started the intervention at different times, so `time = "calendar"` can adjust for changes over time that they share, such as natural recovery. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
+
 Plot each participant, as above:
 
 ```r
-sced_plot(simulated_data)
+sced_plot(simulated_data, model = multilevel)
 ```
 
-Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The filled points and grey lines are each participant's own change and its interval. Hollow points are their phase B means without the adjustment for time that is explained below:
+Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The filled points and grey lines are each participant's own change and its interval. Hollow points are their phase B means without the adjustment for time:
 
 ```r
-sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
+sced_plot_brinley(simulated_data, model = multilevel, important_change = 1)
 ```
 
 <p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal. The interval of the mean change does not cross the diagonal, but those of participants 1 and 4 do" /></p>
 
-The participants started the intervention at different times, so `time = "calendar"` adjusts the mean change, and each participant's, for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
+The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
 
-Calculate effect sizes for each participant:
+The change across participants, which is what to report and to generalize from:
+
+```r
+multilevel$effect
+```
+
+Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21]. If your participants were randomly assigned to their starts, also use `sced_randomization_test()`.
+
+The same numbers as in the plots, for each participant:
+
+```r
+multilevel$participants
+```
+
+| Participant | Phase A mean | Phase B mean, adjusted for time | Change, adjusted for time |
+|---|---|---|---|
+| 1 | 0.41 | 0.96 | 0.55 [-0.46, 1.57] |
+| 2 | -0.16 | 1.29 | 1.45 [0.44, 2.47] |
+| 3 | -0.21 | 1.03 | 1.24 [0.26, 2.22] |
+| 4 | 0.35 | 1.17 | 0.82 [-0.16, 1.80] |
+| 5 | 0.07 | 2.15 | 2.08 [1.07, 3.10] |
+| 6 | -0.01 | 1.43 | 1.44 [0.43, 2.46] |
+
+**There are no *p* values for individual participants, on purpose**, and we advise against calculating them in another way. They invite people to count how many participants had a significant result, which is an [invalid way to judge whether scores changed](https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values).
+
+`sced_analysis()` describes each participant's scores with effect sizes that do not depend on the units of the scores. **These are not adjusted for time**, so they do not show the same thing as the plots and the table above:
 
 ```r
 results <- sced_analysis(simulated_data)
 ```
 
-These are the main columns of the results, rounded, with 95% confidence intervals in brackets. Ruscio's A is the chance that a randomly selected score from phase B is higher than one from phase A.
+These are its main columns, with 95% confidence intervals in brackets. Ruscio's A is the chance that a randomly selected score from phase B is higher than one from phase A.
 
 | Participant | Median difference | Ruscio's A | Hedges' g |
 |---|---|---|---|
@@ -73,18 +106,6 @@ These are the main columns of the results, rounded, with 95% confidence interval
 | 4 | 1.67 | 0.84 [0.64, 0.93] | 1.16 [0.40, 1.96] |
 | 5 | 2.75 | 0.96 [0.78, 0.99] | 2.17 [1.26, 3.17] |
 | 6 | 2.15 | 0.95 [0.76, 0.99] | 2.17 [1.26, 3.17] |
-
-**There are no *p* values for individual participants, on purpose**, and we advise against calculating them in another way. They invite people to count how many participants had a significant result, which is an [invalid way to judge whether scores changed](https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values).
-
-To summarize the change across participants, or to generalize beyond them, analyse them together with a multilevel model:
-
-```r
-sced_multilevel(simulated_data, time = "calendar")$effect
-```
-
-Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21].
-
-Here, `time = "calendar"` uses the participants' different starts to account for changes over time that they share. If yours were randomly assigned to their starts, also use `sced_randomization_test()`. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 
 **If you cannot use the multilevel model**, the fallback is to combine the results of `sced_analysis()` in a random effects meta-analysis. **This does not control for time**, so it counts anything that changes scores over time, such as natural recovery, as part of the effect. In simulations where scores changed but the intervention did nothing, it was significant in 49-67% of studies, and `sced_multilevel()` with time in the model in 5-6%:
 
@@ -102,9 +123,9 @@ metafor::forest(meta$model_fit, xlab = "Hedges' g", addpred = TRUE,
 
 <img src="man/figures/forest.png" width="100%" alt="Forest plot of Hedges' g for the six participants, with a meta-analysed effect of 1.68, 95% CI 1.17 to 2.20" />
 
-The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.
+The intervals for each participant differ from those in the table of effect sizes because the meta-analysis calculates them in another way.
 
-**The intervals for each participant, and the meta-analysis, assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes intervals too narrow. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). `sced_multilevel()` estimates autocorrelation as part of the model.
+**The intervals of `sced_analysis()`, and the meta-analysis, assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes intervals too narrow. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). `sced_multilevel()` estimates autocorrelation as part of the model.
 
 **If you withdrew the intervention and started it again**, as in an ABAB design, use `sced_changes()` to see whether scores followed it each time. See [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html).
 
@@ -131,7 +152,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.14.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.16.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

@@ -44,23 +44,85 @@ The rest of this example uses a dataset that is included in the package, `simula
 head(simulated_data)
 ```
 
+# Analyse all participants together
+
+One multilevel model gives the results for everyone: the mean change, and each participant's own change. **The plots and tables in the next three sections all show this one model**, so they always agree.
+
+```{r}
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
+```
+
+The participants started the intervention at different times. This makes it possible to separate the intervention from changes over time that everyone shares, such as natural recovery, and `time = "calendar"` does so. Without it, natural recovery would count as part of the change. The function warns you if you do not choose. `vignette("multilevel-models")` introduces these models, and explains why this matters and which option to use.
+
+If all your participants started at the same timepoint, no analysis can separate the intervention from changes over time. The results then describe how much scores changed, and cannot show why.
+
 # Plot each participant
 
-Vertical dotted lines mark the start of the intervention, dashed lines are the median of each phase, and straight solid lines are the linear trend within each phase.
+Each panel is a participant, and vertical dotted lines mark the start of the intervention. Blue lines are the participant's mean in phase A, and their mean in phase B, adjusted for time. The shaded area is the 95% confidence interval of their change. If it includes the thin blue line, which continues the phase A mean, the interval includes no change. Dashed grey lines are the phase B means before the adjustment.
 
-```{r fig.height=9, fig.width=6}
-sced_plot(simulated_data)
+```{r fig.height=9, fig.width=6, fig.alt="One panel per participant, with scores over time. Blue lines mark the mean of each phase, which is higher in phase B for all six. The shaded intervals of participants 1 and 4 include their phase A mean."}
+sced_plot(simulated_data, model = multilevel)
 ```
 
-The plot is a ggplot object, so you can change it further, e.g., with `sced_plot(simulated_data) + ggplot2::ylab("Symptom severity")`.
+The plot is a ggplot object, so you can change it further, e.g., with `sced_plot(simulated_data, model = multilevel) + ggplot2::ylab("Symptom severity")`.
 
-If the intervention started at different times for different participants, as in a multiple baseline design, you can join the vertical lines into one stepped line that runs through all panels. This changes only the plot. Of the analyses below, only the multilevel model makes use of the staggered start.
+If the intervention started at different times for different participants, as in a multiple baseline design, you can join the vertical lines into one stepped line that runs through all panels. This changes only how the plot looks.
 
 ```{r fig.height=8, fig.width=6}
-sced_plot(simulated_data, stepped_phase_change = TRUE)
+sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
 ```
 
-# Analyse each participant
+The same numbers as a table:
+
+```{r}
+multilevel$participants[c("Participant", "mean_A", "adjusted_mean_B",
+                          "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr")] |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Phase A mean", "Phase B mean, adjusted for time",
+                             "Change, adjusted for time", "Lower", "Upper"))
+```
+
+**There are no *p* values for individual participants, on purpose.** Please do not calculate them in another way, or count how many participants' intervals exclude zero. Such counts are often used to judge whether an intervention "worked", and this is invalid (`vignette("uses-and-misuses")` explains why). To draw conclusions across participants, use the mean change across participants, below.
+
+# The mean change
+
+```{r}
+multilevel$effect |>
+  round_df(2)
+```
+
+`estimate` is the mean change from phase A to phase B, in the units of the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and `pi_lwr` and `pi_upr` the 95% prediction interval for the change of a new participant. Use this to summarize the change across participants, or to generalize beyond them.
+
+To compare the change with studies that used other measures, use the standardized change in `multilevel$standardized`, and say which denominator you used. `vignette("standardized-effects")` explains the choice.
+
+# Compare participants in one plot
+
+A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. Hollow points are the phase B means before the adjustment for time. An interval includes no change if it crosses the diagonal.
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal. The intervals of participants 1 and 4 cross it."}
+sced_plot_brinley(simulated_data, model = multilevel)
+```
+
+You can add what you know about the outcome. Here, higher scores are better, and we suppose that changes of less than 1 point are too small to matter. Choose this amount before you see the results.
+
+```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four filled points are in the improvement area, and two are between the lines."}
+sced_plot_brinley(simulated_data, model = multilevel, improvement = "higher",
+                  important_change = 1)
+```
+
+Both plots can also fit the model themselves. Without `model`, set `time` in the same way as in `sced_multilevel()`.
+
+The plot says "improvement" and not "benefit" because it cannot show that the intervention caused the change. It also hides time, so check whether scores were already changing during the baseline. This compares the two halves of phase A:
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot of the second half of phase A against the first half. Four points are above the diagonal, one is on it, and one is below."}
+sced_plot_brinley(simulated_data, compare = "baseline")
+```
+
+Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = FALSE` and `show_prediction_interval = FALSE` for a simpler plot, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
+
+# Describe each participant with effect sizes
+
+`sced_analysis()` compares each participant's phases without a model. **These results are not adjusted for time**, so they do not show the same thing as the plots and tables above. They describe how far apart the scores of the two phases were, in a way that does not depend on the units of the scores.
 
 ```{r}
 results <- sced_analysis(simulated_data)
@@ -79,34 +141,9 @@ results[c("Participant", "median_difference",
 
 For participant 2, for example, the median score was `r round(results$median_difference[2], 2)` points higher in phase B than in phase A. There was a `r round(100 * results$ruscios_A[2])`% chance that a randomly selected score from phase B was higher than one from phase A.
 
-If lower scores are better, use `sced_analysis(data, improvement = "lower")`, so that positive effects mean improvement. `sced_multilevel()` and the plot in the next section have the same option.
+If lower scores are better, use `sced_analysis(data, improvement = "lower")`, so that positive effects mean improvement. `sced_multilevel()` and `sced_plot_brinley()` have the same option.
 
-**There are no *p* values for individual participants, on purpose.** Please do not calculate them in another way, or count how many participants' intervals exclude zero. Such counts are often used to judge whether an intervention "worked", and this is invalid (`vignette("uses-and-misuses")` explains why). To draw conclusions across participants, [analyse them together](#analyse-all-participants-together).
-
-# Compare participants in one plot
-
-A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. Hollow points are the phase B means before the adjustment for time that is explained below. An interval includes no change if it crosses the diagonal.
-
-```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal. The intervals of participants 1 and 4 cross it."}
-sced_plot_brinley(simulated_data, time = "calendar")
-```
-
-You can add what you know about the outcome. Here, higher scores are better, and we suppose that changes of less than 1 point are too small to matter. Choose this amount before you see the results.
-
-```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four filled points are in the improvement area, and two are between the lines."}
-sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher",
-                  important_change = 1)
-```
-
-The participants started the intervention at different times, so `time = "calendar"` adjusts the diamond, and each participant's change, for changes over time that they share. Without it, natural recovery would count as part of the change. The function warns you if you do not choose. See `vignette("multilevel-models")` for why this matters and how to choose.
-
-The plot says "improvement" and not "benefit" because it cannot show that the intervention caused the change. It also hides time, so check whether scores were already changing during the baseline. This compares the two halves of phase A:
-
-```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot of the second half of phase A against the first half. Four points are above the diagonal, one is on it, and one is below."}
-sced_plot_brinley(simulated_data, compare = "baseline")
-```
-
-Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = FALSE` and `show_prediction_interval = FALSE` for a simpler plot, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
+To see these descriptions in the plot instead of the model, use `sced_plot(simulated_data, level = "median")`. It also draws the linear trend within each phase. The caption of every plot says which method it shows.
 
 ## Check the baselines
 
@@ -123,7 +160,7 @@ Intervals on trends are wide when there are few timepoints, so a baseline withou
 
 ## Check for autocorrelation
 
-The intervals of `sced_analysis()` assume that measurements are independent of one another. Measurements of one person are often positively autocorrelated, i.e., more similar the closer together they are, which makes these intervals too narrow. The multilevel model in the plot above estimates autocorrelation and accounts for it.
+The intervals of `sced_analysis()` assume that measurements are independent of one another. Measurements of one person are often positively autocorrelated, i.e., more similar the closer together they are, which makes these intervals too narrow. The multilevel model estimates autocorrelation and accounts for it.
 
 `sced_autocorrelation()` estimates this, pooled across participants. An estimate of 0 means that adjacent measurements are no more similar than others in the same phase.
 
@@ -143,29 +180,7 @@ subset(sensitivity$results, Participant == 1) |>
 
 The stronger the autocorrelation, the less certain participant 1's effect size is. Use this to judge how precisely an effect is known, and not to count the intervals that exclude zero.
 
-# Analyse all participants together
-
-To summarize the change across participants, or to generalize beyond them, use a multilevel model. In the example data, participants started phase B at different timepoints. This makes it possible to separate the intervention from changes over time that everyone shares:
-
-```{r}
-sced_multilevel(simulated_data, time = "calendar")$effect |>
-  round_df(2)
-```
-
-`estimate` is the mean change from phase A to phase B, in the units of the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and `pi_lwr` and `pi_upr` the 95% prediction interval for the change of a new participant. `vignette("multilevel-models")` introduces these models, and explains which `time` option to use.
-
-To compare the change with studies that used other measures, use the standardized change in `$standardized`, and say which denominator you used. `vignette("standardized-effects")` explains the choice.
-
-The modified Brinley plot above fits this same model. To be sure that the plot and the numbers you report agree, save the model and give it to the plot:
-
-```{r eval=FALSE}
-multilevel <- sced_multilevel(simulated_data, time = "calendar")
-sced_plot_brinley(simulated_data, model = multilevel)
-```
-
-If all your participants started at the same timepoint, no analysis can separate the intervention from changes over time. The results then describe how much scores changed, and cannot show why.
-
-## If you cannot use the multilevel model
+# If you cannot use the multilevel model
 
 The fallback is a two-step analysis: `sced_analysis()` for each participant, and then a meta-analysis of the results.
 

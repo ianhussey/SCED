@@ -58,7 +58,7 @@
 #' `adjusted` is their own change, with an interval. It comes from the same kind of model, but each participant's level
 #' and change are estimated separately, instead of being pulled towards the mean. The change over time, the variability
 #' of the errors, and the autocorrelation are still assumed to be the same for everyone. Use this one to describe a
-#' participant. It is what [sced_plot_brinley()] draws. In simulations with 3 to 10 participants and 20 timepoints, the
+#' participant. It is what [sced_plot()] and [sced_plot_brinley()] draw. In simulations with 3 to 10 participants and 20 timepoints, the
 #' intervals contained the true change in 94-97% of cases. They are too narrow for participants whose scores are much
 #' more variable than the others' (88-89%), and too wide for those whose scores are much less variable.
 #'
@@ -80,18 +80,18 @@
 #' whole number timepoints. Gaps between timepoints are taken into account.
 #' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. With `"lower"`, positive changes in
 #' `effect` and `participants` mean that scores were lower in phase B, so positive changes are always improvements. With
-#' `"higher"` or `NULL`, they mean that scores were higher in phase B. This does not affect `code` and `model_fit`, which
-#' always use the scores as they are.
+#' `"higher"` or `NULL`, they mean that scores were higher in phase B. This does not affect the means in `participants`,
+#' `code`, and `model_fit`, which always use the scores as they are.
 #'
 #' @return A list with the following elements.
 #' \describe{
 #'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
 #'   \item{standardized}{Data frame with the standardized mean change and its 95% confidence interval (`ci_lwr`, `ci_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
-#'   \item{participants}{Data frame with each participant's change, in the units of `Score`. `difference` is the difference between their phase means. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
+#'   \item{participants}{Data frame with each participant's means and change, in the units of `Score`. `mean_A` and `mean_B` are the means of their scores in each condition. `adjusted_mean_B` is `mean_A` plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. `difference` is `mean_B` minus `mean_A`, which is not adjusted for time. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
 #'   \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
-#'   \item{improvement}{The value of `improvement`, for your records and for [sced_plot_brinley()], or `NA` if it was not set.}
+#'   \item{improvement}{The value of `improvement`, for your records and for the plots, or `NA` if it was not set.}
 #' }
 #' @seealso [sced_randomization_test()] for a test that needs no model of time, if starts were randomly assigned, and
 #' [sced_analysis()] and [sced_meta_analysis()] for the two step analysis.
@@ -169,9 +169,13 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   effect$pi_upr <- estimate + pi_margin
 
   phase_means <- tapply(data$Score, list(data$Participant, data$Condition), mean)
+  own <- own_changes(data, time, autocorrelation)
   participants <- data.frame(Participant = levels(data$Participant),
+                             mean_A = unname(phase_means[, "A"]),
+                             mean_B = unname(phase_means[, "B"]),
+                             adjusted_mean_B = unname(phase_means[, "A"]) + own$adjusted,
                              difference = unname(phase_means[, "B"] - phase_means[, "A"]),
-                             own_changes(data, time, autocorrelation),
+                             own,
                              multilevel = estimate + nlme::ranef(fit)[levels(data$Participant), "ConditionB"])
 
   sds <- suppressWarnings(as.numeric(nlme::VarCorr(fit)[, "StdDev"]))

@@ -4,29 +4,79 @@
 \alias{sced_plot}
 \title{Plot each participant's data}
 \usage{
-sced_plot(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE)
+sced_plot(
+  data,
+  show_MAD_interval = FALSE,
+  stepped_phase_change = FALSE,
+  level = c("multilevel", "mean", "median", "none"),
+  time = c("none", "linear", "calendar"),
+  show_trend = level == "median",
+  model = NULL
+)
 }
 \arguments{
 \item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
-\item{show_MAD_interval}{If \code{TRUE}, shade the interval of one median absolute deviation either side of each phase's median.}
+\item{show_MAD_interval}{If \code{TRUE}, shade the interval of one median absolute deviation either side of each phase's median. This draws medians instead of the multilevel model.}
 
-\item{stepped_phase_change}{If \code{TRUE}, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the plot: no analysis in this package makes use of the staggered start. If you add your own facets to the plot, the panels are no longer joined.}
+\item{stepped_phase_change}{If \code{TRUE}, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the lines. If you add your own facets to the plot, the panels are no longer joined.}
+
+\item{level}{What to draw as the level of each phase. \code{"multilevel"} is the multilevel model, which needs at least
+three participants. If it cannot be fitted, \code{"mean"} is used instead, with a warning. \code{"mean"} and \code{"median"} describe
+the scores of each phase, and are not adjusted for time. \code{"none"} draws only the scores.}
+
+\item{time}{How the multilevel model accounts for time: \code{"none"}, \code{"linear"}, or \code{"calendar"}. See
+\code{\link[=sced_multilevel]{sced_multilevel()}} for how to choose. If you leave it out, the change is not adjusted for time, and there is a
+warning. Set \code{time = "none"} yourself if that is what you want.}
+
+\item{show_trend}{If \code{TRUE}, draw the linear trend within each phase as a straight line. It describes the scores, and is
+not part of the multilevel model. Shown by default only with \code{level = "median"}.}
+
+\item{model}{An optional result of \code{\link[=sced_multilevel]{sced_multilevel()}} for the same \code{data}. The plot then draws this model instead of
+fitting its own, so that it always matches the results that you report. Its \code{time} is used, so leave out the \code{time}
+argument.}
 }
 \value{
 A ggplot object, which can be modified with ggplot2's functions.
 }
 \description{
-Each panel is a participant, labelled on the right. Participants are ordered by the timepoint at which phase B first starts. Points and solid lines are scores, dashed lines are the median of each phase, straight solid lines are the linear trend within each phase, and vertical dotted lines mark the changes of phase. If any participant has more than two phases, as in an ABAB design, each phase is labelled with its condition.
+Each panel is a participant, labelled on the right. Participants are ordered by the timepoint at which phase B first
+starts. Points and the line through them are scores, and vertical dotted lines mark the changes of phase. If any
+participant has more than two phases, as in an ABAB design, each phase is labelled with its condition.
 }
-\examples{
-sced_plot(data = simulated_data)
+\details{
+The blue lines are the participant's means in each phase. By default, they come from the same multilevel model as in
+\code{\link[=sced_multilevel]{sced_multilevel()}} and \code{\link[=sced_plot_brinley]{sced_plot_brinley()}}, so all three show the same results. The caption says which method is
+drawn, and how it accounts for time.
+}
+\section{How to read the means of the multilevel model}{
 
-sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
+The line in phase A is the mean of the participant's scores. The line in phase B is that mean plus the participant's
+own change, which is \code{adjusted} in the \code{participants} of \code{\link[=sced_multilevel]{sced_multilevel()}}. The shaded area is the 95\% confidence
+interval of the change. The phase A mean continues through phase B as a thin line: if the shaded area includes it, the
+interval includes no change.
+
+If the model includes time, the line in phase B is not in the middle of that phase's scores when scores change over
+time for everyone. The dashed grey line is the mean of the scores as they were. The gap between the two is what the
+model attributes to time.
+
+Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
+\code{effect} from \code{\link[=sced_multilevel]{sced_multilevel()}}.
+}
+
+\examples{
+sced_plot(simulated_data, time = "calendar")
+
+# draw a model that you have already fitted
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
+sced_plot(simulated_data, model = multilevel) +
   ggplot2::ylab("Symptom severity")
 
 # one line through all panels, for multiple baseline designs
-sced_plot(data = simulated_data, stepped_phase_change = TRUE)
+sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
+
+# describe the scores of each phase, without a model
+sced_plot(simulated_data, level = "median")
 }
 \seealso{
 \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to compare all participants' changes in one plot.

@@ -1,7 +1,17 @@
-# sced 0.14.0
+# sced 0.16.0
 
 * `sced_multilevel()` now also returns the mean change as a standardized effect size, with a 95% confidence interval, in the new element `standardized`. It is given in two versions. `"total"` divides by the standard deviation between single scores of different people, and is the counterpart of Cohen's d in a group study, and close to d_rm and d_av. `"within"` divides by the standard deviation of one person's scores, like the Hedges' g of `sced_analysis()`. All other results are unchanged.
 * New article, [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html), explains which one to use, reviews what others have recommended, and compares possible denominators and intervals in simulations.
+
+# sced 0.15.0
+
+All plots, and the main table of participants, now show the same multilevel model by default.
+
+* **`sced_plot()` now draws the multilevel model.** It shows each participant's phase A mean, their phase B mean adjusted for time, and the 95% confidence interval of their change, as in `sced_plot_brinley()`. Previously it drew phase medians and trends, which are not adjusted for time. Use `level = "median"` for the previous plot. `level = "mean"` and `level = "none"` are new.
+* `sced_plot()` has a `time` argument, and a `model` argument to draw a saved result of `sced_multilevel()`. As in the other functions, there is a warning if you do not set `time`. With fewer than three participants, it draws phase means instead, with a warning.
+* `sced_plot()` has a caption that says which method it shows, and how it accounts for time.
+* `show_trend` draws the linear trend within each phase, which is off by default with the multilevel model.
+* The `participants` of `sced_multilevel()` now include the means that the plots draw: `mean_A`, `mean_B`, and `adjusted_mean_B`.
 
 # sced 0.13.0
 

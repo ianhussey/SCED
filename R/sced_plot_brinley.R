@@ -119,21 +119,10 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     if (pooled != "multilevel" || compare == "baseline") {
       stop("`model` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
     }
-    model_time <- time_of_model(model)
-    if (!time_missing && time != model_time) {
-      stop("`time` is \"", time, "\", but `model` was fitted with `time = \"", model_time, "\"`. Leave out `time` to use ",
-           "that of the model.", call. = FALSE)
-    }
-    time <- model_time
-    # the plot has raw scores on its axes, so it needs changes in their direction
-    if (!is.na(model$improvement)) {
-      if (!is.null(improvement) && !identical(improvement, model$improvement)) {
-        stop("`improvement` is \"", improvement, "\", but `model` was fitted with `improvement = \"", model$improvement,
-             "\"`.", call. = FALSE)
-      }
-      improvement <- model$improvement
-      if (improvement == "lower") model <- invert_multilevel(model)
-    }
+    given <- given_model(model, if (!time_missing) time, improvement)
+    model <- given$model
+    time <- given$time
+    improvement <- given$improvement
     # sced_multilevel() has already warned if time was not chosen
     time_missing <- FALSE
   }
@@ -375,6 +364,33 @@ time_of_model <- function(model) {
 }
 
 
+# Prepare a result of sced_multilevel() that the user gave to a plot. `time` and `improvement` are the plot's arguments,
+# or NULL if they were not set. Plots have raw scores on their axes, so changes are returned in their direction.
+given_model <- function(model, time = NULL, improvement = NULL) {
+  model_time <- time_of_model(model)
+  if (!is.null(time) && time != model_time) {
+    stop("`time` is \"", time, "\", but `model` was fitted with `time = \"", model_time, "\"`. Leave out `time` to use ",
+         "that of the model.", call. = FALSE)
+  }
+  if (!is.na(model$improvement)) {
+    if (!is.null(improvement) && !identical(improvement, model$improvement)) {
+      stop("`improvement` is \"", improvement, "\", but `model` was fitted with `improvement = \"", model$improvement,
+           "\"`.", call. = FALSE)
+    }
+    improvement <- model$improvement
+    if (improvement == "lower") model <- invert_multilevel(model)
+  }
+  list(model = model, time = model_time, improvement = improvement)
+}
+
+
+# How a model accounts for time, as text for a caption
+describe_time <- function(time) {
+  switch(time, none = "not adjusted for time", linear = "adjusted for a linear trend",
+         calendar = "adjusted for timepoint")
+}
+
+
 # Stop if a result of sced_multilevel() is not for this data, which is the output of check_sced_data()
 check_model_data <- function(model, data) {
   comparable <- function(x) {
@@ -423,8 +439,7 @@ pool_multilevel <- function(model, data, plot_data, time, warn = FALSE) {
              lwr = x + effect$ci_lwr, upr = x + effect$ci_upr,
              pi_lwr = x + effect$pi_lwr, pi_upr = x + effect$pi_upr,
              caption = paste0("Diamond: mean change from a multilevel model, 95% CI, ",
-                              switch(time, none = "not adjusted for time", linear = "adjusted for a linear trend",
-                                     calendar = "adjusted for timepoint")))
+                              describe_time(time)))
 }
 
 

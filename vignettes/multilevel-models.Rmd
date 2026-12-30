@@ -102,7 +102,7 @@ recovery <- do.call(rbind, lapply(1:6, function(i) {
   data
 }))
 
-sced_plot(recovery)
+sced_plot(recovery, level = "median")
 ```
 
 The two step analysis finds a large effect:
@@ -157,7 +157,8 @@ Decide before you look at the results. Adding time makes intervals wider, becaus
 The filled points in the plot above are in the model's `participants`, with their 95% intervals:
 
 ```{r}
-sced_multilevel(recovery, time = "calendar")$participants |>
+sced_multilevel(recovery, time = "calendar")$participants[c("Participant", "difference", "adjusted", "adjusted_ci_lwr",
+                                                           "adjusted_ci_upr", "multilevel")] |>
   round_df(2) |>
   knitr::kable(col.names = c("Participant", "Difference in means", "Adjusted", "Lower", "Upper", "Pulled towards the mean"))
 ```
