@@ -8,6 +8,10 @@ sced is an R package to plot, analyse, and meta-analyse data from A-B Single Cas
 
 **A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html) before you use this package.
 
+<img src="man/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and lines show the median and trend of each phase" />
+
+*Example data from six simulated participants, plotted with `sced_plot()`. Dotted lines mark the start of the intervention, dashed lines are the median of each phase, and straight solid lines are the trend within each phase.*
+
 ## Installation
 
 ```r
@@ -17,52 +21,71 @@ remotes::install_github("ianhussey/sced")
 
 ## Usage
 
-Data needs one row per participant per timepoint, with the columns `Participant`, `Timepoint`, `Score`, and `Condition` ("A" or "B").
+Data needs one row per participant per timepoint, with the columns `Participant`, `Timepoint`, `Score`, and `Condition` ("A" or "B"). The package includes an example, `simulated_data`.
+
+Plot each participant, as above:
 
 ```r
 library(sced)
 
-# plot each participant
 sced_plot(simulated_data)
-
-# permutation test and effect sizes for each participant
-results <- sced_analysis(simulated_data)
-
-# random effects meta-analysis across participants
-meta <- sced_meta_analysis(results)
-meta$meta_effect_size
-metafor::forest(meta$model_fit)
 ```
 
-![Plot of six participants' scores over time, with the start of the intervention marked](man/figures/plot.png)
+Run a permutation test and calculate effect sizes for each participant:
 
-See the [worked example](https://ianhussey.github.io/sced/articles/sced.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html) for the reasoning behind the methods and their limits. [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) compares ways of combining Ruscio's A across participants.
+```r
+results <- sced_analysis(simulated_data)
+```
 
-## Functions
+These are the main columns of the results, rounded, with 95% confidence intervals in brackets. Ruscio's A is the chance that a randomly selected score from phase B is higher than one from phase A.
 
-| Function | Purpose |
-|---|---|
-| `sced_plot()` | Plot each participant's scores, with medians and trends for each phase |
-| `sced_analysis()` | For each participant: permutation test, median difference, Ruscio's A, Hedges' g, and baseline trend and variability |
-| `sced_meta_analysis()` | Random effects meta-analysis of Hedges' g, and mean Ruscio's A, across participants |
-| `sced_autocorrelation()` | Estimate autocorrelation, pooled across participants |
-| `sced_sensitivity()` | Check how strong autocorrelation would have to be to change each participant's result |
-| `power_meta()` | Approximate power of the meta-analysis |
-| `simulate_data()` | Simulate data to try out an analysis |
-| `ruscios_A_boot()` | Ruscio's A and its bootstrapped interval, for one participant |
-| `format_pval_better()`, `round_df()` | Format results for reporting |
+| Participant | *p* | Median difference | Ruscio's A | Hedges' g |
+|---|---|---|---|---|
+| 1 | .0118 | 1.81 | 0.80 [0.47, 0.94] | 1.04 [-0.02, 2.13] |
+| 2 | < .0001 | 2.42 | 0.89 [0.49, 0.98] | 1.89 [0.67, 3.22] |
+| 3 | < .0001 | 1.59 | 0.92 [0.75, 0.98] | 1.71 [0.99, 2.37] |
+| 4 | .0022 | 1.67 | 0.84 [0.60, 0.95] | 1.16 [0.22, 2.06] |
+| 5 | < .0001 | 2.75 | 0.96 [0.78, 1.00] | 2.17 [1.34, 2.91] |
+| 6 | < .0001 | 2.15 | 0.95 [0.80, 0.99] | 2.17 [1.24, 3.20] |
+
+Combine the participants in a random effects meta-analysis:
+
+```r
+meta <- sced_meta_analysis(results)
+meta$meta_effect_size
+```
+
+> Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004
+
+```r
+metafor::forest(meta$model_fit, xlab = "Hedges' g", addpred = TRUE,
+                header = c("Participant", "Hedges' g [95% CI]"))
+```
+
+<img src="man/figures/forest.png" width="100%" alt="Forest plot of Hedges' g for the six participants, with a meta-analysed effect of 1.68, 95% CI 1.17 to 2.20" />
+
+The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.
 
 **The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). To model autocorrelation, trends, and variation between participants together, use the [scdhlm](https://jepusto.github.io/scdhlm/) package.
 
+Most analyses need only `sced_plot()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
+
+## Which page do I need?
+
+- [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
+- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
+- [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.
+- [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html): how Ruscio's A is combined across participants, and why.
+
 ## Upgrading
 
-The package was called `SCED` until version 0.5.0. If you have the old version, run `remove.packages("SCED")` before you install this one.
-
-Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio's A in the wrong direction. See the [changelog](https://ianhussey.github.io/sced/news/) before comparing results between versions.
+**Versions 0.2 and 0.2.1 reported Ruscio's A in the wrong direction**, and version 0.3.0 changed other results, so see the [changelog](https://ianhussey.github.io/sced/news/) before comparing versions. If you have a version from before 0.5.0, when the package was called `SCED`, run `remove.packages("SCED")` first.
 
 ## Citation
 
-Hussey, I. (2025). sced: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs (Version 0.6.0). https://github.com/ianhussey/sced
+
+Give the version that you used, which `packageVersion("sced")` returns.
 
 ## License
 
