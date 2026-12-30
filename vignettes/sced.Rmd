@@ -45,6 +45,14 @@ sced_plot(simulated_data)
 
 The plot is a ggplot object, so you can change it further, e.g., with `sced_plot(simulated_data) + ggplot2::ylab("Symptom severity")`.
 
+If the intervention started at different times for different participants, as in a multiple baseline design, you can join the vertical lines into one stepped line that runs through all panels. This changes only the plot. The analyses below make no use of the staggered start.
+
+```{r fig.height=8, fig.width=6}
+sced_plot(simulated_data, stepped_phase_change = TRUE)
+```
+
+For plots in the style of behaviour analysis journals, or designs with more than two phases, see the [ggsced](https://CRAN.R-project.org/package=ggsced) package.
+
 # Analyse each participant
 
 ```{r}
