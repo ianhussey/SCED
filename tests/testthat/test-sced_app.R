@@ -239,3 +239,9 @@ test_that("the downloaded R code reproduces the results", {
     expect_equal(results$drawn[[1]]$labels, sced_plot_now()$labels)
   })
 })
+
+test_that("the app only says that data stays on the computer if it does", {
+  expect_match(helpers$privacy_text(TRUE, "ianhussey.github.io"), "runs entirely in your browser")
+  expect_match(helpers$privacy_text(FALSE, "127.0.0.1"), "runs in R on this computer")
+  expect_null(helpers$privacy_text(FALSE, "example.shinyapps.io"))
+})

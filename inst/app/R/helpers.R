@@ -335,3 +335,14 @@ qmd_code <- function(settings) {
     "# Software", "",
     chunk("sessionInfo()"))
 }
+
+# Where the data goes, or NULL if someone put the app on a server, because then it does leave the user's computer.
+# `in_browser` is whether R itself runs in the browser (webR), as on the website.
+privacy_text <- function(in_browser, hostname) {
+  if (in_browser) {
+    paste("Your data stays on your computer. When you use this app at ianhussey.github.io/sced/app, it runs entirely in",
+          "your browser, so your data is never uploaded or sent anywhere.")
+  } else if (isTRUE(hostname %in% c("127.0.0.1", "localhost"))) {
+    "Your data stays on your computer. The app runs in R on this computer, so your data is never uploaded or sent anywhere."
+  }
+}

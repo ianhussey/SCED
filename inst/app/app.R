@@ -29,9 +29,9 @@ ui <- page_navbar(
         p(downloadButton("template", "Download the template")),
         fileInput("file", "Your file (.xlsx, .xls, or .csv)", accept = c(".xlsx", ".xls", ".csv"), width = "100%"),
         uiOutput("sheet_choice"),
+        uiOutput("privacy"),
         p("Or try the app first:"),
         p(actionButton("example", "Use example data")),
-        uiOutput("privacy"),
         p(a("How to fill in the template", href = paste0(website, "articles/enter-your-data.html"), target = "_blank"))
       ),
       div(
@@ -152,10 +152,8 @@ server <- function(input, output, session) {
   })
 
   output$privacy <- renderUI({
-    # true in a browser (webR) and with sced_app(), but not if someone puts the app on a server
-    on_this_computer <- identical(R.version$os, "emscripten") ||
-      isTRUE(session$clientData$url_hostname %in% c("127.0.0.1", "localhost"))
-    if (on_this_computer) p(class = "text-muted", "Your data stays on your computer. It is not uploaded anywhere.")
+    text <- privacy_text(in_browser = identical(R.version$os, "emscripten"), session$clientData$url_hostname)
+    if (!is.null(text)) p(class = "text-muted", text)
   })
 
   sheets <- reactive(file_sheets(req(input$file)$datapath))
