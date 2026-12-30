@@ -39,3 +39,20 @@ test_that("deviation outliers are not assessed with fewer than three usable base
   expect_warning(flagged <- flag_deviation_outliers(c(1, 2, 0, NA), rep(10, 4)), "fewer than three")
   expect_identical(flagged, rep(NA, 4))
 })
+
+test_that("the direction of improvement is set in the same way everywhere", {
+  expect_false(lower_is_improvement(NULL))
+  expect_false(lower_is_improvement("higher"))
+  expect_true(lower_is_improvement("lower"))
+  expect_error(lower_is_improvement("up"))
+  expect_error(lower_is_improvement("higher", invert = TRUE), "contradicts")
+  expect_error(lower_is_improvement(NULL, invert = NA), "TRUE or FALSE")
+
+  # the old argument still works
+  case <- make_case(c(1, 2, 3, 2), c(4, 5, 4, 6))
+  for (f in list(sced_analysis, sced_changes, sced_sensitivity)) {
+    expect_warning(old <- f(case, invert_effect_sizes = TRUE), "deprecated")
+    expect_equal(old, f(case, improvement = "lower"))
+    expect_equal(f(case, improvement = "higher"), f(case))
+  }
+})

@@ -48,7 +48,7 @@ sced_plot(recovery)
 ```
 
 ```{r}
-results <- sced_analysis(recovery, invert_effect_sizes = TRUE)
+results <- sced_analysis(recovery, improvement = "lower")
 meta <- sced_meta_analysis(results)
 ```
 
@@ -119,7 +119,7 @@ selected <- do.call(rbind, lapply(seq_len(nrow(recruited)), function(i) {
              Score = level + rnorm(20, sd = 4))
 }))
 
-results_selected <- sced_analysis(selected, invert_effect_sizes = TRUE)
+results_selected <- sced_analysis(selected, improvement = "lower")
 meta_selected <- sced_meta_analysis(results_selected)
 ```
 

@@ -6,8 +6,6 @@
 \usage{
 sced_meta_analysis(
   results,
-  baseline_trend_exclusion_criterion = NULL,
-  baseline_variance_exclude_outliers = FALSE,
   variance = c("analytic", "bootstrap"),
   test = c("knha", "z"),
   ruscios_A_weights = c("equal", "random_effects")
@@ -15,10 +13,6 @@ sced_meta_analysis(
 }
 \arguments{
 \item{results}{Output of \code{\link[=sced_analysis]{sced_analysis()}}.}
-
-\item{baseline_trend_exclusion_criterion}{If a number, participants whose baseline trend (\code{trend_A}) has an absolute value greater than this are excluded. Useful for sensitivity analyses.}
-
-\item{baseline_variance_exclude_outliers}{If \code{TRUE}, participants whose baseline was flagged as unusually variable are excluded. Requires that \code{sced_analysis()} was run with \code{assess_deviation_outliers = TRUE}. Useful for sensitivity analyses.}
 
 \item{variance}{Which sampling variances to use. \code{"analytic"} uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. \code{"bootstrap"} uses the bootstrapped standard errors of \code{sced_analysis(interval = "bootstrap")}, as versions before 0.3.0 did, and underestimates large effects when phases are short.}
 
@@ -29,7 +23,7 @@ sced_meta_analysis(
 \value{
 A list with the following elements.
 \describe{
-\item{data}{The rows of \code{results} that remain after any exclusions.}
+\item{data}{The \code{results} that were analysed.}
 \item{median_median_difference_unstandardized_effect_size}{Median across participants of the difference in medians between phases.}
 \item{median_ruscios_A}{Median across participants of Ruscio's A.}
 \item{model_fit}{The fitted model, which can be passed to metafor's functions, such as \code{\link[metafor:forest]{metafor::forest()}}.}
@@ -53,7 +47,12 @@ as part of the effect. In simulations of 6 participants who changed over time fo
 it was significant in 49 to 67\% of studies, although the intervention did nothing. If participants started phase B at
 different timepoints, use \code{\link[=sced_multilevel]{sced_multilevel()}} with \code{time = "calendar"} or \code{time = "linear"} instead, for which this was
 about 5\%. If they all started at the same timepoint, no analysis can separate the intervention from time, so
-interpret the result only as a description of how much scores changed. See \code{vignette("multilevel-models")}.
+interpret the result only as a description of how much scores changed. See \code{vignette("multilevel-models")}. The function
+gives a warning about this each time, and the text that it returns says that the result is not adjusted for time.
+
+There is no option to exclude participants because of their baseline, as choosing whom to leave out after seeing the
+data can bias the result. The baseline trends and variability that \code{\link[=sced_analysis]{sced_analysis()}} returns are descriptions, to help
+you interpret the results.
 
 The model of Hedges' g is fitted by restricted maximum likelihood with \code{\link[metafor:rma.uni]{metafor::rma.uni()}}. Its defaults were chosen for the
 small numbers of participants and data points that are typical of Single Case Experimental Designs. The
@@ -68,8 +67,8 @@ if no participant's phases overlap. The article
 alternatives, with simulations.
 }
 \examples{
-# fewer resamples than the default, so that the example runs quickly
 results <- sced_analysis(data = simulated_data)
+# there is a warning that this is not adjusted for time
 meta <- sced_meta_analysis(results = results)
 
 meta$meta_effect_size

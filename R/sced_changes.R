@@ -3,7 +3,7 @@
 #' Estimates how much each participant's scores changed at every change of phase. In an ABAB design, these are the changes
 #' from A1 to B1, from B1 to A2, and from A2 to B2.
 #'
-#' Each phase is compared with the one before it, and positive values mean that scores went up. If scores follow the
+#' Each phase is compared with the one before it, and positive values mean that scores went up, unless `improvement = "lower"`. If scores follow the
 #' intervention, the signs should alternate: e.g., up when it starts, down when it is withdrawn, and up when it starts
 #' again. If they do, it is less plausible that something else that happened at the same time caused the changes. If
 #' scores do not return towards the baseline when the intervention is withdrawn, then either it did not cause the first
@@ -15,8 +15,9 @@
 #' participant and [sced_multilevel()] across participants.
 #'
 #' @inheritParams sced_analysis
-#' @param invert_effect_sizes By default, positive values mean that scores went up from one phase to the next. Set this
-#' to `TRUE` so that they mean that scores went down, if the intervention is expected to decrease scores.
+#' @param invert_effect_sizes Deprecated. Use `improvement = "lower"` instead of `TRUE`.
+#' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. With `"lower"`, positive values mean that
+#' scores went down from one phase to the next. With `"higher"` or `NULL`, they mean that scores went up.
 #' @return A tibble with one row per participant and change, and the following columns. The effect sizes are described in
 #' [sced_analysis()].
 #' \describe{
@@ -35,8 +36,9 @@
 #' sced_plot(abab)
 #'
 #' round_df(sced_changes(abab), 2)
-sced_changes <- function(data, invert_effect_sizes = FALSE) {
+sced_changes <- function(data, invert_effect_sizes = FALSE, improvement = NULL) {
 
+  invert <- lower_is_improvement(improvement, invert_effect_sizes)
   data <- check_sced_data(data)
 
   compare_phases <- function(x, participant) {
@@ -44,7 +46,7 @@ sced_changes <- function(data, invert_effect_sizes = FALSE) {
     dplyr::bind_rows(lapply(seq_len(length(phases) - 1), function(i) {
       before <- x$Score[x$Phase == phases[i]]
       after <- x$Score[x$Phase == phases[i + 1]]
-      if (invert_effect_sizes) {
+      if (invert) {
         before <- -before
         after <- -after
       }

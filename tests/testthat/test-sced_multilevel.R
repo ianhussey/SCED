@@ -112,3 +112,17 @@ test_that("a change that cannot be told apart from time is NA", {
   expect_warning(plot <- sced_plot_brinley(data, time = "calendar"), "participant\\(s\\): 6")
   expect_silent(ggplot2::ggplot_build(plot))
 })
+
+test_that("positive changes are improvements if lower scores are better", {
+  data <- simulated_data
+  plain <- sced_multilevel(data, time = "calendar")
+  lower <- sced_multilevel(data, time = "calendar", improvement = "lower")
+  data$Score <- -data$Score
+  negated <- sced_multilevel(data, time = "calendar")
+  expect_equal(lower$effect, negated$effect, tolerance = 1e-4)
+  expect_equal(lower$participants, negated$participants, tolerance = 1e-4)
+  expect_equal(lower$variation, plain$variation)
+  expect_equal(invert_multilevel(lower)$effect, plain$effect)
+  expect_equal(c(plain$improvement, lower$improvement), c(NA, "lower"))
+  expect_equal(sced_multilevel(simulated_data, time = "calendar", improvement = "higher")$effect, plain$effect)
+})
