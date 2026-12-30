@@ -53,3 +53,8 @@ test_that("sced_analysis returns the estimate for each participant", {
   one <- subset(simulated_data, Participant == 2)
   expect_equal(quick_analysis(data)$autocorrelation[2], sced_autocorrelation(one)$autocorrelation)
 })
+
+test_that("estimates stay within the limits when scores alternate perfectly", {
+  alternating <- make_case(rep(c(1, 2), 5), rep(c(1, 2), 5))
+  expect_equal(estimate_autocorrelation(list(alternating)), -0.95)
+})
