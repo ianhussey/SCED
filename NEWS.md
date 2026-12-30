@@ -1,11 +1,15 @@
-# SCED 0.4.0
+# sced 0.5.0
+
+* The package is now called `sced`, in lower case. Use `library(sced)`, and change `SCED::` to `sced::` in existing code. The old version stays installed under its old name until you run `remove.packages("SCED")`. On computers whose file system ignores case, which includes most Macs and Windows computers, do this before you install the new version. The functions are unchanged.
+
+# sced 0.4.0
 
 * New function `sced_sensitivity()` recalculates each participant's *p* value and Hedges' g under a range of assumed autocorrelations, and returns how strong autocorrelation would have to be for the result to no longer be significant.
 * New function `sced_autocorrelation()` estimates autocorrelation, pooled across participants.
 * `sced_analysis()` returns a new column, `autocorrelation`, with the estimate for each participant. Its other results are unchanged.
 * The documentation now covers how to check for autocorrelation, and when to use the scdhlm package instead.
 
-# SCED 0.3.0
+# sced 0.3.0
 
 This version changes some results. Report which version you used.
 
@@ -35,16 +39,16 @@ This version changes some results. Report which version you used.
 * `sced_analysis()` and `sced_plot()` check the data, and report problems such as missing columns or phases.
 * `sced_meta_analysis()` also returns the median Ruscio's A across participants.
 * `simulate_data()` can simulate autocorrelated data. It no longer uses the simstudy package, so a given seed produces different data than before.
-* SCED no longer depends on broom, finalfit, forcats, purrr, simstudy, or stringr. It now requires R 4.1.0 or later.
+* The package no longer depends on broom, finalfit, forcats, purrr, simstudy, or stringr. It now requires R 4.1.0 or later.
 * New website, vignettes, and tests. Read `vignette("uses-and-misuses")` for what A-B designs can and cannot show.
 
-# SCED 0.2.2
+# sced 0.2.2
 
 * Fixed the direction of Ruscio's A in `sced_analysis()` and `ruscios_A_boot()`. Version 0.2 introduced a bug that reported P(A > B) rather than the documented P(B > A). Results from versions 0.2 and 0.2.1 should be re-run. If you set `invert_effect_sizes = TRUE` only to work around this, remove it. Hedges' g was not affected.
 * Confidence intervals on Ruscio's A now match `RProbSup::A()` when phase B is entered as its first group, and can no longer fall outside 0 to 1.
 * `n_boots` is now also used for Ruscio's A, and the `variable` and `group` arguments of `ruscios_A_boot()` now work.
 
-# SCED 0.2
+# sced 0.2
 
 * Removed meta-analysis of Ruscio's A effect size. There are too many ways for this to go wrong, and too many compromises to be made (e.g., linear probability model has prediction problems, zero-one-inflated Beta regression is overly complex and probably requires a switch to Bayesian, logit transformations have problems with values at 0 or 1 or with no variance, etc).
 * Removed the adjust_ceiling options from `sced_analysis()`, as this was an attempted solution to the problem of 0 or 1 values of Ruscio's A.

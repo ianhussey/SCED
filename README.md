@@ -1,12 +1,12 @@
-# SCED
+# sced
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-SCED is an R package to plot, analyse, and meta-analyse data from A-B Single Case Experimental Designs, where each participant is measured repeatedly before (A) and after (B) an intervention.
+sced is an R package to plot, analyse, and meta-analyse data from A-B Single Case Experimental Designs, where each participant is measured repeatedly before (A) and after (B) an intervention.
 
-**A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/SCED/articles/uses-and-misuses.html) before you use this package.
+**A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html) before you use this package.
 
 ## Installation
 
@@ -20,7 +20,7 @@ remotes::install_github("ianhussey/sced")
 Data needs one row per participant per timepoint, with the columns `Participant`, `Timepoint`, `Score`, and `Condition` ("A" or "B").
 
 ```r
-library(SCED)
+library(sced)
 
 # plot each participant
 sced_plot(simulated_data)
@@ -36,7 +36,7 @@ metafor::forest(meta$model_fit)
 
 ![Plot of six participants' scores over time, with the start of the intervention marked](man/figures/plot.png)
 
-See the [worked example](https://ianhussey.github.io/sced/articles/SCED.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html) for the reasoning behind the methods and their limits.
+See the [worked example](https://ianhussey.github.io/sced/articles/sced.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html) for the reasoning behind the methods and their limits.
 
 ## Functions
 
@@ -56,11 +56,13 @@ See the [worked example](https://ianhussey.github.io/sced/articles/SCED.html) fo
 
 ## Upgrading
 
+The package was called `SCED` until version 0.5.0. If you have the old version, run `remove.packages("SCED")` before you install this one.
+
 Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio's A in the wrong direction. See the [changelog](https://ianhussey.github.io/sced/news/) before comparing results between versions.
 
 ## Citation
 
-Hussey, I. (2025). SCED: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. https://github.com/ianhussey/sced
+Hussey, I. (2025). sced: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. https://github.com/ianhussey/sced
 
 ## License
 

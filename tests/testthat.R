@@ -1,4 +1,4 @@
 library(testthat)
-library(SCED)
+library(sced)
 
-test_check("SCED")
+test_check("sced")

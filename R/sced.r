@@ -1,7 +1,7 @@
 #' @details
 #' Use [sced_plot()] to plot data, [sced_analysis()] to analyse each participant, and [sced_meta_analysis()] to
 #' combine participants. The included dataset [simulated_data] shows the format that data must be in.
-#' See `vignette("SCED")` for a worked example.
+#' See `vignette("sced")` for a worked example.
 #' @keywords internal
 #' @importFrom utils globalVariables
 "_PACKAGE"
