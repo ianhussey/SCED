@@ -145,6 +145,21 @@ metafor::forest(meta$model_fit,
 
 The participants' intervals in the forest plot come from the meta-analysis's sampling variances, so they differ somewhat from the bootstrapped intervals that `sced_analysis()` returns.
 
+## Account for time
+
+**The meta-analysis counts anything that changes scores over time as part of the effect.** If participants improve for another reason, such as natural recovery, it will often be significant even though the intervention does nothing. This happened in 49-67% of simulated studies with 6 participants.
+
+In the example data, participants started phase B at different timepoints. This makes it possible to separate the intervention from changes over time that everyone shares, with a multilevel model:
+
+```{r}
+sced_multilevel(simulated_data, time = "calendar")$effect |>
+  round_df(2)
+```
+
+`estimate` is the mean change from phase A to phase B, in the units of the scores. **If your participants also started at different timepoints, base your conclusions on this analysis and not on the meta-analysis.** `vignette("multilevel-models")` introduces these models, and explains which `time` option to use.
+
+If all your participants started at the same timepoint, no analysis can do this. The meta-analysis then describes how much scores changed, and cannot show why.
+
 ## Sensitivity analyses
 
 You can check whether conclusions depend on participants with a baseline trend:

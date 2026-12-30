@@ -50,6 +50,10 @@ All inferential statistics assume that the data points within a phase are indepe
 measurements of one person are often autocorrelated. Positive autocorrelation makes \emph{p} values too small and
 intervals too narrow; see \code{vignette("analytic-choices")} for how large this effect can be. Use \code{\link[=sced_sensitivity]{sced_sensitivity()}}
 to check how strong autocorrelation would have to be to change each participant's result.
+
+The results describe how much each participant's scores changed, and not why. They take no account of changes over
+time that would have happened anyway. If participants started phase B at different timepoints, use \code{\link[=sced_multilevel]{sced_multilevel()}}
+to estimate the effect across participants.
 }
 \examples{
 # fewer resamples than the default, so that the example runs quickly

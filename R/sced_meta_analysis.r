@@ -3,6 +3,13 @@
 #' Fits a random effects meta-analysis to the Hedges' g effect sizes provided by [sced_analysis()], treating each
 #' participant as a study. Also estimates the mean Ruscio's A across participants, with a confidence interval.
 #'
+#' **This analysis takes no account of time.** It counts anything that changes scores over time, such as natural recovery,
+#' as part of the effect. In simulations of 6 participants who changed over time for reasons other than the intervention,
+#' it was significant in 49 to 67% of studies, although the intervention did nothing. If participants started phase B at
+#' different timepoints, use [sced_multilevel()] with `time = "calendar"` or `time = "linear"` instead, for which this was
+#' about 5%. If they all started at the same timepoint, no analysis can separate the intervention from time, so
+#' interpret the result only as a description of how much scores changed. See `vignette("multilevel-models")`.
+#'
 #' The model of Hedges' g is fitted by restricted maximum likelihood with [metafor::rma.uni()]. Its defaults were chosen for the
 #' small numbers of participants and data points that are typical of Single Case Experimental Designs. The
 #' simulations behind them are described in `vignette("analytic-choices")`.

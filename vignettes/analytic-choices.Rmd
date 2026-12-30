@@ -101,6 +101,12 @@ Its bootstrapped interval is also unreliable near the ceiling. When phases do no
 
 # Meta-analysis
 
+## When to use a multilevel model instead
+
+`sced_meta_analysis()` takes no account of time, so it counts natural recovery and shared events as part of the effect. In simulations of these with 6 participants, it was significant in 49-67% of studies in which the intervention did nothing. When nothing else changed, this was 6%.
+
+If participants started phase B at different timepoints, use `sced_multilevel()` with `time = "calendar"` or `time = "linear"` instead, which kept false positives at 5-6%. A multilevel model without time is no better than the meta-analysis. If everyone started at the same timepoint, neither can separate the intervention from time. `vignette("multilevel-models")` has the full results.
+
 ## Hedges' g and Ruscio's A
 
 `sced_meta_analysis()` fits a random effects model to Hedges' g. This does not work for Ruscio's A, whose values pile up at 1, where their estimated sampling variance is zero. The function instead returns the mean A across participants, with a confidence interval based on how much A varies between them. `vignette("pooling-ruscios-a")` compares this with the alternatives.

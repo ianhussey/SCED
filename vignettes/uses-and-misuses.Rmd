@@ -193,6 +193,8 @@ The Cochrane Handbook describes vote counting based on statistical significance 
 
 **Use a meta-analysis instead.** It combines the size of each participant's change, takes its precision into account, and estimates how much the change differs between participants. This is what `sced_meta_analysis()` does. Report the prediction interval as well as the mean, because it describes how much the change is likely to vary from person to person.
 
+If participants started the intervention at different timepoints, `sced_multilevel()` is better still. It also combines participants, and can account for changes over time that a meta-analysis would count as part of the effect.
+
 Classic introductions to meta-analysis are Hedges and Olkin (1985), Borenstein et al. (2009), and Cooper et al. (2019). All are listed below.
 
 ## Other mistakes
