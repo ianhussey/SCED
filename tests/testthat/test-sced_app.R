@@ -101,7 +101,7 @@ test_that("the app fits the chosen model, and plots it", {
     expect_match(sced_plot_now()$labels$caption, "medians, not adjusted")
 
     session$setInputs(time = "none", improvement = "lower", important = 1)
-    expect_match(output$result$html, "Not adjusted for time")
+    expect_match(output$model_note$html, "Not adjusted for time")
     expect_s3_class(brinley()$value, "ggplot")
 
     session$setInputs(important = -1)
@@ -137,10 +137,10 @@ test_that("tables have the results of the package's functions", {
   data <- staggered()
   model <- sced_multilevel(data, time = "linear")
   table <- helpers$person_change_table(model$participants)
-  expect_equal(table$Change, model$participants$adjusted)
+  expect_equal(table[["Estimated change"]], model$participants$adjusted)
   expect_equal(table[["95% CI, upper"]], model$participants$adjusted_ci_upr)
 
-  expect_equal(table[["Standardized change"]], model$participants$standardized)
+  expect_equal(table[["Within-person standardized change"]], model$participants$standardized)
 
   results <- sced_analysis(data)
   shown <- helpers$show_table(helpers$effect_size_table(results))
@@ -148,9 +148,9 @@ test_that("tables have the results of the package's functions", {
                         "Hedges' g 95% CI"))
   expect_equal(shown[["Ruscio's A"]], helpers$format_change(results$ruscios_A, 1))
 
-  shown <- helpers$show_table(data.frame(Participant = c("a", "b"), Change = c(-1.234, NA), `95% CI, lower` = c(-2, NA),
+  shown <- helpers$show_table(data.frame(Participant = c("a", "b"), `Estimated change` = c(-1.234, NA), `95% CI, lower` = c(-2, NA),
                                          `95% CI, upper` = c(-0.5, NA), check.names = FALSE), se = 0.3)
-  expect_equal(shown$Change, c("-1.23", "NA"))
+  expect_equal(shown[["Estimated change"]], c("-1.23", "NA"))
   # some computers lose other characters in tables, and with them the sign
   expect_true(all(utf8ToInt(paste(unlist(shown), collapse = "")) < 128))
   expect_equal(shown[["95% CI"]], c("[-2.00, -0.50]", "NA"))
@@ -162,13 +162,13 @@ test_that("tables can be downloaded, and unadjusted effect sizes are left out un
     expect_equal(readxl::excel_sheets(output$save_tables), "About")
 
     session$setInputs(time = "calendar")
-    sheets <- c("Mean change", "Standardized", "Each person", "Variation", "About")
+    sheets <- c("Each person", "Mean change", "Design-comparable d", "Variation", "About")
     expect_equal(readxl::excel_sheets(output$save_tables), sheets)
     saved <- readxl::read_excel(output$save_tables, sheet = "Mean change")
-    expect_equal(saved$Change, model()$value$effect$estimate)
-    saved <- readxl::read_excel(output$save_tables, sheet = "Standardized")
-    expect_equal(saved[["Standardized change"]], model()$value$standardized$estimate[1])
-    expect_match(output$person_change$html, "same multilevel model")
+    expect_equal(saved[["Estimated mean change"]], model()$value$effect$estimate)
+    saved <- readxl::read_excel(output$save_tables, sheet = "Design-comparable d")
+    expect_equal(saved[["Design-comparable d"]], model()$value$standardized$estimate[1])
+    expect_match(output$person_change$html, "multilevel model")
     expect_error(output$effect_sizes)
 
     session$setInputs(unadjusted = TRUE)

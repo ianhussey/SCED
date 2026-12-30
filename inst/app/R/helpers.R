@@ -126,7 +126,8 @@ describe_effect <- function(effect, time) {
 
 # `effect` is from sced_multilevel()
 mean_change_table <- function(effect) {
-  data.frame(Participants = effect$k, Change = effect$estimate, `Standard error` = effect$se, df = effect$df, p = effect$p,
+  data.frame(Participants = effect$k, `Estimated mean change` = effect$estimate, `Standard error` = effect$se,
+             df = effect$df, p = effect$p,
              `95% CI, lower` = effect$ci_lwr, `95% CI, upper` = effect$ci_upr,
              `95% prediction interval, lower` = effect$pi_lwr, `95% prediction interval, upper` = effect$pi_upr,
              check.names = FALSE)
@@ -135,18 +136,17 @@ mean_change_table <- function(effect) {
 # `standardized` is from sced_multilevel(). Only the version that is the counterpart of Cohen's d is shown
 standardized_table <- function(standardized) {
   total <- standardized[standardized$denominator == "total", ]
-  data.frame(`Standardized change` = total$estimate, `95% CI, lower` = total$ci_lwr, `95% CI, upper` = total$ci_upr,
+  data.frame(`Design-comparable d` = total$estimate, `95% CI, lower` = total$ci_lwr, `95% CI, upper` = total$ci_upr,
              `Standard deviation used` = total$sd, check.names = FALSE)
 }
 
 # `participants` is from sced_multilevel()
 person_change_table <- function(participants) {
-  data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
-             `Mean in B, from the model` = participants$adjusted_mean_B, Change = participants$adjusted,
+  data.frame(Participant = participants$Participant, `Estimated change` = participants$adjusted,
              `95% CI, lower` = participants$adjusted_ci_lwr, `95% CI, upper` = participants$adjusted_ci_upr,
-             `Standardized change` = participants$standardized,
-             `Standardized change 95% CI, lower` = participants$standardized_ci_lwr,
-             `Standardized change 95% CI, upper` = participants$standardized_ci_upr, check.names = FALSE)
+             `Within-person standardized change` = participants$standardized,
+             `Within-person standardized change 95% CI, lower` = participants$standardized_ci_lwr,
+             `Within-person standardized change 95% CI, upper` = participants$standardized_ci_upr, check.names = FALSE)
 }
 
 # `results` is from sced_analysis()
@@ -178,7 +178,7 @@ show_table <- function(table, se = 1) {
     if (grepl(", upper$", column)) next
     if (grepl(", lower$", column)) {
       upper <- table[[sub("lower$", "upper", column)]]
-      digits_from <- if (grepl("^(Ruscio|Hedges|Standardized)", column)) 1 else se
+      digits_from <- if (grepl("^(Ruscio|Hedges|Within-person)", column)) 1 else se
       column <- sub(", lower$", "", column)
       x <- ifelse(is.finite(x) & is.finite(upper), paste0("[", number(x, digits_from), ", ", number(upper, digits_from), "]"),
                   "NA")
@@ -187,7 +187,7 @@ show_table <- function(table, se = 1) {
     } else if (column == "df") {
       x <- number(x, 1)
     } else if (is.numeric(x) && column != "Participants") {
-      x <- number(x, if (grepl("^(Mean|Change|Standard error|Standard deviation|Difference)", column)) se else 1)
+      x <- number(x, if (grepl("^(Estimated |Standard error|Standard deviation|Difference)", column)) se else 1)
     }
     shown[[column]] <- as.character(x)
   }
@@ -202,9 +202,13 @@ about_table <- function(source, time = NULL, unadjusted = FALSE) {
              } else {
                "Not included, because the model was not used"
              },
-             "Standardized change" = if (!is.null(time)) {
-               paste("Mean change: divided by the standard deviation between single scores of different people. Each person:",
-                     "divided by the standard deviation of one person's scores")
+             "Within-person standardized change" = if (!is.null(time)) {
+               paste("The change divided by the standard deviation of one person's scores. Not comparable with Cohen's d or",
+                     "with the design-comparable d")
+             },
+             "Design-comparable d" = if (!is.null(time)) {
+               paste("The mean change divided by the standard deviation between single scores of different people. Akin to",
+                     "Cohen's d in a group study")
              },
              "Effect sizes" = if (unadjusted) {
                "Each participant's data alone, not adjusted for changes over time. In R: sced_analysis(data)"

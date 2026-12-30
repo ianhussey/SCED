@@ -9,6 +9,8 @@ note <- function(..., type = "info") div(class = paste0("alert alert-", type), r
 plot_height <- function(data) max(360, 130 + 130 * length(unique(data$Participant)))
 
 ui <- page_navbar(
+  # keeps each interval on one line
+  header = tags$style(".shiny-html-output td { white-space: nowrap; }"),
   title = "sced",
   id = "screen",
   theme = bs_theme(version = 5),
@@ -84,22 +86,26 @@ ui <- page_navbar(
       ),
 
       uiOutput("model_note"),
-      uiOutput("result"),
 
       conditionalPanel(
         "output.has_data",
         h4("Scores over time"),
         plotOutput("plot", height = "auto"),
-        p(downloadButton("save_plot", "Download plot")),
+        p(downloadButton("save_plot", "Download plot"))
+      ),
 
+      uiOutput("person_change"),
+      uiOutput("effect_sizes"),
+
+      conditionalPanel(
+        "output.has_data",
         h4(textOutput("brinley_title", inline = TRUE)),
         uiOutput("brinley_notes"),
         plotOutput("brinley", height = "560px"),
         p(downloadButton("save_brinley", "Download plot"))
       ),
 
-      uiOutput("person_change"),
-      uiOutput("effect_sizes")
+      uiOutput("result")
     )
   ),
 
@@ -224,7 +230,13 @@ server <- function(input, output, session) {
   })
   observeEvent(input$to_question, nav_select("screen", "data"))
 
-  output$model_note <- renderUI(model_note())
+  output$model_note <- renderUI({
+    if (!is.null(model_note())) return(model_note())
+    if (input$time == "none") {
+      note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
+           " of the change.", type = "warning")
+    }
+  })
 
   output$time_help <- renderUI({
     question <- time_question(req(loaded()$value))
@@ -249,10 +261,6 @@ server <- function(input, output, session) {
     req(is.null(model_note()))
     text <- describe_effect(model()$value$effect, input$time)
     tagList(
-      if (input$time == "none") {
-        note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
-             " of this change.", type = "warning")
-      },
       h4("Mean change"),
       card(card_body(
         p(strong(text[1])),
@@ -260,10 +268,10 @@ server <- function(input, output, session) {
         p("This does not by itself show that the intervention caused the change. See", misuses, "of these designs."),
         renderTable(show_table(mean_change_table(model()$value$effect), model()$value$effect$se)),
         renderTable(show_table(standardized_table(model()$value$standardized))),
-        p(class = "text-muted small", "The standardized change is the mean change divided by the standard deviation between",
-          "single scores of different people. It is the counterpart of Cohen's d in a group study."),
-        tags$details(tags$summary("How much participants varied"),
-                     renderTable(show_table(variation_table(model()$value$variation)), striped = TRUE))
+        p(class = "text-muted small", "Design-comparable d is the mean change divided by the standard deviation between",
+          "single scores of different people. It is akin to Cohen's d in a group study."),
+        h5("How much participants varied"),
+        renderTable(show_table(variation_table(model()$value$variation)), striped = TRUE)
       ))
     )
   })
@@ -308,13 +316,13 @@ server <- function(input, output, session) {
     table <- person_change_table(model()$value$participants)
     tagList(
       h4("Each person's change"),
-      p(paste0("Positive changes mean that scores were higher in B than in A. From the same multilevel model as the mean",
-               " change, ", describe_adjustment(input$time), ".")),
+      p(paste0("The multilevel model's estimate of how much each person's mean changed from A to B, ",
+               describe_adjustment(input$time), ". Positive changes mean that scores were higher in B.")),
       renderTable(show_table(table, model()$value$effect$se), striped = TRUE),
-      p(class = "text-muted", "The standardized change is the change divided by the standard deviation of one person's scores.",
-        "The one for the mean change is divided by the standard deviation between people, so do not compare the two."),
+      p(class = "text-muted", "The within-person standardized change is the change divided by the standard deviation of one",
+        "person's scores. It is not comparable with Cohen's d, or with the design-comparable d of the mean change."),
       p("Do not count how many people changed to judge whether there was a change overall. Use the mean change for that."),
-      if (anyNA(table$Change)) note("Changes without a number cannot be separated from time in this design.")
+      if (anyNA(table[["Estimated change"]])) note("Changes without a number cannot be separated from time in this design.")
     )
   })
 
@@ -340,10 +348,10 @@ server <- function(input, output, session) {
   tables <- reactive({
     fit <- if (is.null(model_problem(data())) && !is.null(input$time)) model()$value
     result <- list(
-      `Mean change` = if (!is.null(fit)) mean_change_table(fit$effect),
-      Standardized = if (!is.null(fit)) standardized_table(fit$standardized),
       `Each person` = if (!is.null(fit)) person_change_table(fit$participants),
       `Effect sizes` = if (isTRUE(input$unadjusted) && !is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
+      `Mean change` = if (!is.null(fit)) mean_change_table(fit$effect),
+      `Design-comparable d` = if (!is.null(fit)) standardized_table(fit$standardized),
       Variation = if (!is.null(fit)) variation_table(fit$variation),
       About = about_table(loaded()$source, if (!is.null(fit)) input$time, isTRUE(input$unadjusted)))
     result[!vapply(result, is.null, logical(1))]
