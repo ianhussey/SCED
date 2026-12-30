@@ -1,53 +1,38 @@
-#' Simulate AB SCED data
+#' Simulate A-B SCED data
 #'
-#' Simulate data for an AB SCED design using simstudy
-#' An arbitrary number of timepoints can be simulated, and an arbitrary true effect size.
-#' @import simstudy
-#' @import dplyr
-#' @param participants number of participants to simulate
-#' @param timepoints_a number of timepoints to simulate for condition A
-#' @param timepoints_b number of timepoints to simulate for condition B
-#' @param cohens_d the true effect size to simulate. Default of Cohen's d = 1.5, which corrisponds to a Ruscio's A of 0.85. NB this is stated in Cohen's d rather than Hedges' g because g is sample size dependent where d is not.
+#' Simulates normally distributed scores with a standard deviation of 1 within each phase, and a mean that is `cohens_d` higher in phase B than in phase A.
+#'
+#' @param participants Number of participants.
+#' @param timepoints_a Number of timepoints in phase A.
+#' @param timepoints_b Number of timepoints in phase B.
+#' @param cohens_d The true effect size, which is the same for all participants. The default of 1.5 corresponds to a Ruscio's A of about .86.
+#' @param autocorrelation Correlation between the errors of adjacent timepoints (first order autoregressive), between -1 and 1. The default of 0 means that timepoints are independent.
+#' @return A tibble with the columns `Timepoint`, `Score`, `Participant`, and `Condition`, in the format required by [sced_analysis()] and [sced_plot()].
 #' @export
 #' @examples
-#' \dontrun{
-#' # True effect size of Cohen's d = 1.5 / A = 0.85.
-#' # simulate data using these parameters
-#' sim <- simulate_data(participants = 10, timepoints_a = 15, timepoints_b = 15, cohens_d = 1.5)
-#' }
+#' set.seed(42)
+#' simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, cohens_d = 1.5)
+simulate_data <- function(participants = 10, timepoints_a = 15, timepoints_b = 15, cohens_d = 1.5,
+                          autocorrelation = 0) {
 
-simulate_data <- function(participants = 10, timepoints_a = 15, timepoints_b = 15, cohens_d = 1.5) {
-  
-  parameters_a <-
-    simstudy::defData(varname = "Score", dist = "normal", formula = 0,   variance = 1, id = "idnum")
-  
-  parameters_b <-
-    simstudy::defData(varname = "Score", dist = "normal", formula = cohens_d, variance = 1, id = "idnum")
-  
-  # generate required number of data points using above parameters
-  data_a <- simstudy::genData(participants*timepoints_a, parameters_a) %>%
-    # create a participant variable
-    dplyr::mutate(Participant = ceiling(idnum/timepoints_a),
-                  Condition = "A") %>%
-    # create a timepoint variable
-    dplyr::rename(Timepoint = idnum) %>%
-    dplyr::group_by(Participant) %>%
-    dplyr::mutate(Timepoint = row_number()) %>%
-    dplyr::ungroup()
-  
-  data_b <- genData(participants*timepoints_b, parameters_b) %>%
-    # create a participant variable
-    dplyr::mutate(Participant = ceiling(idnum/timepoints_b),
-                  Condition = "B") %>%
-    # create a timepoint variable
-    dplyr::rename(Timepoint = idnum) %>%
-    dplyr::group_by(Participant) %>%
-    dplyr::mutate(Timepoint = row_number() + timepoints_a) %>%
-    dplyr::ungroup()
-  
-  data <- rbind(data_a, data_b) %>%
-    dplyr::mutate(Score = round(Score, 2)) %>%
-    dplyr::arrange(Participant, Condition, Timepoint)
-  
-  return(data)
+  if (abs(autocorrelation) >= 1) {
+    stop("`autocorrelation` must be between -1 and 1.", call. = FALSE)
+  }
+
+  timepoints <- timepoints_a + timepoints_b
+  condition <- rep(c("A", "B"), times = c(timepoints_a, timepoints_b))
+
+  simulate_one <- function(participant) {
+    errors <- stats::rnorm(timepoints)
+    # scale the innovations so that the variance is 1 whatever the autocorrelation is
+    innovations <- errors * c(1, rep(sqrt(1 - autocorrelation^2), timepoints - 1))
+    errors <- as.numeric(stats::filter(innovations, autocorrelation, method = "recursive"))
+
+    tibble::tibble(Timepoint = seq_len(timepoints),
+                   Score = round(errors + cohens_d * (condition == "B"), 2),
+                   Participant = participant,
+                   Condition = condition)
+  }
+
+  dplyr::bind_rows(lapply(seq_len(participants), simulate_one))
 }

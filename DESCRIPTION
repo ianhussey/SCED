@@ -1,36 +1,38 @@
 Package: SCED
-Title: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs
-Version: 0.2.2
+Title: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs
+Version: 0.3.0
 Authors@R: person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre"))
-Description: Analyse data from AB Single Case Experimental Designs using non-parametric frequentist tests (permutation tests) and effect sizes (the A metric: Ruscio, 2008; comparable to AUC, CLES, Non-overlap of all pairs [NAP], or the probability of superiority).
-Depends: R (>= 3.3.3)
-LazyData: true
+Description: Plot and analyse data from A-B Single Case Experimental Designs.
+    Provides permutation tests and effect sizes for each participant, including
+    Ruscio's (2008) A <doi:10.1037/1082-989X.13.1.19>, which is also known as the
+    Non-overlap of All Pairs or the probability of superiority, and Hedges' g.
+    Effects can be combined across participants with a random effects
+    meta-analysis.
 License: MIT + file LICENSE
-Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
-Imports: 
-    tibble,
-    dplyr,
-    tidyr,
-    forcats,
-    stringr,
-    purrr,
-    ggplot2,
-    janitor,
-    scales,
-    metafor,
+URL: https://github.com/ianhussey/SCED, https://ianhussey.github.io/SCED/
+BugReports: https://github.com/ianhussey/SCED/issues
+Depends:
+    R (>= 4.1.0)
+Imports:
     bootES,
-    broom,
-    finalfit,
     coin,
-    simstudy
+    dplyr (>= 1.1.0),
+    ggplot2 (>= 3.4.0),
+    janitor,
+    metafor,
+    scales,
+    stats,
+    tibble,
+    tidyr (>= 1.2.0),
+    utils
 Suggests:
-    RProbSup,
-    testthat,
     knitr,
-    kableExtra,
-    devtools,
-    roxygen2
+    RProbSup,
+    rmarkdown,
+    testthat (>= 3.0.0)
 VignetteBuilder: knitr
-BuildVignettes: true
+Config/testthat/edition: 3
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

@@ -2,7 +2,7 @@
 % Please edit documentation in R/ruscios_A_boot.R
 \name{ruscios_A_boot}
 \alias{ruscios_A_boot}
-\title{Bootstrapped Ruscio's A with 95 percent CIs and standard error}
+\title{Bootstrapped Ruscio's A for one participant}
 \usage{
 ruscios_A_boot(
   data,
@@ -16,42 +16,40 @@ ruscios_A_boot(
 )
 }
 \arguments{
-\item{data}{data}
+\item{data}{A data frame containing one participant's data.}
 
-\item{variable}{name of the column containing the continuous variable}
+\item{variable}{Name of the column containing the scores.}
 
-\item{group}{name of the column containing the dichotomous group}
+\item{group}{Name of the column containing the condition.}
 
-\item{value1}{assignment of group 1 (usually B, after intervention)}
+\item{value1}{Value of \code{group} that is expected to have higher scores. Usually "B", after the intervention.}
 
-\item{value2}{assignment of group 2 (usually A, before intervention)}
+\item{value2}{Value of \code{group} that is expected to have lower scores. Usually "A", before the intervention.}
 
-\item{B}{Number of boostrapped resamples}
+\item{B}{Number of bootstrapped resamples.}
 
-\item{Conf.Level}{1 - alpha value (e.g., .95).}
+\item{Conf.Level}{Confidence level of the interval.}
 
-\item{seed}{seed value for reproducability}
+\item{seed}{Seed for the bootstrap, so that results are reproducible. Your session's random number generator is left as it was.}
 }
 \value{
-ruscios_A Ruscio's A.
-
-ruscios_A_se Standard error of bootstrapped Ruscio's A values.
-
-ruscios_A_ci_lwr Lower 95\% bootstrapped confidence interval via the BCA method
-
-ruscios_A_ci_upr Upper 95\% bootstrapped confidence interval via the BCA method
+A tibble with one row and the columns \code{ruscios_A}, \code{ruscios_A_se}, \code{ruscios_A_ci_lwr}, and \code{ruscios_A_ci_upr}.
 }
 \description{
-This function bootstraps confidence intervals for Ruscio's A effect size (2008).
-Code adapted from John Ruscio's original implementation of his metric: https://ruscio.pages.tcnj.edu/quantitative-methods-program-code/
+Calculates Ruscio's (2008) A, its bootstrapped standard error, and a bias corrected and accelerated (BCa) bootstrapped confidence interval. \code{\link[=sced_analysis]{sced_analysis()}} calls this for each participant.
 }
 \details{
-The estimate is the probability that a randomly chosen score from \code{value1} is larger than a randomly chosen score from \code{value2} (ties count as half). The default is therefore P(B > A).
+The estimate is the probability that a randomly chosen score from \code{value1} is larger than a randomly chosen score from \code{value2}, with ties counted as half. The default is therefore P(B > A).
 
 Given the same group order, seed, and number of resamples, results match \code{RProbSup::A()}. The exception is where \code{RProbSup::A()} (version 3.0) fails to set the upper interval limit and returns pi. The BCa interval is not symmetric with respect to group order when resampled values tie with the observed estimate, so swapping \code{value1} and \code{value2} does not necessarily give exactly 1 minus the original interval.
+
+When the phases do not overlap at all, every resample also has an A of exactly 0 or 1, so the standard error is 0 and the interval has no width. This reflects a limitation of the bootstrap and not certainty about the effect. More generally, the interval is too narrow for values of A near 0 or 1 when phases are short.
 }
 \examples{
-\dontrun{
-ruscios_A_boot(data = simulated_data)
+ruscios_A_boot(data = subset(simulated_data, Participant == 1))
 }
+\references{
+Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
+
+Ruscio, J., & Mullen, T. (2012). Confidence intervals for the probability of superiority effect size measure and the area under a receiver operating characteristic curve. \emph{Multivariate Behavioral Research, 47}(2), 201-223. \doi{10.1080/00273171.2012.658329}
 }

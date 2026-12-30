@@ -2,32 +2,34 @@
 % Please edit documentation in R/simulate_data.r
 \name{simulate_data}
 \alias{simulate_data}
-\title{Simulate AB SCED data}
+\title{Simulate A-B SCED data}
 \usage{
 simulate_data(
   participants = 10,
   timepoints_a = 15,
   timepoints_b = 15,
-  cohens_d = 1.5
+  cohens_d = 1.5,
+  autocorrelation = 0
 )
 }
 \arguments{
-\item{participants}{number of participants to simulate}
+\item{participants}{Number of participants.}
 
-\item{timepoints_a}{number of timepoints to simulate for condition A}
+\item{timepoints_a}{Number of timepoints in phase A.}
 
-\item{timepoints_b}{number of timepoints to simulate for condition B}
+\item{timepoints_b}{Number of timepoints in phase B.}
 
-\item{cohens_d}{the true effect size to simulate. Default of Cohen's d = 1.5, which corrisponds to a Ruscio's A of 0.85. NB this is stated in Cohen's d rather than Hedges' g because g is sample size dependent where d is not.}
+\item{cohens_d}{The true effect size, which is the same for all participants. The default of 1.5 corresponds to a Ruscio's A of about .86.}
+
+\item{autocorrelation}{Correlation between the errors of adjacent timepoints (first order autoregressive), between -1 and 1. The default of 0 means that timepoints are independent.}
+}
+\value{
+A tibble with the columns \code{Timepoint}, \code{Score}, \code{Participant}, and \code{Condition}, in the format required by \code{\link[=sced_analysis]{sced_analysis()}} and \code{\link[=sced_plot]{sced_plot()}}.
 }
 \description{
-Simulate data for an AB SCED design using simstudy
-An arbitrary number of timepoints can be simulated, and an arbitrary true effect size.
+Simulates normally distributed scores with a standard deviation of 1 within each phase, and a mean that is \code{cohens_d} higher in phase B than in phase A.
 }
 \examples{
-\dontrun{
-# True effect size of Cohen's d = 1.5 / A = 0.85.
-# simulate data using these parameters
-sim <- simulate_data(participants = 10, timepoints_a = 15, timepoints_b = 15, cohens_d = 1.5)
-}
+set.seed(42)
+simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, cohens_d = 1.5)
 }

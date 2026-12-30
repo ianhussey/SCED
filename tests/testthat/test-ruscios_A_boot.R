@@ -55,3 +55,8 @@ test_that("sced_analysis reports the same direction for A and Hedges' g", {
   expect_equal(inverted$ruscios_A_ci_lwr, 1 - res$ruscios_A_ci_upr)
   expect_equal(inverted$ruscios_A_ci_upr, 1 - res$ruscios_A_ci_lwr)
 })
+
+test_that("unusable input is reported", {
+  expect_error(ruscios_A_boot(reported, variable = "dv"), "must contain the columns")
+  expect_error(ruscios_A_boot(reported, value1 = "C"), "both `value1` and `value2`")
+})

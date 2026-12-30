@@ -2,20 +2,19 @@
 % Please edit documentation in R/format_pval_better.R
 \name{format_pval_better}
 \alias{format_pval_better}
-\title{Format p values better for printing and reporting}
+\title{Format p values for reporting}
 \usage{
 format_pval_better(p)
 }
 \arguments{
-\item{p}{The p value to be formatted}
+\item{p}{Numeric vector of p values.}
+}
+\value{
+A character vector.
 }
 \description{
-Tries to do a better job that base R's format.pval
+Rounds \emph{p} values to at most four decimal places, removes the leading zero, and adds the (in)equality sign.
 }
 \examples{
-\dontrun{
-format_pval_better(0.00000001)
-format_pval_better(0.01)
-format_pval_better(0.7)
-}
+format_pval_better(c(0.00000001, 0.0001, 0.01, 0.7, 1))
 }

@@ -1,25 +1,24 @@
-#' Format p values better for printing and reporting
-#' 
-#' Tries to do a better job that base R's format.pval
+#' Format p values for reporting
 #'
-#' @import dplyr
-#' @param p The p value to be formatted
+#' Rounds *p* values to at most four decimal places, removes the leading zero, and adds the (in)equality sign.
+#'
+#' @param p Numeric vector of p values.
+#' @return A character vector.
 #' @export
 #' @examples
-#' \dontrun{
-#' format_pval_better(0.00000001)
-#' format_pval_better(0.01)
-#' format_pval_better(0.7)
-#' }
+#' format_pval_better(c(0.00000001, 0.0001, 0.01, 0.7, 1))
+format_pval_better <- function(p) {
 
-format_pval_better <- function(p){
-  p_formatted <- dplyr::case_when(p > 0.9999 ~ "> 0.9999",
-                                  p >= 0.0001 ~ paste("=", round(p, 4)),
-                                  p < 0.0001 ~ "< .0001")
-  p_formatted <- gsub(pattern = "0.", replacement = ".", x = p_formatted, fixed = TRUE)
-  
-  # add a trailing zero so that it is always at least 2 decimal places
-  p_formatted <- ifelse(nchar(p_formatted) == 4, paste0(p_formatted, "0"), p_formatted)
-  
-  return(p_formatted)
+  if (!is.numeric(p) && !all(is.na(p))) {
+    stop("`p` must be numeric.", call. = FALSE)
+  }
+
+  # four decimal places, without trailing zeros beyond the second place
+  digits <- sub("^0", "", sprintf("%.4f", p))
+  digits <- sub("0{1,2}$", "", digits)
+
+  dplyr::case_when(is.na(p) ~ NA_character_,
+                   p > 0.9999 ~ "> .9999",
+                   p < 0.0001 ~ "< .0001",
+                   TRUE ~ paste("=", digits))
 }

@@ -1,8 +1,19 @@
-#' Analyse and plot data from AB Single Case Design Experiments
-#'
-#' Analyses are conduced using non-parametric permutation tests and effect sizes
-#'
-#' Use \code{\link{sced_plot}} to plot data. Use \code{\link{sced_analysis}} to analyse it.
-#' The formatting of the data frame (including variable names and condition designators) that must be passed to each of the above can be found in the included dataset \code{\link{simulated_data}}. Run View(simulated_data) to see this.
+#' @details
+#' Use [sced_plot()] to plot data, [sced_analysis()] to analyse each participant, and [sced_meta_analysis()] to
+#' combine participants. The included dataset [simulated_data] shows the format that data must be in.
+#' See `vignette("SCED")` for a worked example.
+#' @keywords internal
+#' @importFrom utils globalVariables
 "_PACKAGE"
-#> [1] "_PACKAGE"
+
+# column names used in dplyr and ggplot2 calls
+globalVariables(c(
+  "Participant", "Timepoint", "Score", "Condition",
+  "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "trend_A_estimate",
+  "trend_B", "trend_B_ci_lwr", "trend_B_ci_upr", "trend_B_estimate",
+  "estimate", "ci_lwr", "ci_upr", "both", "n_A", "n_B", "p",
+  "deviation_A", "deviation_B", "deviation_A_likely_outlier", "median_difference",
+  "ruscios_A", "ruscios_A_se", "ruscios_A_ci", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
+  "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
+  "yi", "vi", "median_score", "phase_mad", "intervention_point", "condition_change"
+))

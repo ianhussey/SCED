@@ -1,68 +1,46 @@
-#' Plot data
+#' Plot each participant's data
 #'
-#' Plot data from an AB design SCED experiment, reordering the participants by the order in which they change from A to B condition.
-#' @import dplyr
-#' @import ggplot2
-#' @import scales
-#' @param data Experiment data. This must contain columns named "Participant", "Timepoint" (integer), "Score" (numeric; your DV), and "Condition" (must include only "A" and "B" as a string or factor). See the included simulated_data dataset for an example using \code{View(simulated_data)}.
-#' @param show_MAD_interval If true, show an interval in the plot that is ±1 median absolute deviation.
+#' Each panel is a participant. Participants are ordered by the timepoint at which phase B starts. Points and solid lines are scores, dashed lines are the median of each phase, straight solid lines are the linear trend within each phase, and vertical dotted lines mark the change of phase.
+#'
+#' @inheritParams sced_analysis
+#' @param show_MAD_interval If `TRUE`, shade the interval of one median absolute deviation either side of each phase's median.
+#' @return A ggplot object, which can be modified with ggplot2's functions.
 #' @export
 #' @examples
-#' \dontrun{
 #' sced_plot(data = simulated_data)
-#' }
-
+#'
+#' sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
+#'   ggplot2::ylab("Symptom severity")
 sced_plot <- function(data, show_MAD_interval = FALSE) {
-  
-  data_with_condition_change <- data %>% 
-    dplyr::group_by(Participant) %>% 
-    dplyr::summarize(condition_change = max(Timepoint[Condition == "A"], na.rm = TRUE) + 0.5) %>% 
-    dplyr::right_join(data, by = "Participant") %>% 
-    dplyr::group_by(Participant, Condition) %>% 
-    dplyr::mutate(median_score = median(Score, na.rm = TRUE),
-                  mad = mad(Score, na.rm = TRUE)) %>% 
-    dplyr::ungroup()
-  
-  intervention_point <- data %>% 
-    dplyr::filter(Condition == "B") %>% 
-    dplyr::group_by(Participant) %>% 
-    dplyr::summarize(intervention_point = min(Timepoint, na.rm = TRUE)) %>% 
-    dplyr::ungroup()
-  
-  plot_data <- data_with_condition_change %>% 
-    dplyr::left_join(intervention_point, by = "Participant") %>% 
-    dplyr::mutate(Participant = as.factor(Participant),
-                  Participant = forcats::fct_reorder(Participant, intervention_point))
-  
-  if(show_MAD_interval == TRUE){
-    plot <- ggplot(plot_data) + 
-      geom_ribbon(aes(x = Timepoint, ymin = median_score - mad, ymax = median_score + mad, group = Condition), 
-                  fill = "lightgrey") +
-      geom_smooth(aes(x = Timepoint, y = Score, group = Condition),
-                  method = "lm", alpha = 0.0, colour = "black", size = 0.5) +
-      geom_line(aes(x = Timepoint, y = median_score, group = Condition), linetype = "dashed") + 
-      geom_point(aes(x = Timepoint, y = Score, group = Condition)) + 
-      geom_line(aes(x = Timepoint, y = Score, group = Condition)) + 
-      scale_x_continuous(breaks = scales::pretty_breaks(n = 10)) + 
-      geom_vline(aes(xintercept = condition_change), linetype = "dotted", 
-                 color = "black") + theme_classic() + scale_color_manual(values = c("#000000", "#bc1414")) + 
-      theme(legend.position = "none") + 
-      facet_wrap(~Participant, ncol = 1) +
-      ylab("Score") 
-  } else {
-    plot <- ggplot(plot_data) + 
-      geom_smooth(aes(x = Timepoint, y = Score, group = Condition),
-                  method = "lm", alpha = 0.0, colour = "black", size = 0.5) +
-      geom_line(aes(x = Timepoint, y = median_score, group = Condition), linetype = "dashed") + 
-      geom_point(aes(x = Timepoint, y = Score, group = Condition)) + 
-      geom_line(aes(x = Timepoint, y = Score, group = Condition)) + 
-      scale_x_continuous(breaks = scales::pretty_breaks(n = 10)) + 
-      geom_vline(aes(xintercept = condition_change), linetype = "dotted", 
-                 color = "black") + theme_classic() + scale_color_manual(values = c("#000000", "#bc1414")) + 
-      theme(legend.position = "none") + 
-      facet_wrap(~Participant, ncol = 1) +
-      ylab("Score") 
+
+  plot_data <- check_sced_data(data) |>
+    dplyr::group_by(Participant) |>
+    dplyr::mutate(intervention_point = min(Timepoint[Condition == "B"]),
+                  condition_change = (max(Timepoint[Condition == "A"]) + intervention_point) / 2) |>
+    dplyr::group_by(Participant, Condition) |>
+    dplyr::mutate(median_score = stats::median(Score),
+                  phase_mad = stats::mad(Score)) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(Participant = stats::reorder(factor(Participant), intervention_point))
+
+  phase_changes <- dplyr::distinct(plot_data, Participant, condition_change)
+
+  plot <- ggplot2::ggplot(plot_data, ggplot2::aes(x = Timepoint, y = Score, group = Condition))
+
+  if (show_MAD_interval) {
+    plot <- plot +
+      ggplot2::geom_ribbon(ggplot2::aes(ymin = median_score - phase_mad, ymax = median_score + phase_mad),
+                           fill = "lightgrey")
   }
-  
-  return(plot)
+
+  plot +
+    ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black", linewidth = 0.5) +
+    ggplot2::geom_line(ggplot2::aes(y = median_score), linetype = "dashed") +
+    ggplot2::geom_point() +
+    ggplot2::geom_line() +
+    ggplot2::geom_vline(data = phase_changes, ggplot2::aes(xintercept = condition_change),
+                        linetype = "dotted") +
+    ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 10)) +
+    ggplot2::facet_wrap(~ Participant, ncol = 1) +
+    ggplot2::theme_classic()
 }

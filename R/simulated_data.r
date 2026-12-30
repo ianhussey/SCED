@@ -1,8 +1,13 @@
-#' Simulated AB SCED data
+#' Simulated A-B SCED data
 #'
-#' A simulated dataset sampled from a true distribution of Cohen's d = 1.5.
+#' Data simulated with a true Cohen's d of 1.5 for all participants.
 #'
-#' @format A data frame with 180 rows and 4 variables, representing 6 participants with a verying number of timepoints in the A vs B conditions.
-#' @source Generated using the simstudy R package.
+#' @format A tibble with 180 rows and 4 columns. There are 6 participants with 30 timepoints each, who differ in when phase B starts.
+#' \describe{
+#'   \item{Timepoint}{Integer order of the measurements within each participant.}
+#'   \item{Score}{The dependent variable.}
+#'   \item{Participant}{Participant identifier.}
+#'   \item{Condition}{"A" before the intervention and "B" after it.}
+#' }
+#' @source Simulated in R.
 "simulated_data"
-#> [1] "simulated_data"
