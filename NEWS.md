@@ -2,6 +2,7 @@
 
 * `sced_plot()` has a new option, `stepped_phase_change = TRUE`, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.
 * The documentation now points to the [ggsced](https://CRAN.R-project.org/package=ggsced) package for plots in the style of behaviour analysis journals.
+* New experimental function `sced_plot_brinley()` draws a modified Brinley plot, which shows every participant's change between phases in one panel, with the mean change and its 95% confidence interval. It can also mark the smallest change that would matter, which side is an improvement, a clinical cutoff, and which participants' changes were significant. `compare = "baseline"` plots the two halves of phase A instead, to check whether scores were already changing before the intervention.
 
 # sced 0.6.0
 
