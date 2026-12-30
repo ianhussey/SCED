@@ -193,6 +193,33 @@ The latter two were calculated with the standard error of `sced_multilevel()`, s
 - **Very large effects.** With a change of 3 times the SD within a person, the interval of total covered 92-93%.
 - **Only normally distributed scores were simulated.** Chen et al. (2024) simulated the design-comparable effect size with non-normal scores. They found it to be unbiased, but very imprecise with few participants who differ a lot, and give recommendations on when to use it.
 
+# Each participant's standardized change
+
+The model's `participants` include each person's own time-adjusted change, in the units of the scores (`adjusted`) and standardized (`standardized`):
+
+```{r}
+model$participants[c("Participant", "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr",
+                     "standardized", "standardized_ci_lwr", "standardized_ci_upr")] |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Change", "Lower", "Upper", "Standardized change", "Lower", "Upper"))
+```
+
+These are divided by the same SD as `"within"`, so they are the counterpart of the Hedges' g of `sced_analysis()`, but adjusted for time and autocorrelation. There is no version with the total SD: a comparison with differences between people is about the group, and not about one person.
+
+Everyone's change is divided by the same SD, which is estimated from all participants' scores. Hedges' g divides by the person's own SD, which is imprecise when there are few timepoints. The two differ most for someone whose scores are much more or less variable than the others'.
+
+We simulated 300 studies in each of 15 conditions, with 3, 6, or 10 participants, 20 timepoints, autocorrelations of 0 to 0.4, and scores that rose over time regardless of the intervention ([`standardized_participants.R`](https://github.com/ianhussey/sced/blob/master/simulations/standardized_participants.R)):
+
+| | Coverage of 95% intervals |
+|:---|---:|
+| Participants' scores are equally variable | 95-96% |
+| One participant does not change, and the others do: all participants | 95-96% |
+| The same, only the one who does not change | 93-97% |
+| Participants' scores are not equally variable: all participants | 93-94% |
+| The same, only those with an SD at least 30% larger than typical, 6 or 10 participants | 83-87% |
+
+As with the unstandardized intervals, **do not rely on the interval of a participant whose scores vary much more than the others'**, and do not count the participants whose intervals exclude zero.
+
 # Before you compare with group studies
 
 Even with the right denominator, a comparison is only fair if:
@@ -201,7 +228,7 @@ Even with the right denominator, a comparison is only fair if:
 - **The scores are similar.** Total is based on single scores, e.g., one day's rating. If the group study used an average of a week's ratings, or a questionnaire about the past month, its scores vary less.
 - **The change means the same thing.** The model's estimate is the average change during phase B, and not the difference at a follow-up. Unlike a randomized trial, the study may have no control for other causes of the change. See `vignette("uses-and-misuses")`.
 
-The effect size is one average for all participants, and does not describe any one of them. `model$participants` does.
+The effect size is one average for all participants, and does not describe any one of them. For that, see [each participant's change](#each-participants-standardized-change).
 
 # References
 

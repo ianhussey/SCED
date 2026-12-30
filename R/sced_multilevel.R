@@ -62,6 +62,13 @@
 #' intervals contained the true change in 94-97% of cases. They are too narrow for participants whose scores are much
 #' more variable than the others' (88-89%), and too wide for those whose scores are much less variable.
 #'
+#' `standardized` is `adjusted` divided by the SD of the errors, i.e., the same SD as `"within"` in the section on the
+#' standardized change. It is the model's counterpart of the Hedges' g of [sced_analysis()], but adjusted for time and
+#' autocorrelation. It is not comparable with Cohen's d from group studies. The SD is shared by all participants, so for
+#' someone whose scores are much more or less variable than the others', the two can differ. In simulations, its intervals
+#' contained the true value in 95-96% of cases if participants' scores were equally variable. As with `adjusted`, they are
+#' too narrow for participants whose scores are much more variable than the others' (83-87% with 6 to 10 participants).
+#'
 #' `multilevel` is pulled towards the mean. It is closer to the truth on average, but further from it for someone who
 #' differs from the others. In simulations where one of 10 participants did not change, an interval around this
 #' estimate wrongly excluded zero for that participant about half of the time, so none is given.
@@ -87,7 +94,7 @@
 #' \describe{
 #'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
 #'   \item{standardized}{Data frame with the standardized mean change and its 95% confidence interval (`ci_lwr`, `ci_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
-#'   \item{participants}{Data frame with each participant's means and change, in the units of `Score`. `mean_A` and `mean_B` are the means of their scores in each condition. `adjusted_mean_B` is `mean_A` plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. `difference` is `mean_B` minus `mean_A`, which is not adjusted for time. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
+#'   \item{participants}{Data frame with each participant's means and change, in the units of `Score`. `mean_A` and `mean_B` are the means of their scores in each condition. `adjusted_mean_B` is `mean_A` plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. `difference` is `mean_B` minus `mean_A`, which is not adjusted for time. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `standardized` is the same change divided by the standard deviation of the errors, with its 95% confidence interval (`standardized_ci_lwr`, `standardized_ci_upr`). `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
 #'   \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
@@ -194,6 +201,17 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   standardized <- cbind(denominator = rownames(standardized), standardized)
   rownames(standardized) <- NULL
 
+  # each participant's change, divided by the same standard deviation as the mean change is for "within"
+  own <- participants[c("adjusted", "adjusted_ci_lwr", "adjusted_ci_upr")]
+  own_standardized <- do.call(rbind, lapply(seq_len(k), function(i) {
+    if (anyNA(own[i, ])) return(data.frame(estimate = NA_real_, ci_lwr = NA_real_, ci_upr = NA_real_))
+    standardize_effect(own$adjusted[i], c(own$adjusted_ci_lwr[i], own$adjusted_ci_upr[i]), sds[3]^2,
+                       sqrt(small_sample$variance_vcov[3, 3]))[c("estimate", "ci_lwr", "ci_upr")]
+  }))
+  names(own_standardized) <- c("standardized", "standardized_ci_lwr", "standardized_ci_upr")
+  participants <- cbind(participants[names(participants) != "multilevel"], own_standardized,
+                        participants["multilevel"])
+
   code <- paste0("nlme::lme(", paste(deparse(fixed), collapse = " "), ",\n",
                  "          random = list(Participant = nlme::pdDiag(~ Condition)),\n",
                  if (autocorrelation) "          correlation = nlme::corAR1(form = ~ Timepoint | Participant),\n",
@@ -218,8 +236,9 @@ invert_multilevel <- function(result) {
   }
   result$effect <- invert(result$effect, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
   result$standardized <- invert(result$standardized, "estimate", "ci_lwr", "ci_upr")
-  result$participants <- invert(result$participants, c("difference", "adjusted", "multilevel"),
-                                "adjusted_ci_lwr", "adjusted_ci_upr")
+  result$participants <- invert(result$participants, c("difference", "adjusted", "standardized", "multilevel"),
+                                c("adjusted_ci_lwr", "standardized_ci_lwr"),
+                                c("adjusted_ci_upr", "standardized_ci_upr"))
   result
 }
 
