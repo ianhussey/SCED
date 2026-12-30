@@ -82,7 +82,7 @@ To summarize the change across participants, or to generalize beyond them, analy
 sced_multilevel(simulated_data, time = "calendar")$effect
 ```
 
-> MLMRESULT
+Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21].
 
 Here, `time = "calendar"` uses the participants' different starts to account for changes over time that they share. If yours were randomly assigned to their starts, also use `sced_randomization_test()`. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 

@@ -169,7 +169,7 @@ pool_ruscios_A <- function(A, n_a, n_b, weights = "equal") {
 
 # Fixed number of decimal places, as a string, rounding half up
 format_number <- function(x, digits = 2) {
-  formatC(janitor::round_half_up(x, digits), digits = digits, format = "f")
+  formatC(roundwork::round_ties_away(x, digits), digits = digits, format = "f")
 }
 
 

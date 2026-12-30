@@ -8,6 +8,10 @@
 * The coin package is no longer needed. The bootES package is now optional, and is needed only for `sced_analysis(interval = "bootstrap")`, which tells you how to install it. With that option, the standard error and interval of Hedges' g differ slightly from those of earlier versions, because they use different random numbers.
 * `n_boots` and `seed` now affect `sced_analysis()` only if `interval = "bootstrap"`.
 
+# sced 0.10.1
+
+* Rounding now uses the roundwork package instead of janitor. Rounded results are the same, except that small negative numbers in formatted text are now shown as, e.g., "0.00" instead of "-0.00".
+
 # sced 0.10.0
 
 New functions to plan a study. Results of all analyses are unchanged.
