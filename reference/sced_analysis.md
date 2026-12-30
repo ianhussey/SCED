@@ -12,7 +12,8 @@ sced_analysis(
   invert_effect_sizes = FALSE,
   adjust_probability_ceiling = FALSE,
   assess_deviation_outliers = FALSE,
-  seed = 1
+  seed = 1,
+  interval = c("analytic", "bootstrap")
 )
 ```
 
@@ -30,8 +31,9 @@ sced_analysis(
 
 - n_boots:
 
-  Number of bootstrapped resamples for Hedges' g and Ruscio's A. The
-  permutation test uses `10 * n_boots` permutations.
+  The permutation test uses `10 * n_boots` permutations. With
+  `interval = "bootstrap"`, this is also the number of bootstrapped
+  resamples.
 
 - invert_effect_sizes:
 
@@ -56,6 +58,14 @@ sced_analysis(
   Seed for the permutations and bootstraps, so that results are
   reproducible. Your session's random number generator is left as it
   was. Use `NULL` to use the session's generator.
+
+- interval:
+
+  How to calculate the standard errors and 95% confidence intervals of
+  Ruscio's A and Hedges' g. `"analytic"` uses formulas (see Details).
+  `"bootstrap"` uses bias corrected and accelerated bootstrapped
+  intervals, as versions before 0.8.0 did. These are too narrow when
+  phases are short.
 
 ## Value
 
@@ -123,9 +133,8 @@ A tibble with one row per participant and the following columns.
   Also known as the Non-overlap of All Pairs, the area under the curve,
   the common language effect size, and the probability of superiority.
   For normal data with equal variances, a Cohen's d of 1.5 corresponds
-  to an A of about .86. See
-  [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
-  for its standard error and interval.
+  to an A of about .86. The `_se` column is its standard error and
+  `_ci_lwr` and `_ci_upr` its 95% confidence interval.
 
 - hedges_g:
 
@@ -133,13 +142,14 @@ A tibble with one row per participant and the following columns.
   standard deviation, corrected for bias in small samples. It is
   standardized by variation within one person, so it is not comparable
   with a Cohen's d from a group design, and Cohen's cutoffs for small,
-  medium and large do not apply. The `_se` column is its bootstrapped
-  standard error and `_ci_lwr` and `_ci_upr` its 95% bias corrected and
-  accelerated bootstrapped interval
-  ([`bootES::bootES()`](https://rdrr.io/pkg/bootES/man/bootES.html)).
-  Returned as 0 with no interval if all scores are identical, and as
-  `NA` if scores do not vary within either phase but differ between
-  them.
+  medium and large do not apply. The `_se` column is its standard error
+  and `_ci_lwr` and `_ci_upr` its 95% confidence interval. Returned as 0
+  with no interval if all scores are identical, and as `NA` if scores do
+  not vary within either phase but differ between them.
+
+- interval_method:
+
+  The value of `interval`, for your records.
 
 ## Details
 
@@ -153,7 +163,35 @@ for how large this effect can be. Use
 to check how strong autocorrelation would have to be to change each
 participant's result.
 
+The interval of Ruscio's A is Newcombe's (2006) method 5. It contains
+the values of A that the estimate does not differ from significantly, so
+it has a sensible width even if the phases do not overlap. The interval
+of Hedges' g comes from the noncentral t distribution, and is exact if
+scores are normally distributed with the same variance in both phases.
+It is the same as that of
+[`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
+for an autocorrelation of 0. The article [Intervals for effect
+sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html)
+compares these with the alternatives in simulations, and with the
+results of the SingleCaseES package.
+
+The results describe how much each participant's scores changed, and not
+why. They take no account of changes over time that would have happened
+anyway. If participants started phase B at different timepoints, use
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+to estimate the effect across participants.
+
 ## References
+
+Hedges, L. V. (1981). Distribution theory for Glass's estimator of
+effect size and related estimators. *Journal of Educational Statistics,
+6*(2), 107-128.
+[doi:10.3102/10769986006002107](https://doi.org/10.3102/10769986006002107)
+
+Newcombe, R. G. (2006). Confidence intervals for an effect size measure
+based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
+evaluation. *Statistics in Medicine, 25*(4), 559-573.
+[doi:10.1002/sim.2324](https://doi.org/10.1002/sim.2324)
 
 Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be
 zero. *Statistical Applications in Genetics and Molecular Biology,
@@ -167,23 +205,22 @@ Robustness to base rates and other factors. *Psychological Methods,
 
 ## See also
 
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+and
+[`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+to plot the data,
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 to combine participants, and the article [Pooling Ruscio's
 A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for
 how Ruscio's A is combined.
 
-[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
-to plot the data and
-[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-to combine participants.
-
 ## Examples
 
 ``` r
-# \donttest{
-results <- sced_analysis(data = simulated_data)
+# fewer resamples than the default, so that the example runs quickly
+results <- sced_analysis(data = simulated_data, n_boots = 200)
 round_df(results, 2)
-#> # A tibble: 6 × 23
+#> # A tibble: 6 × 24
 #>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A
 #>         <dbl> <dbl> <dbl>       <dbl>       <dbl> <lgl>                    <dbl>
 #> 1           1    10    20        0.53        1.2  NA                       -0.58
@@ -193,11 +230,10 @@ round_df(results, 2)
 #> 5           5    20    10        1.68        0.47 NA                        0.17
 #> 6           6    20    10        0.52        0.61 NA                        0.05
 #> # ℹ abbreviated name: ¹​deviation_A_likely_outlier
-#> # ℹ 16 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
+#> # ℹ 17 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
 #> #   trend_B <dbl>, trend_B_ci_lwr <dbl>, trend_B_ci_upr <dbl>,
 #> #   autocorrelation <dbl>, p <dbl>, median_difference <dbl>, ruscios_A <dbl>,
 #> #   ruscios_A_se <dbl>, ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>,
 #> #   hedges_g <dbl>, hedges_g_se <dbl>, hedges_g_ci_lwr <dbl>,
-#> #   hedges_g_ci_upr <dbl>
-# }
+#> #   hedges_g_ci_upr <dbl>, interval_method <chr>
 ```

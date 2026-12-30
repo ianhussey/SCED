@@ -8,7 +8,7 @@ within each phase, and vertical dotted lines mark the change of phase.
 ## Usage
 
 ``` r
-sced_plot(data, show_MAD_interval = FALSE)
+sced_plot(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE)
 ```
 
 ## Arguments
@@ -28,9 +28,24 @@ sced_plot(data, show_MAD_interval = FALSE)
   If `TRUE`, shade the interval of one median absolute deviation either
   side of each phase's median.
 
+- stepped_phase_change:
+
+  If `TRUE`, join the vertical lines of neighbouring panels, so that one
+  stepped line runs down the plot. This is a common way to show the
+  staggered starts of a multiple baseline design. It changes only the
+  plot: no analysis in this package makes use of the staggered start.
+  Participant labels move to the right of the panels, to leave room for
+  the line. If you add your own facets to the plot, the panels are no
+  longer joined.
+
 ## Value
 
 A ggplot object, which can be modified with ggplot2's functions.
+
+## See also
+
+[`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+to compare all participants' changes in one plot.
 
 ## Examples
 
@@ -40,4 +55,8 @@ sced_plot(data = simulated_data)
 
 sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
   ggplot2::ylab("Symptom severity")
+
+
+# one line through all panels, for multiple baseline designs
+sced_plot(data = simulated_data, stepped_phase_change = TRUE)
 ```

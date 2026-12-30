@@ -9,7 +9,7 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,11 +17,15 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -75,7 +79,7 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 
 
 <dt id="arg-variance">variance<a class="anchor" aria-label="anchor" href="#arg-variance"></a></dt>
-<dd><p>Which sampling variances to use. <code>"analytic"</code> uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. <code>"bootstrap"</code> uses the bootstrapped standard errors, as versions before 0.3.0 did, and underestimates large effects when phases are short.</p></dd>
+<dd><p>Which sampling variances to use. <code>"analytic"</code> uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. <code>"bootstrap"</code> uses the bootstrapped standard errors of <code>sced_analysis(interval = "bootstrap")</code>, as versions before 0.3.0 did, and underestimates large effects when phases are short.</p></dd>
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
@@ -119,7 +123,13 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The model of Hedges' g is fitted by restricted maximum likelihood with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma.uni()</a></code>. Its defaults were chosen for the
+    <p><strong>This analysis takes no account of time.</strong> It counts anything that changes scores over time, such as natural recovery,
+as part of the effect. In simulations of 6 participants who changed over time for reasons other than the intervention,
+it was significant in 49 to 67% of studies, although the intervention did nothing. If participants started phase B at
+different timepoints, use <code><a href="sced_multilevel.html">sced_multilevel()</a></code> with <code>time = "calendar"</code> or <code>time = "linear"</code> instead, for which this was
+about 5%. If they all started at the same timepoint, no analysis can separate the intervention from time, so
+interpret the result only as a description of how much scores changed. See <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>.</p>
+<p>The model of Hedges' g is fitted by restricted maximum likelihood with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma.uni()</a></code>. Its defaults were chosen for the
 small numbers of participants and data points that are typical of Single Case Experimental Designs. The
 simulations behind them are described in <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>
 <p>Ruscio's A is pooled differently, because its values pile up at the boundary of 1, where its sampling variance is
@@ -147,8 +157,8 @@ available with <code><a href="../articles/pooling-ruscios-a.html">vignette("pool
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="sced_analysis.html">sced_analysis</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># fewer resamples than the default, so that the example runs quickly</span></span></span>
+<span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="sced_analysis.html">sced_analysis</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span>, n_boots <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu">sced_meta_analysis</span><span class="op">(</span>results <span class="op">=</span> <span class="va">results</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">meta</span><span class="op">$</span><span class="va">meta_effect_size</span></span></span>
@@ -164,7 +174,6 @@ available with <code><a href="../articles/pooling-ruscios-a.html">vignette("pool
 <span class="r-in"><span>                addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="sced_meta_analysis-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

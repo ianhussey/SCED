@@ -9,7 +9,7 @@ Single Case Experimental Design."><meta property="og:image" content="https://ian
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,11 +17,15 @@ Single Case Experimental Design."><meta property="og:image" content="https://ian
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -54,7 +58,8 @@ Single Case Experimental Design.</p>
 <span>  invert_effect_sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  adjust_probability_ceiling <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  assess_deviation_outliers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span></span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"analytic"</span>, <span class="st">"bootstrap"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,7 +72,7 @@ Single Case Experimental Design.</p>
 
 
 <dt id="arg-n-boots">n_boots<a class="anchor" aria-label="anchor" href="#arg-n-boots"></a></dt>
-<dd><p>Number of bootstrapped resamples for Hedges' g and Ruscio's A. The permutation test uses <code>10 * n_boots</code> permutations.</p></dd>
+<dd><p>The permutation test uses <code>10 * n_boots</code> permutations. With <code>interval = "bootstrap"</code>, this is also the number of bootstrapped resamples.</p></dd>
 
 
 <dt id="arg-invert-effect-sizes">invert_effect_sizes<a class="anchor" aria-label="anchor" href="#arg-invert-effect-sizes"></a></dt>
@@ -84,6 +89,10 @@ Single Case Experimental Design.</p>
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Seed for the permutations and bootstraps, so that results are reproducible. Your session's random number generator is left as it was. Use <code>NULL</code> to use the session's generator.</p></dd>
+
+
+<dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
+<dd><p>How to calculate the standard errors and 95% confidence intervals of Ruscio's A and Hedges' g. <code>"analytic"</code> uses formulas (see Details). <code>"bootstrap"</code> uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -113,10 +122,13 @@ Single Case Experimental Design.</p>
 <dd><p>Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.</p></dd>
 
 <dt>ruscios_A</dt>
-<dd><p>Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. See <code><a href="ruscios_A_boot.html">ruscios_A_boot()</a></code> for its standard error and interval.</p></dd>
+<dd><p>Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. The <code>_se</code> column is its standard error and <code>_ci_lwr</code> and <code>_ci_upr</code> its 95% confidence interval.</p></dd>
 
 <dt>hedges_g</dt>
-<dd><p>Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The <code>_se</code> column is its bootstrapped standard error and <code>_ci_lwr</code> and <code>_ci_upr</code> its 95% bias corrected and accelerated bootstrapped interval (<code><a href="https://rdrr.io/pkg/bootES/man/bootES.html" class="external-link">bootES::bootES()</a></code>). Returned as 0 with no interval if all scores are identical, and as <code>NA</code> if scores do not vary within either phase but differ between them.</p></dd>
+<dd><p>Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The <code>_se</code> column is its standard error and <code>_ci_lwr</code> and <code>_ci_upr</code> its 95% confidence interval. Returned as 0 with no interval if all scores are identical, and as <code>NA</code> if scores do not vary within either phase but differ between them.</p></dd>
+
+<dt>interval_method</dt>
+<dd><p>The value of <code>interval</code>, for your records.</p></dd>
 
 
 </dl></div>
@@ -126,25 +138,35 @@ Single Case Experimental Design.</p>
 measurements of one person are often autocorrelated. Positive autocorrelation makes <em>p</em> values too small and
 intervals too narrow; see <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code> for how large this effect can be. Use <code><a href="sced_sensitivity.html">sced_sensitivity()</a></code>
 to check how strong autocorrelation would have to be to change each participant's result.</p>
+<p>The interval of Ruscio's A is Newcombe's (2006) method 5. It contains the values of A that the estimate does not
+differ from significantly, so it has a sensible width even if the phases do not overlap. The interval of Hedges' g
+comes from the noncentral t distribution, and is exact if scores are normally distributed with the same variance in
+both phases. It is the same as that of <code><a href="sced_sensitivity.html">sced_sensitivity()</a></code> for an autocorrelation of 0. The article
+<a href="https://ianhussey.github.io/sced/articles/effect-size-intervals.html">Intervals for effect sizes</a> compares these with
+the alternatives in simulations, and with the results of the SingleCaseES package.</p>
+<p>The results describe how much each participant's scores changed, and not why. They take no account of changes over
+time that would have happened anyway. If participants started phase B at different timepoints, use <code><a href="sced_multilevel.html">sced_multilevel()</a></code>
+to estimate the effect across participants.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Phipson, B., &amp; Smyth, G. K. (2010). Permutation P-values should never be zero. <em>Statistical Applications in Genetics and Molecular Biology, 9</em>(1). <a href="https://doi.org/10.2202/1544-6115.1585" class="external-link">doi:10.2202/1544-6115.1585</a></p>
+    <p>Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. <em>Journal of Educational Statistics, 6</em>(2), 107-128. <a href="https://doi.org/10.3102/10769986006002107" class="external-link">doi:10.3102/10769986006002107</a></p>
+<p>Newcombe, R. G. (2006). Confidence intervals for an effect size measure based on the Mann-Whitney statistic. Part 2: Asymptotic methods and evaluation. <em>Statistics in Medicine, 25</em>(4), 559-573. <a href="https://doi.org/10.1002/sim.2324" class="external-link">doi:10.1002/sim.2324</a></p>
+<p>Phipson, B., &amp; Smyth, G. K. (2010). Permutation P-values should never be zero. <em>Statistical Applications in Genetics and Molecular Biology, 9</em>(1). <a href="https://doi.org/10.2202/1544-6115.1585" class="external-link">doi:10.2202/1544-6115.1585</a></p>
 <p>Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. <em>Psychological Methods, 13</em>(1), 19-30. <a href="https://doi.org/10.1037/1082-989X.13.1.19" class="external-link">doi:10.1037/1082-989X.13.1.19</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="sced_meta_analysis.html">sced_meta_analysis()</a></code> to combine participants, and the article
-<a href="https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html">Pooling Ruscio's A</a> for how Ruscio's A is combined.</p>
-<p><code><a href="sced_plot.html">sced_plot()</a></code> to plot the data and <code><a href="sced_meta_analysis.html">sced_meta_analysis()</a></code> to combine participants.</p></div>
+    <div class="dont-index"><p><code><a href="sced_plot.html">sced_plot()</a></code> and <code><a href="sced_plot_brinley.html">sced_plot_brinley()</a></code> to plot the data, <code><a href="sced_meta_analysis.html">sced_meta_analysis()</a></code> to combine participants, and the article
+<a href="https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html">Pooling Ruscio's A</a> for how Ruscio's A is combined.</p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">sced_analysis</span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># fewer resamples than the default, so that the example runs quickly</span></span></span>
+<span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">sced_analysis</span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span>, n_boots <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="round_df.html">round_df</a></span><span class="op">(</span><span class="va">results</span>, <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 23</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 24</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>           1    10    20        0.53        1.2  <span style="color: #BB0000;">NA</span>                       -<span style="color: #BB0000;">0.58</span></span>
@@ -154,13 +176,12 @@ to check how strong autocorrelation would have to be to change each participant'
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>           5    20    10        1.68        0.47 <span style="color: #BB0000;">NA</span>                        0.17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>           6    20    10        0.52        0.61 <span style="color: #BB0000;">NA</span>                        0.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​deviation_A_likely_outlier</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 16 more variables: trend_A_ci_lwr &lt;dbl&gt;, trend_A_ci_upr &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 17 more variables: trend_A_ci_lwr &lt;dbl&gt;, trend_A_ci_upr &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   trend_B &lt;dbl&gt;, trend_B_ci_lwr &lt;dbl&gt;, trend_B_ci_upr &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   autocorrelation &lt;dbl&gt;, p &lt;dbl&gt;, median_difference &lt;dbl&gt;, ruscios_A &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ruscios_A_se &lt;dbl&gt;, ruscios_A_ci_lwr &lt;dbl&gt;, ruscios_A_ci_upr &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   hedges_g &lt;dbl&gt;, hedges_g_se &lt;dbl&gt;, hedges_g_ci_lwr &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   hedges_g_ci_upr &lt;dbl&gt;</span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   hedges_g_ci_upr &lt;dbl&gt;, interval_method &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

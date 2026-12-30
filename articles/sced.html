@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,12 +33,16 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul>
 </li>
@@ -81,9 +85,19 @@ reasoning behind the methods, and their limits, see
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/sced" class="external-link">sced</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="format-your-data">Format your data<a class="anchor" aria-label="anchor" href="#format-your-data"></a>
+<h2 id="enter-your-data">Enter your data<a class="anchor" aria-label="anchor" href="#enter-your-data"></a>
 </h2>
-<p>Data must have one row per participant per timepoint, with these four
+<p><strong><a href="https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx" class="external-link">Download
+the Excel template</a></strong>, or save a copy with
+<code><a href="../reference/sced_template.html">sced_template()</a></code>. Fill it in, save it, and load it with
+<code><a href="../reference/sced_read.html">sced_read()</a></code>:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_template.html">sced_template</a></span><span class="op">(</span><span class="st">"my_data.xlsx"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># once you have filled it in</span></span>
+<span><span class="va">my_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_read.html">sced_read</a></span><span class="op">(</span><span class="st">"my_data.xlsx"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../articles/enter-your-data.html">vignette("enter-your-data")</a></code> explains each step.</p>
+<p>Data has one row per participant per timepoint, with these four
 columns:</p>
 <ul>
 <li>
@@ -97,9 +111,10 @@ a participant.</li>
 <code>Condition</code>: “A” before the intervention and “B” after
 it.</li>
 </ul>
-<p>The package includes an example dataset,
-<code>simulated_data</code>.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>The rest of this example uses a dataset that is included in the
+package, <code>simulated_data</code>. Use <code>my_data</code> in its
+place for your own.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   Timepoint Score Participant Condition</span></span>
 <span><span class="co">## 1         1  0.36           1         A</span></span>
@@ -108,8 +123,6 @@ it.</li>
 <span><span class="co">## 4         4  1.26           1         A</span></span>
 <span><span class="co">## 5         5 -0.21           1         A</span></span>
 <span><span class="co">## 6         6 -0.36           1         A</span></span></code></pre>
-<p>If your data is in a .csv file, load it with <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code>
-and rename its columns to match.</p>
 </div>
 <div class="section level2">
 <h2 id="plot-each-participant">Plot each participant<a class="anchor" aria-label="anchor" href="#plot-each-participant"></a>
@@ -117,20 +130,28 @@ and rename its columns to match.</p>
 <p>Vertical dotted lines mark the start of the intervention, dashed
 lines are the median of each phase, and straight solid lines are the
 linear trend within each phase.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sced_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="576"></p>
+<p><img src="sced_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="576"></p>
 <p>The plot is a ggplot object, so you can change it further, e.g., with
 <code>sced_plot(simulated_data) + ggplot2::ylab("Symptom severity")</code>.</p>
+<p>If the intervention started at different times for different
+participants, as in a multiple baseline design, you can join the
+vertical lines into one stepped line that runs through all panels. This
+changes only the plot. The analyses below make no use of the staggered
+start.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span>, stepped_phase_change <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="sced_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
 <h2 id="analyse-each-participant">Analyse each participant<a class="anchor" aria-label="anchor" href="#analyse-each-participant"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
 <p>This returns one row per participant. The main results are the
 <em>p</em> value of a permutation test, and three effect sizes.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"p"</span>, <span class="st">"median_difference"</span>,</span>
 <span>          <span class="st">"ruscios_A"</span>, <span class="st">"ruscios_A_ci_lwr"</span>, <span class="st">"ruscios_A_ci_upr"</span>,</span>
 <span>          <span class="st">"hedges_g"</span>, <span class="st">"hedges_g_ci_lwr"</span>, <span class="st">"hedges_g_ci_upr"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
@@ -167,44 +188,44 @@ linear trend within each phase.</p>
 <td align="left">= .0118</td>
 <td align="right">1.81</td>
 <td align="right">0.80</td>
-<td align="right">0.47</td>
-<td align="right">0.94</td>
+<td align="right">0.58</td>
+<td align="right">0.91</td>
 <td align="right">1.04</td>
-<td align="right">-0.02</td>
-<td align="right">2.13</td>
+<td align="right">0.25</td>
+<td align="right">1.86</td>
 </tr>
 <tr class="even">
 <td align="right">2</td>
 <td align="left">&lt; .0001</td>
 <td align="right">2.42</td>
 <td align="right">0.89</td>
-<td align="right">0.49</td>
-<td align="right">0.98</td>
+<td align="right">0.68</td>
+<td align="right">0.96</td>
 <td align="right">1.89</td>
-<td align="right">0.67</td>
-<td align="right">3.22</td>
+<td align="right">1.02</td>
+<td align="right">2.85</td>
 </tr>
 <tr class="odd">
 <td align="right">3</td>
-<td align="left">&lt; .0001</td>
+<td align="left">= .0001</td>
 <td align="right">1.59</td>
 <td align="right">0.92</td>
-<td align="right">0.75</td>
-<td align="right">0.98</td>
+<td align="right">0.73</td>
+<td align="right">0.97</td>
 <td align="right">1.71</td>
-<td align="right">0.99</td>
-<td align="right">2.37</td>
+<td align="right">0.90</td>
+<td align="right">2.60</td>
 </tr>
 <tr class="even">
 <td align="right">4</td>
-<td align="left">= .0022</td>
+<td align="left">= .0025</td>
 <td align="right">1.67</td>
 <td align="right">0.84</td>
-<td align="right">0.60</td>
-<td align="right">0.95</td>
+<td align="right">0.64</td>
+<td align="right">0.93</td>
 <td align="right">1.16</td>
-<td align="right">0.22</td>
-<td align="right">2.06</td>
+<td align="right">0.40</td>
+<td align="right">1.96</td>
 </tr>
 <tr class="odd">
 <td align="right">5</td>
@@ -212,31 +233,79 @@ linear trend within each phase.</p>
 <td align="right">2.75</td>
 <td align="right">0.96</td>
 <td align="right">0.78</td>
-<td align="right">1.00</td>
+<td align="right">0.99</td>
 <td align="right">2.17</td>
-<td align="right">1.34</td>
-<td align="right">2.91</td>
+<td align="right">1.26</td>
+<td align="right">3.17</td>
 </tr>
 <tr class="even">
 <td align="right">6</td>
 <td align="left">&lt; .0001</td>
 <td align="right">2.15</td>
 <td align="right">0.95</td>
-<td align="right">0.80</td>
+<td align="right">0.76</td>
 <td align="right">0.99</td>
 <td align="right">2.17</td>
-<td align="right">1.24</td>
-<td align="right">3.20</td>
+<td align="right">1.26</td>
+<td align="right">3.17</td>
 </tr>
 </tbody>
 </table>
 <p>For participant 2, for example, the median score was 2.42 points
-higher in phase B than in phase A. There was a 89% chance that a
+higher in phase B than in phase A. There was a 88% chance that a
 randomly selected score from phase B was higher than one from phase A.
 The <em>p</em> value was &lt; .0001.</p>
 <p>If your intervention is meant to decrease scores, use
 <code>sced_analysis(data, invert_effect_sizes = TRUE)</code>, so that
 positive effects mean improvement.</p>
+</div>
+<div class="section level2">
+<h2 id="compare-participants-in-one-plot">Compare participants in one plot<a class="anchor" aria-label="anchor" href="#compare-participants-in-one-plot"></a>
+</h2>
+<p>A modified Brinley plot shows everyone’s change at once. Each point
+is a participant, with their mean in phase A on one axis and in phase B
+on the other. Points on the diagonal did not change. The diamond is the
+mean change, estimated with a multilevel model, and the black line
+through it is its 95% confidence interval. The dashed line is its 95%
+prediction interval, which is where the change of a new, similar
+participant would be expected to be. The grey lines are the 95%
+confidence intervals of each participant’s own change. An interval
+includes no change if it crosses the diagonal.</p>
+<p>The participants’ own intervals assume that there is no
+autocorrelation, and are too narrow if there is.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="sced_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Modified Brinley plot. All six participants and the mean change are above the diagonal." width="480"></p>
+<p>You can add what you know about the outcome. Here, higher scores are
+better, and we suppose that changes of less than 1 point are too small
+to matter. Choose this amount before you see the results. Hollow points
+would mark participants whose change was not significant.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, time <span class="op">=</span> <span class="st">"calendar"</span>, improvement <span class="op">=</span> <span class="st">"higher"</span>,</span>
+<span>                  important_change <span class="op">=</span> <span class="fl">1</span>, significance <span class="op">=</span> <span class="va">results</span><span class="op">)</span></span></code></pre></div>
+<p><img src="sced_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. All points are filled and in the improvement area." width="480"></p>
+<p>The participants started the intervention at different times, so
+<code>time = "calendar"</code> adjusts the diamond for changes over time
+that they share. Without it, natural recovery would count as part of the
+change. The function warns you if you do not choose. See
+<code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code> for why this matters and how
+to choose.</p>
+<p>The plot says “improvement” and not “benefit” because it cannot show
+that the intervention caused the change. It also hides time, so check
+whether scores were already changing during the baseline. This compares
+the two halves of phase A:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, compare <span class="op">=</span> <span class="st">"baseline"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="sced_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Modified Brinley plot of the second half of phase A against the first half. Four points are above the diagonal, one is on it, and one is below." width="480"></p>
+<p>Four of the six participants’ scores rose a little during the
+baseline, but one fell by more, and the interval of the mean change
+includes zero. There is no clear sign that the group was already
+changing. This does not prove that baselines were stable, especially
+when they are short. Use <code>show_data = TRUE</code> to draw every
+score, <code>show_change_interval = FALSE</code> and
+<code>show_prediction_interval = FALSE</code> for a simpler plot,
+<code>cutoff</code> to mark a clinical cutoff, and see
+<code><a href="../reference/sced_plot_brinley.html">?sced_plot_brinley</a></code> for the other options.</p>
 <div class="section level3">
 <h3 id="check-the-baselines">Check the baselines<a class="anchor" aria-label="anchor" href="#check-the-baselines"></a>
 </h3>
@@ -244,7 +313,7 @@ positive effects mean improvement.</p>
 already changing during the baseline. The <code>trend_A</code> column is
 the slope of the ranked scores on time. Values near 1 or -1 are strong
 trends.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"trend_A"</span>, <span class="st">"trend_A_ci_lwr"</span>, <span class="st">"trend_A_ci_upr"</span>, <span class="st">"deviation_A"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Baseline trend"</span>, <span class="st">"Lower"</span>, <span class="st">"Upper"</span>,</span>
@@ -323,7 +392,7 @@ are, which makes <em>p</em> values too small.</p>
 <p><code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code> estimates this, pooled across
 participants. An estimate of 0 means that adjacent measurements are no
 more similar than others in the same phase.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_autocorrelation.html">sced_autocorrelation</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
 <span><span class="co">##   participants autocorrelation autocorrelation_ci_lwr autocorrelation_ci_upr</span></span>
@@ -333,7 +402,7 @@ more similar than others in the same phase.</p>
 <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> therefore shows how strong
 autocorrelation would have to be for each participant’s result to no
 longer be significant.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_sensitivity.html">sced_sensitivity</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
 <span><span class="va">sensitivity</span><span class="op">$</span><span class="va">tipping_points</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 2</span></span></span>
@@ -350,7 +419,7 @@ autocorrelation were 0.27 or higher, so it is less robust than
 participant 6’s, for whom this is 0.74. The <em>p</em> values, effect
 sizes and intervals under each assumption are in
 <code>sensitivity$results</code>:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sensitivity</span><span class="op">$</span><span class="va">results</span>, <span class="va">Participant</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Autocorrelation"</span>, <span class="st">"p"</span>, <span class="st">"Hedges' g"</span>, <span class="st">"Lower"</span>, <span class="st">"Upper"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -405,7 +474,7 @@ sizes and intervals under each assumption are in
 </h2>
 <p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> fits a random effects meta-analysis
 to the Hedges’ g values, and returns text that reports the results.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>Meta analysis: N = 6, unstandardized effect size (median
@@ -429,25 +498,51 @@ in a new participant, so it is wider when effects differ between
 participants.</p>
 <p>The fitted model can be passed to metafor’s functions, e.g., to draw
 a forest plot.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span>,</span>
 <span>                xlab <span class="op">=</span> <span class="st">"Hedges' g"</span>,</span>
 <span>                addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sced_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="sced_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="672"></p>
 <p>The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
-bootstrapped intervals that <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returns.</p>
+intervals that <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returns.</p>
+<div class="section level3">
+<h3 id="account-for-time">Account for time<a class="anchor" aria-label="anchor" href="#account-for-time"></a>
+</h3>
+<p><strong>The meta-analysis counts anything that changes scores over
+time as part of the effect.</strong> If participants improve for another
+reason, such as natural recovery, it will often be significant even
+though the intervention does nothing. This happened in 49-67% of
+simulated studies with 6 participants.</p>
+<p>In the example data, participants started phase B at different
+timepoints. This makes it possible to separate the intervention from
+changes over time that everyone shares, with a multilevel model:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">simulated_data</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span><span class="op">$</span><span class="va">effect</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   k estimate   se    df p ci_lwr ci_upr pi_lwr pi_upr</span></span>
+<span><span class="co">## 1 6     1.26 0.33 37.32 0   0.59   1.93   0.31   2.21</span></span></code></pre>
+<p><code>estimate</code> is the mean change from phase A to phase B, in
+the units of the scores. <strong>If your participants also started at
+different timepoints, base your conclusions on this analysis and not on
+the meta-analysis.</strong> <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>
+introduces these models, and explains which <code>time</code> option to
+use.</p>
+<p>If all your participants started at the same timepoint, no analysis
+can do this. The meta-analysis then describes how much scores changed,
+and cannot show why.</p>
+</div>
 <div class="section level3">
 <h3 id="sensitivity-analyses">Sensitivity analyses<a class="anchor" aria-label="anchor" href="#sensitivity-analyses"></a>
 </h3>
 <p>You can check whether conclusions depend on participants with a
 baseline trend:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span>, baseline_trend_exclusion_criterion <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">$</span><span class="va">meta_effect_size</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Meta analysis: N = 5, unstandardized effect size (median median-difference) = 2.15, median Ruscio's A = 0.92, Hedges' g = 1.81, 95% CI [1.28, 2.33], 95% PI [1.28, 2.33], p = .0007"</span></span></code></pre>
 <p>Or on participants whose baseline was unusually variable:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_outliers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span>, assess_deviation_outliers <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">results_outliers</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"deviation_A"</span>, <span class="st">"deviation_A_likely_outlier"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
@@ -459,7 +554,7 @@ baseline trend:</p>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span>           4       0.786 FALSE                     </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span>           5       1.68  TRUE                      </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">6</span>           6       0.519 FALSE</span></span></code></pre>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results_outliers</span>, baseline_variance_exclude_outliers <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">meta_effect_size</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Meta analysis: N = 5, unstandardized effect size (median median-difference) = 1.81, median Ruscio's A = 0.89, Hedges' g = 1.59, 95% CI [0.99, 2.19], 95% PI [0.73, 2.45], p = .0018"</span></span></code></pre>
 <p>Choose exclusion criteria before looking at the results, and report
@@ -473,7 +568,7 @@ the analysis with all participants too.</p>
 meta-analysis. <code>tau2</code> is the variance of true effects between
 participants, on the same scale as the tau<sup>2</sup> that
 <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> reports.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/power_meta.html">power_meta</a></span><span class="op">(</span>yi <span class="op">=</span> <span class="fl">1</span>,       <span class="co"># mean Hedges' g to detect</span></span>
 <span>           ni <span class="op">=</span> <span class="fl">15</span>,      <span class="co"># data points per phase</span></span>
 <span>           k <span class="op">=</span> <span class="fl">6</span>,        <span class="co"># participants</span></span>
@@ -484,7 +579,7 @@ participants, on the same scale as the tau<sup>2</sup> that
 heterogeneity instead: 0.33 is small, 1 is moderate, and 3 is large.</p>
 <p><code><a href="../reference/simulate_data.html">simulate_data()</a></code> creates data that you can use to try out
 an analysis before you collect or look at the real data.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/simulate_data.html">simulate_data</a></span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">2</span>, timepoints_a <span class="op">=</span> <span class="fl">10</span>, timepoints_b <span class="op">=</span> <span class="fl">10</span>, cohens_d <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 40 × 4</span></span></span>

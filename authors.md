@@ -2,7 +2,8 @@
 
 ## Authors
 
-- **Ian Hussey**. Author, maintainer.
+- **Ian Hussey**. Author, maintainer, copyright holder.
+  [](https://orcid.org/0000-0001-8906-7559)
 
 - **John Ruscio**. Contributor, copyright holder.  
   ruscios_A_boot() is adapted from his code
@@ -10,16 +11,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/ianhussey/sced/blob/master/DESCRIPTION)
+[`inst/CITATION`](https://github.com/ianhussey/sced/blob/master/inst/CITATION)
 
-Hussey I (2026). *sced: Visualization, Analysis, and Meta-Analysis of
-A-B Single Case Experimental Designs*. R package version 0.6.0,
-<https://github.com/ianhussey/sced>.
+Hussey, I. (2026). sced: An R package for simple and robust
+visualization, analysis, and meta-analysis of Single Case Experimental
+Designs (Version 0.8.0). https://github.com/ianhussey/sced
 
     @Manual{,
-      title = {sced: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs},
+      title = {sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.6.0},
+      note = {R package version 0.8.0},
       url = {https://github.com/ianhussey/sced},
     }

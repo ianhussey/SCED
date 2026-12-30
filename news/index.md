@@ -1,5 +1,111 @@
 # Changelog
 
+## sced 0.8.0
+
+This version changes each participant’s confidence intervals. Report
+which version you used.
+
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  now calculates the standard errors and 95% confidence intervals of
+  Ruscio’s A and Hedges’ g with formulas instead of the bootstrap. In
+  simulations of short phases, the bootstrapped intervals often missed
+  the true effect. With 5 timepoints per phase and a true difference of
+  1.5 SD, they contained it 79% of the time for Ruscio’s A and 90% for
+  Hedges’ g, and the new ones 96% and 94%. The authors of the
+  SingleCaseES package already used formulas for both, and the
+  simulations show that they were right to. Use `interval = "bootstrap"`
+  for the previous method.
+- The interval of Ruscio’s A now has a width when phases do not overlap.
+  It was previously \[1, 1\].
+- Effect sizes and the default meta-analysis are unchanged. Permutation
+  *p* values can differ in their last digits.
+- Results have a new column, `interval_method`.
+  `sced_meta_analysis(variance = "bootstrap")` now needs results from
+  `sced_analysis(interval = "bootstrap")`.
+- The interval of Hedges’ g is now the same as that of
+  [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
+  for an autocorrelation of 0.
+  [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
+  now also returns intervals for extremely large effects, which were
+  previously `NA`.
+- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  now also returns a 95% prediction interval, for the change of a new
+  participant.
+- [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  now draws this prediction interval, and the 95% confidence interval of
+  each participant’s change, by default. Use
+  `show_prediction_interval = FALSE` and `show_change_interval = FALSE`
+  to leave them out.
+- New article, [Intervals for effect
+  sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html),
+  reports the simulations and compares the results with those of
+  SingleCaseES. The package’s tests now check that the two agree.
+
+## sced 0.7.0
+
+The first version prepared for CRAN. Results are unchanged.
+
+- New functions to get your data into R.
+  [`sced_template()`](https://ianhussey.github.io/sced/reference/sced_template.md)
+  saves an Excel or .csv template to fill in.
+  [`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md)
+  loads and checks the file, and says which rows to look at if something
+  is wrong. A new article, [Enter your
+  data](https://ianhussey.github.io/sced/articles/enter-your-data.html),
+  is a guide for people who are new to R.
+- New function
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  fits one multilevel model to all participants. It can include a shared
+  trend, or a shared level for each timepoint, which makes use of the
+  staggered starts of a multiple baseline design. It returns the code of
+  the model, so that you can extend it.
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  and
+  [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  warn if you do not choose how to account for time.
+- New function
+  [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)
+  tests for an effect in multiple baseline studies in which participants
+  were randomly assigned to their starts. It needs no assumptions about
+  trends or autocorrelation.
+- New article, [From SCED to multilevel
+  modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html),
+  introduces multilevel models to users of the two step analysis.
+- The documentation now warns that
+  [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+  often gives false positives when scores change over time for other
+  reasons, and recommends
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  when participants started the intervention at different timepoints.
+- New function
+  [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  draws a modified Brinley plot, which shows every participant’s change
+  between phases in one panel. The mean change and its 95% confidence
+  interval come from
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md),
+  and can be adjusted for time. The plot can also show every score, the
+  smallest change that would matter, which side is an improvement, a
+  clinical cutoff, and which participants’ changes were significant.
+  `compare = "baseline"` plots the two halves of phase A instead, to
+  check whether scores were already changing before the intervention.
+- [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+  has a new option, `stepped_phase_change = TRUE`, which joins the phase
+  change lines of neighbouring panels into one stepped line. This is a
+  common way to show the staggered starts of a multiple baseline design.
+  The default plot is unchanged.
+- New title and description, which are no longer limited to A-B designs.
+  The functions still analyse A-B designs only.
+- `citation("sced")` now gives the recommended citation.
+- The license is now in the format that CRAN requires. It is still the
+  MIT license.
+- The package now uses withr to restore your session’s random number
+  generator.
+- The examples of
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  and
+  [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+  use fewer resamples, so that they run quickly.
+
 ## sced 0.6.0
 
 - [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)

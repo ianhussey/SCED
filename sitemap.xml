@@ -1,8 +1,12 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://ianhussey.github.io/sced/404.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/LICENSE-text.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/LICENSE.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/articles/analytic-choices.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/articles/effect-size-intervals.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/articles/enter-your-data.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/articles/index.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/articles/multilevel-models.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/articles/sced.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/articles/uses-and-misuses.html</loc></url>
@@ -18,8 +22,13 @@
 <url><loc>https://ianhussey.github.io/sced/reference/sced_analysis.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/reference/sced_autocorrelation.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/reference/sced_meta_analysis.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/reference/sced_multilevel.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/reference/sced_plot.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/reference/sced_plot_brinley.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/reference/sced_randomization_test.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/reference/sced_read.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/reference/sced_sensitivity.html</loc></url>
+<url><loc>https://ianhussey.github.io/sced/reference/sced_template.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/reference/simulate_data.html</loc></url>
 <url><loc>https://ianhussey.github.io/sced/reference/simulated_data.html</loc></url>
 </urlset>

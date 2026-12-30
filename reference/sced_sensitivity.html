@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -15,11 +15,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -76,7 +80,7 @@
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with the following elements.</p><dl><dt>results</dt>
-<dd><p>A tibble with one row per participant per assumed autocorrelation, and the columns <code>Participant</code>, <code>autocorrelation</code>, <code>p</code>, <code>hedges_g</code>, and its 95% confidence interval <code>hedges_g_ci_lwr</code> and <code>hedges_g_ci_upr</code>. Values are <code>NA</code> if scores do not vary within phases. A limit is also <code>NA</code> if the effect is too extreme for it to be calculated.</p></dd>
+<dd><p>A tibble with one row per participant per assumed autocorrelation, and the columns <code>Participant</code>, <code>autocorrelation</code>, <code>p</code>, <code>hedges_g</code>, and its 95% confidence interval <code>hedges_g_ci_lwr</code> and <code>hedges_g_ci_upr</code>. Values are <code>NA</code> if scores do not vary within phases.</p></dd>
 
 <dt>tipping_points</dt>
 <dd><p>A tibble with one row per participant. <code>tipping_point</code> is the lowest autocorrelation from 0 to .95, in steps of .01, at which the difference is not significant. It is 0 if the difference is not significant even without autocorrelation, and <code>Inf</code> if it is significant at all of these values.</p></dd>
@@ -86,8 +90,8 @@
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code><a href="sced_analysis.html">sced_analysis()</a></code> assumes that measurements are independent. If they are positively autocorrelated, its <em>p</em> values are too small. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare the tipping points with <code><a href="sced_autocorrelation.html">sced_autocorrelation()</a></code>, and with what is plausible for your measure and the time between measurements.</p>
-<p>The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The <em>p</em> values and intervals are exact if scores are normally distributed and the assumed value is correct. They come from a t test, so at an autocorrelation of 0 they differ somewhat from the permutation <em>p</em> value and bootstrapped interval of <code><a href="sced_analysis.html">sced_analysis()</a></code>. Measurements are treated as evenly spaced, and trends are not modelled.</p>
-<p>For a model that estimates autocorrelation along with trends and the variation between participants, see the <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package.</p>
+<p>The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The <em>p</em> values and intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, the intervals are those of <code><a href="sced_analysis.html">sced_analysis()</a></code>, and the <em>p</em> values are those of a t test, so they differ somewhat from its permutation <em>p</em> values. Measurements are treated as evenly spaced, and trends are not modelled.</p>
+<p>For a model that estimates autocorrelation along with trends and the variation between participants, see <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

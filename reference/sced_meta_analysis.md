@@ -46,8 +46,9 @@ sced_meta_analysis(
   variance of Hedges' g, evaluated at the mean effect size across
   participants, so that participants' weights depend on their number of
   data points and not on their effect size. `"bootstrap"` uses the
-  bootstrapped standard errors, as versions before 0.3.0 did, and
-  underestimates large effects when phases are short.
+  bootstrapped standard errors of
+  `sced_analysis(interval = "bootstrap")`, as versions before 0.3.0 did,
+  and underestimates large effects when phases are short.
 
 - test:
 
@@ -115,6 +116,19 @@ A list with the following elements.
 
 ## Details
 
+**This analysis takes no account of time.** It counts anything that
+changes scores over time, such as natural recovery, as part of the
+effect. In simulations of 6 participants who changed over time for
+reasons other than the intervention, it was significant in 49 to 67% of
+studies, although the intervention did nothing. If participants started
+phase B at different timepoints, use
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+with `time = "calendar"` or `time = "linear"` instead, for which this
+was about 5%. If they all started at the same timepoint, no analysis can
+separate the intervention from time, so interpret the result only as a
+description of how much scores changed. See
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md).
+
 The model of Hedges' g is fitted by restricted maximum likelihood with
 [`metafor::rma.uni()`](https://wviechtb.github.io/metafor/reference/rma.uni.html).
 Its defaults were chosen for the small numbers of participants and data
@@ -170,8 +184,8 @@ covers the other choices.
 ## Examples
 
 ``` r
-# \donttest{
-results <- sced_analysis(data = simulated_data)
+# fewer resamples than the default, so that the example runs quickly
+results <- sced_analysis(data = simulated_data, n_boots = 200)
 meta <- sced_meta_analysis(results = results)
 
 meta$meta_effect_size
@@ -186,6 +200,4 @@ metafor::forest(meta$model_fit,
                 xlab = "Hedges' g",
                 addpred = TRUE,
                 header = c("Participant", "Hedges' g [95% CI]"))
-
-# }
 ```

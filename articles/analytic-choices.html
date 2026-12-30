@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,12 +33,16 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul>
 </li>
@@ -127,12 +131,12 @@ effect. It should be 5%.</p>
 </table>
 <p>The permutation test makes no assumption about the distribution of
 scores, but it does assume that they are exchangeable, and
-autocorrelated scores are not. Bootstrapped intervals are affected in
-the same way. The test of the mean effect in the meta-analysis is much
-more robust, because it also takes into account how much effects vary
-between participants. Its false positive rate remained at 5% with an
-autocorrelation of 0.4, six participants, and 10 timepoints per
-phase.</p>
+autocorrelated scores are not. Intervals for each participant’s effect
+sizes are affected in the same way. The test of the mean effect in the
+meta-analysis is much more robust, because it also takes into account
+how much effects vary between participants. Its false positive rate
+remained at 5% with an autocorrelation of 0.4, six participants, and 10
+timepoints per phase.</p>
 <div class="section level3">
 <h3 id="estimating-it">Estimating it<a class="anchor" aria-label="anchor" href="#estimating-it"></a>
 </h3>
@@ -404,11 +408,11 @@ within phases also appears as autocorrelation.</p>
 </h3>
 <p>If autocorrelation is a central concern, or if there are trends, use
 a model that estimates these together with the variation between
-participants. The <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a>
-package does this with multilevel models. Its effect sizes are also
-designed to be comparable with those of group designs, unlike the
-Hedges’ g in this package. It needs several participants, and more
-decisions about the model.</p>
+participants. <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> does this, and
+<code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code> introduces it. The <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package has more
+options. Its effect sizes are also designed to be comparable with those
+of group designs, unlike the Hedges’ g in this package. It needs several
+participants, and more decisions about the model.</p>
 <p>When you design a study, leaving more time between measurements can
 reduce autocorrelation. You can use the <code>autocorrelation</code>
 argument of <code><a href="../reference/simulate_data.html">simulate_data()</a></code> to check how your design would
@@ -427,10 +431,6 @@ same quantity as the Non-overlap of All Pairs that is common in this
 literature. It makes no assumption about distributions, but has a
 ceiling: once the phases do not overlap, A is 1 however far apart they
 are.</p>
-<p>Its bootstrapped interval is also unreliable near the ceiling. When
-phases do not overlap at all, the interval is [1, 1], which should not
-be read as certainty. Intervals for values close to 1 are too narrow
-when phases are short.</p>
 <p><strong>Hedges’ g.</strong> This has no ceiling, but it depends on
 the means and standard deviations, so it is sensitive to outliers and to
 unequal variances. It is standardized by how much <em>one person’s</em>
@@ -438,10 +438,31 @@ scores vary over time. That is usually less than scores vary between
 people, so values are larger than those of group designs. They should
 not be compared with those from group designs or with Cohen’s
 cutoffs.</p>
+<p><strong>Their intervals.</strong> Before version 0.8.0, these were
+bootstrapped. They now come from formulas, because in simulations of
+short phases the bootstrapped intervals often missed the true effect.
+<code><a href="../articles/effect-size-intervals.html">vignette("effect-size-intervals")</a></code> reports the simulations,
+and how the results compare with those of the SingleCaseES package.</p>
 </div>
 <div class="section level2">
 <h2 id="meta-analysis">Meta-analysis<a class="anchor" aria-label="anchor" href="#meta-analysis"></a>
 </h2>
+<div class="section level3">
+<h3 id="when-to-use-a-multilevel-model-instead">When to use a multilevel model instead<a class="anchor" aria-label="anchor" href="#when-to-use-a-multilevel-model-instead"></a>
+</h3>
+<p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> takes no account of time, so it
+counts natural recovery and shared events as part of the effect. In
+simulations of these with 6 participants, it was significant in 49-67%
+of studies in which the intervention did nothing. When nothing else
+changed, this was 6%.</p>
+<p>If participants started phase B at different timepoints, use
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> with <code>time = "calendar"</code> or
+<code>time = "linear"</code> instead, which kept false positives at
+5-6%. A multilevel model without time is no better than the
+meta-analysis. If everyone started at the same timepoint, neither can
+separate the intervention from time.
+<code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code> has the full results.</p>
+</div>
 <div class="section level3">
 <h3 id="hedges-g-and-ruscios-a">Hedges’ g and Ruscio’s A<a class="anchor" aria-label="anchor" href="#hedges-g-and-ruscios-a"></a>
 </h3>

@@ -36,11 +36,12 @@ is significant (p ≤ .05) when there is no effect. It should be 5%.
 
 The permutation test makes no assumption about the distribution of
 scores, but it does assume that they are exchangeable, and
-autocorrelated scores are not. Bootstrapped intervals are affected in
-the same way. The test of the mean effect in the meta-analysis is much
-more robust, because it also takes into account how much effects vary
-between participants. Its false positive rate remained at 5% with an
-autocorrelation of 0.4, six participants, and 10 timepoints per phase.
+autocorrelated scores are not. Intervals for each participant’s effect
+sizes are affected in the same way. The test of the mean effect in the
+meta-analysis is much more robust, because it also takes into account
+how much effects vary between participants. Its false positive rate
+remained at 5% with an autocorrelation of 0.4, six participants, and 10
+timepoints per phase.
 
 ### Estimating it
 
@@ -129,11 +130,14 @@ within phases also appears as autocorrelation.
 
 If autocorrelation is a central concern, or if there are trends, use a
 model that estimates these together with the variation between
-participants. The [scdhlm](https://jepusto.github.io/scdhlm/) package
-does this with multilevel models. Its effect sizes are also designed to
-be comparable with those of group designs, unlike the Hedges’ g in this
-package. It needs several participants, and more decisions about the
-model.
+participants.
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+does this, and
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
+introduces it. The [scdhlm](https://jepusto.github.io/scdhlm/) package
+has more options. Its effect sizes are also designed to be comparable
+with those of group designs, unlike the Hedges’ g in this package. It
+needs several participants, and more decisions about the model.
 
 When you design a study, leaving more time between measurements can
 reduce autocorrelation. You can use the `autocorrelation` argument of
@@ -152,11 +156,6 @@ the Non-overlap of All Pairs that is common in this literature. It makes
 no assumption about distributions, but has a ceiling: once the phases do
 not overlap, A is 1 however far apart they are.
 
-Its bootstrapped interval is also unreliable near the ceiling. When
-phases do not overlap at all, the interval is \[1, 1\], which should not
-be read as certainty. Intervals for values close to 1 are too narrow
-when phases are short.
-
 **Hedges’ g.** This has no ceiling, but it depends on the means and
 standard deviations, so it is sensitive to outliers and to unequal
 variances. It is standardized by how much *one person’s* scores vary
@@ -164,7 +163,31 @@ over time. That is usually less than scores vary between people, so
 values are larger than those of group designs. They should not be
 compared with those from group designs or with Cohen’s cutoffs.
 
+**Their intervals.** Before version 0.8.0, these were bootstrapped. They
+now come from formulas, because in simulations of short phases the
+bootstrapped intervals often missed the true effect.
+[`vignette("effect-size-intervals")`](https://ianhussey.github.io/sced/articles/effect-size-intervals.md)
+reports the simulations, and how the results compare with those of the
+SingleCaseES package.
+
 ## Meta-analysis
+
+### When to use a multilevel model instead
+
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+takes no account of time, so it counts natural recovery and shared
+events as part of the effect. In simulations of these with 6
+participants, it was significant in 49-67% of studies in which the
+intervention did nothing. When nothing else changed, this was 6%.
+
+If participants started phase B at different timepoints, use
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+with `time = "calendar"` or `time = "linear"` instead, which kept false
+positives at 5-6%. A multilevel model without time is no better than the
+meta-analysis. If everyone started at the same timepoint, neither can
+separate the intervention from time.
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
+has the full results.
 
 ### Hedges’ g and Ruscio’s A
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -15,11 +15,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -38,6 +42,39 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="sced-080">sced 0.8.0<a class="anchor" aria-label="anchor" href="#sced-080"></a></h2>
+<p>This version changes each participant’s confidence intervals. Report which version you used.</p>
+<ul><li>
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> now calculates the standard errors and 95% confidence intervals of Ruscio’s A and Hedges’ g with formulas instead of the bootstrap. In simulations of short phases, the bootstrapped intervals often missed the true effect. With 5 timepoints per phase and a true difference of 1.5 SD, they contained it 79% of the time for Ruscio’s A and 90% for Hedges’ g, and the new ones 96% and 94%. The authors of the SingleCaseES package already used formulas for both, and the simulations show that they were right to. Use <code>interval = "bootstrap"</code> for the previous method.</li>
+<li>The interval of Ruscio’s A now has a width when phases do not overlap. It was previously [1, 1].</li>
+<li>Effect sizes and the default meta-analysis are unchanged. Permutation <em>p</em> values can differ in their last digits.</li>
+<li>Results have a new column, <code>interval_method</code>. <code>sced_meta_analysis(variance = "bootstrap")</code> now needs results from <code>sced_analysis(interval = "bootstrap")</code>.</li>
+<li>The interval of Hedges’ g is now the same as that of <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> for an autocorrelation of 0. <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> now also returns intervals for extremely large effects, which were previously <code>NA</code>.</li>
+<li>
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> now also returns a 95% prediction interval, for the change of a new participant.</li>
+<li>
+<code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> now draws this prediction interval, and the 95% confidence interval of each participant’s change, by default. Use <code>show_prediction_interval = FALSE</code> and <code>show_change_interval = FALSE</code> to leave them out.</li>
+<li>New article, <a href="https://ianhussey.github.io/sced/articles/effect-size-intervals.html">Intervals for effect sizes</a>, reports the simulations and compares the results with those of SingleCaseES. The package’s tests now check that the two agree.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="sced-070">sced 0.7.0<a class="anchor" aria-label="anchor" href="#sced-070"></a></h2>
+<p>The first version prepared for CRAN. Results are unchanged.</p>
+<ul><li>New functions to get your data into R. <code><a href="../reference/sced_template.html">sced_template()</a></code> saves an Excel or .csv template to fill in. <code><a href="../reference/sced_read.html">sced_read()</a></code> loads and checks the file, and says which rows to look at if something is wrong. A new article, <a href="https://ianhussey.github.io/sced/articles/enter-your-data.html">Enter your data</a>, is a guide for people who are new to R.</li>
+<li>New function <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> fits one multilevel model to all participants. It can include a shared trend, or a shared level for each timepoint, which makes use of the staggered starts of a multiple baseline design. It returns the code of the model, so that you can extend it. <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> warn if you do not choose how to account for time.</li>
+<li>New function <code><a href="../reference/sced_randomization_test.html">sced_randomization_test()</a></code> tests for an effect in multiple baseline studies in which participants were randomly assigned to their starts. It needs no assumptions about trends or autocorrelation.</li>
+<li>New article, <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>, introduces multilevel models to users of the two step analysis.</li>
+<li>The documentation now warns that <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> often gives false positives when scores change over time for other reasons, and recommends <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> when participants started the intervention at different timepoints.</li>
+<li>New function <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> draws a modified Brinley plot, which shows every participant’s change between phases in one panel. The mean change and its 95% confidence interval come from <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>, and can be adjusted for time. The plot can also show every score, the smallest change that would matter, which side is an improvement, a clinical cutoff, and which participants’ changes were significant. <code>compare = "baseline"</code> plots the two halves of phase A instead, to check whether scores were already changing before the intervention.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> has a new option, <code>stepped_phase_change = TRUE</code>, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.</li>
+<li>New title and description, which are no longer limited to A-B designs. The functions still analyse A-B designs only.</li>
+<li>
+<code>citation("sced")</code> now gives the recommended citation.</li>
+<li>The license is now in the format that CRAN requires. It is still the MIT license.</li>
+<li>The package now uses withr to restore your session’s random number generator.</li>
+<li>The examples of <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> use fewer resamples, so that they run quickly.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="sced-060">sced 0.6.0<a class="anchor" aria-label="anchor" href="#sced-060"></a></h2>
 <ul><li>

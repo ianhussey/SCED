@@ -13,10 +13,27 @@ see
 library(sced)
 ```
 
-## Format your data
+## Enter your data
 
-Data must have one row per participant per timepoint, with these four
-columns:
+**[Download the Excel
+template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx)**,
+or save a copy with
+[`sced_template()`](https://ianhussey.github.io/sced/reference/sced_template.md).
+Fill it in, save it, and load it with
+[`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md):
+
+``` r
+
+sced_template("my_data.xlsx")
+
+# once you have filled it in
+my_data <- sced_read("my_data.xlsx")
+```
+
+[`vignette("enter-your-data")`](https://ianhussey.github.io/sced/articles/enter-your-data.md)
+explains each step.
+
+Data has one row per participant per timepoint, with these four columns:
 
 - `Participant`: an identifier.
 - `Timepoint`: a number that orders the measurements within a
@@ -24,7 +41,8 @@ columns:
 - `Score`: the dependent variable, as a number.
 - `Condition`: “A” before the intervention and “B” after it.
 
-The package includes an example dataset, `simulated_data`.
+The rest of this example uses a dataset that is included in the package,
+`simulated_data`. Use `my_data` in its place for your own.
 
 ``` r
 
@@ -39,10 +57,6 @@ head(simulated_data)
     ## 5         5 -0.21           1         A
     ## 6         6 -0.36           1         A
 
-If your data is in a .csv file, load it with
-[`read.csv()`](https://rdrr.io/r/utils/read.table.html) and rename its
-columns to match.
-
 ## Plot each participant
 
 Vertical dotted lines mark the start of the intervention, dashed lines
@@ -54,10 +68,23 @@ trend within each phase.
 sced_plot(simulated_data)
 ```
 
-![](sced_files/figure-html/unnamed-chunk-4-1.png)
+![](sced_files/figure-html/unnamed-chunk-5-1.png)
 
 The plot is a ggplot object, so you can change it further, e.g., with
 `sced_plot(simulated_data) + ggplot2::ylab("Symptom severity")`.
+
+If the intervention started at different times for different
+participants, as in a multiple baseline design, you can join the
+vertical lines into one stepped line that runs through all panels. This
+changes only the plot. The analyses below make no use of the staggered
+start.
+
+``` r
+
+sced_plot(simulated_data, stepped_phase_change = TRUE)
+```
+
+![](sced_files/figure-html/unnamed-chunk-6-1.png)
 
 ## Analyse each participant
 
@@ -82,21 +109,90 @@ results[c("Participant", "p", "median_difference",
 
 | Participant | p | Median difference | Ruscio’s A | Lower | Upper | Hedges’ g | Lower | Upper |
 |---:|:---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | = .0118 | 1.81 | 0.80 | 0.47 | 0.94 | 1.04 | -0.02 | 2.13 |
-| 2 | \< .0001 | 2.42 | 0.89 | 0.49 | 0.98 | 1.89 | 0.67 | 3.22 |
-| 3 | \< .0001 | 1.59 | 0.92 | 0.75 | 0.98 | 1.71 | 0.99 | 2.37 |
-| 4 | = .0022 | 1.67 | 0.84 | 0.60 | 0.95 | 1.16 | 0.22 | 2.06 |
-| 5 | \< .0001 | 2.75 | 0.96 | 0.78 | 1.00 | 2.17 | 1.34 | 2.91 |
-| 6 | \< .0001 | 2.15 | 0.95 | 0.80 | 0.99 | 2.17 | 1.24 | 3.20 |
+| 1 | = .0118 | 1.81 | 0.80 | 0.58 | 0.91 | 1.04 | 0.25 | 1.86 |
+| 2 | \< .0001 | 2.42 | 0.89 | 0.68 | 0.96 | 1.89 | 1.02 | 2.85 |
+| 3 | = .0001 | 1.59 | 0.92 | 0.73 | 0.97 | 1.71 | 0.90 | 2.60 |
+| 4 | = .0025 | 1.67 | 0.84 | 0.64 | 0.93 | 1.16 | 0.40 | 1.96 |
+| 5 | \< .0001 | 2.75 | 0.96 | 0.78 | 0.99 | 2.17 | 1.26 | 3.17 |
+| 6 | \< .0001 | 2.15 | 0.95 | 0.76 | 0.99 | 2.17 | 1.26 | 3.17 |
 
 For participant 2, for example, the median score was 2.42 points higher
-in phase B than in phase A. There was a 89% chance that a randomly
+in phase B than in phase A. There was a 88% chance that a randomly
 selected score from phase B was higher than one from phase A. The *p*
 value was \< .0001.
 
 If your intervention is meant to decrease scores, use
 `sced_analysis(data, invert_effect_sizes = TRUE)`, so that positive
 effects mean improvement.
+
+## Compare participants in one plot
+
+A modified Brinley plot shows everyone’s change at once. Each point is a
+participant, with their mean in phase A on one axis and in phase B on
+the other. Points on the diagonal did not change. The diamond is the
+mean change, estimated with a multilevel model, and the black line
+through it is its 95% confidence interval. The dashed line is its 95%
+prediction interval, which is where the change of a new, similar
+participant would be expected to be. The grey lines are the 95%
+confidence intervals of each participant’s own change. An interval
+includes no change if it crosses the diagonal.
+
+The participants’ own intervals assume that there is no autocorrelation,
+and are too narrow if there is.
+
+``` r
+
+sced_plot_brinley(simulated_data, time = "calendar")
+```
+
+![Modified Brinley plot. All six participants and the mean change are
+above the diagonal.](sced_files/figure-html/unnamed-chunk-9-1.png)
+
+You can add what you know about the outcome. Here, higher scores are
+better, and we suppose that changes of less than 1 point are too small
+to matter. Choose this amount before you see the results. Hollow points
+would mark participants whose change was not significant.
+
+``` r
+
+sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher",
+                  important_change = 1, significance = results)
+```
+
+![The same plot with areas shaded for improvement and deterioration of
+more than 1 point. All points are filled and in the improvement
+area.](sced_files/figure-html/unnamed-chunk-10-1.png)
+
+The participants started the intervention at different times, so
+`time = "calendar"` adjusts the diamond for changes over time that they
+share. Without it, natural recovery would count as part of the change.
+The function warns you if you do not choose. See
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
+for why this matters and how to choose.
+
+The plot says “improvement” and not “benefit” because it cannot show
+that the intervention caused the change. It also hides time, so check
+whether scores were already changing during the baseline. This compares
+the two halves of phase A:
+
+``` r
+
+sced_plot_brinley(simulated_data, compare = "baseline")
+```
+
+![Modified Brinley plot of the second half of phase A against the first
+half. Four points are above the diagonal, one is on it, and one is
+below.](sced_files/figure-html/unnamed-chunk-11-1.png)
+
+Four of the six participants’ scores rose a little during the baseline,
+but one fell by more, and the interval of the mean change includes zero.
+There is no clear sign that the group was already changing. This does
+not prove that baselines were stable, especially when they are short.
+Use `show_data = TRUE` to draw every score,
+`show_change_interval = FALSE` and `show_prediction_interval = FALSE`
+for a simpler plot, `cutoff` to mark a clinical cutoff, and see
+[`?sced_plot_brinley`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+for the other options.
 
 ### Check the baselines
 
@@ -229,13 +325,44 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](sced_files/figure-html/unnamed-chunk-13-1.png)
+![](sced_files/figure-html/unnamed-chunk-18-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
-bootstrapped intervals that
+intervals that
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 returns.
+
+### Account for time
+
+**The meta-analysis counts anything that changes scores over time as
+part of the effect.** If participants improve for another reason, such
+as natural recovery, it will often be significant even though the
+intervention does nothing. This happened in 49-67% of simulated studies
+with 6 participants.
+
+In the example data, participants started phase B at different
+timepoints. This makes it possible to separate the intervention from
+changes over time that everyone shares, with a multilevel model:
+
+``` r
+
+sced_multilevel(simulated_data, time = "calendar")$effect |>
+  round_df(2)
+```
+
+    ##   k estimate   se    df p ci_lwr ci_upr pi_lwr pi_upr
+    ## 1 6     1.26 0.33 37.32 0   0.59   1.93   0.31   2.21
+
+`estimate` is the mean change from phase A to phase B, in the units of
+the scores. **If your participants also started at different timepoints,
+base your conclusions on this analysis and not on the meta-analysis.**
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
+introduces these models, and explains which `time` option to use.
+
+If all your participants started at the same timepoint, no analysis can
+do this. The meta-analysis then describes how much scores changed, and
+cannot show why.
 
 ### Sensitivity analyses
 

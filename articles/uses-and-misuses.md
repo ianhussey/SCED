@@ -193,10 +193,19 @@ can answer that. From weakest to strongest:
     alike, so the control group shows what would have happened without
     the intervention.
 
-This package analyses one change from A to B per participant. It can
-describe the data of a multiple baseline study, but it makes no use of
-the staggered start, which is the part that supports a causal claim. It
-is not suitable for ABAB or ABAC designs.
+This package analyses one change from A to B per participant. For a
+multiple baseline study,
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+and
+[`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)
+use the staggered start, which is the part that supports a causal claim.
+See
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md).
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+and
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+do not use it, so they only describe such data. The package is not
+suitable for ABAB or ABAC designs.
 
 ## “But I can’t recruit enough people for an RCT”
 
@@ -231,6 +240,14 @@ intervention began” is supported by the design. “The intervention
 reduced symptoms”, “was effective”, or “shows preliminary efficacy” are
 not. Adding “further research is needed” does not make a causal claim
 valid.
+
+The same applies to “benefit” and “harm”. Both say that the intervention
+caused the change. “Improvement” and “deterioration” say only that
+scores moved in a better or worse direction, so these are the labels
+that
+[`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+uses. Someone who improved may have done so without the intervention,
+and someone who deteriorated may have done so despite it.
 
 ## Invalid ways to analyse the data
 
@@ -273,6 +290,12 @@ how much the change differs between participants. This is what
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 does. Report the prediction interval as well as the mean, because it
 describes how much the change is likely to vary from person to person.
+
+If participants started the intervention at different timepoints,
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+is better still. It also combines participants, and can account for
+changes over time that a meta-analysis would count as part of the
+effect.
 
 Classic introductions to meta-analysis are Hedges and Olkin (1985),
 Borenstein et al. (2009), and Cooper et al. (2019). All are listed

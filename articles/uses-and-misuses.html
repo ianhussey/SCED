@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,12 +33,16 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/enter-your-data.html">Enter your data</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/sced.html">Get started</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
+    <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+    <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
   </ul>
 </li>
@@ -258,10 +262,14 @@ allocation means that recovery, time, and regression to the mean affect
 both groups alike, so the control group shows what would have happened
 without the intervention.</li>
 </ol>
-<p>This package analyses one change from A to B per participant. It can
-describe the data of a multiple baseline study, but it makes no use of
-the staggered start, which is the part that supports a causal claim. It
-is not suitable for ABAB or ABAC designs.</p>
+<p>This package analyses one change from A to B per participant. For a
+multiple baseline study, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and
+<code><a href="../reference/sced_randomization_test.html">sced_randomization_test()</a></code> use the staggered start, which is
+the part that supports a causal claim. See
+<code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>. <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>
+and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> do not use it, so they only
+describe such data. The package is not suitable for ABAB or ABAC
+designs.</p>
 </div>
 <div class="section level2">
 <h2 id="but-i-cant-recruit-enough-people-for-an-rct">“But I can’t recruit enough people for an RCT”<a class="anchor" aria-label="anchor" href="#but-i-cant-recruit-enough-people-for-an-rct"></a>
@@ -299,6 +307,12 @@ intervention began” is supported by the design. “The intervention
 reduced symptoms”, “was effective”, or “shows preliminary efficacy” are
 not. Adding “further research is needed” does not make a causal claim
 valid.</p>
+<p>The same applies to “benefit” and “harm”. Both say that the
+intervention caused the change. “Improvement” and “deterioration” say
+only that scores moved in a better or worse direction, so these are the
+labels that <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> uses. Someone who improved
+may have done so without the intervention, and someone who deteriorated
+may have done so despite it.</p>
 </div>
 <div class="section level2">
 <h2 id="invalid-ways-to-analyse-the-data">Invalid ways to analyse the data<a class="anchor" aria-label="anchor" href="#invalid-ways-to-analyse-the-data"></a>
@@ -346,6 +360,10 @@ estimates how much the change differs between participants. This is what
 <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> does. Report the prediction interval
 as well as the mean, because it describes how much the change is likely
 to vary from person to person.</p>
+<p>If participants started the intervention at different timepoints,
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> is better still. It also combines
+participants, and can account for changes over time that a meta-analysis
+would count as part of the effect.</p>
 <p>Classic introductions to meta-analysis are Hedges and Olkin (1985),
 Borenstein et al. (2009), and Cooper et al. (2019). All are listed
 below.</p>

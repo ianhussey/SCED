@@ -49,8 +49,7 @@ A list with the following elements.
   A tibble with one row per participant per assumed autocorrelation, and
   the columns `Participant`, `autocorrelation`, `p`, `hedges_g`, and its
   95% confidence interval `hedges_g_ci_lwr` and `hedges_g_ci_upr`.
-  Values are `NA` if scores do not vary within phases. A limit is also
-  `NA` if the effect is too extreme for it to be calculated.
+  Values are `NA` if scores do not vary within phases.
 
 - tipping_points:
 
@@ -75,15 +74,16 @@ measurements.
 The phases are compared by generalized least squares, for a first order
 autoregressive process with the assumed autocorrelation. The *p* values
 and intervals are exact if scores are normally distributed and the
-assumed value is correct. They come from a t test, so at an
-autocorrelation of 0 they differ somewhat from the permutation *p* value
-and bootstrapped interval of
-[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
-Measurements are treated as evenly spaced, and trends are not modelled.
+assumed value is correct. At an autocorrelation of 0, the intervals are
+those of
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
+and the *p* values are those of a t test, so they differ somewhat from
+its permutation *p* values. Measurements are treated as evenly spaced,
+and trends are not modelled.
 
 For a model that estimates autocorrelation along with trends and the
-variation between participants, see the
-[scdhlm](https://jepusto.github.io/scdhlm/) package.
+variation between participants, see
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
 
 ## See also
 
