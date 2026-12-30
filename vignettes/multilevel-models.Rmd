@@ -32,10 +32,10 @@ round(differences, 2)
 mean(differences)
 ```
 
-`sced_multilevel()` estimates the same thing from everyone's scores together. Like the average above, the result is in the units of the scores, and is not standardized.
+`sced_multilevel()` estimates the same thing from everyone's scores together. Like the average above, the result is in the units of the scores, and is not standardized. We leave time out for now, with `time = "none"`, and return to it [below](#add-time). If you do not set `time`, there is a warning.
 
 ```{r}
-model <- sced_multilevel(simulated_data)
+model <- sced_multilevel(simulated_data, time = "none")
 round_df(model$effect, 2)
 ```
 

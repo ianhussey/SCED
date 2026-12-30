@@ -2,7 +2,7 @@
 
 The first version prepared for CRAN. Results are unchanged.
 
-* New function `sced_multilevel()` fits one multilevel model to all participants. It can include a shared trend, or a shared level for each timepoint, which makes use of the staggered starts of a multiple baseline design. It returns the code of the model, so that you can extend it.
+* New function `sced_multilevel()` fits one multilevel model to all participants. It can include a shared trend, or a shared level for each timepoint, which makes use of the staggered starts of a multiple baseline design. It returns the code of the model, so that you can extend it. `sced_multilevel()` and `sced_plot_brinley()` warn if you do not choose how to account for time.
 * New function `sced_randomization_test()` tests for an effect in multiple baseline studies in which participants were randomly assigned to their starts. It needs no assumptions about trends or autocorrelation.
 * New article, [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html), introduces multilevel models to users of the two step analysis.
 * The documentation now warns that `sced_meta_analysis()` often gives false positives when scores change over time for other reasons, and recommends `sced_multilevel()` when participants started the intervention at different timepoints.

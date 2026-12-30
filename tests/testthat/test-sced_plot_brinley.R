@@ -74,7 +74,7 @@ test_that("it builds silently with every option", {
   results <- data.frame(Participant = unique(simulated_data$Participant), p = .01)
   expect_silent(ggplot2::ggplot_build(
     sced_plot_brinley(simulated_data, show_MAD_interval = TRUE, show_data = TRUE, cutoff = 1, improvement = "higher",
-                      important_change = 1, significance = results, summary = "mean")))
+                      important_change = 1, significance = results, summary = "mean", time = "none")))
   expect_silent(ggplot2::ggplot_build(sced_plot_brinley(simulated_data, pooled = "none", label = FALSE)))
 })
 
@@ -133,4 +133,12 @@ test_that("every score is drawn level with its participant's point", {
   expect_equal(z$score_A, c(4, 5, 6, 5, 5, 5))
   expect_equal(z$score_B, c(9, 9, 9, 8, 9, 10))
   expect_equal(nrow(scores), nrow(three_cases))
+})
+
+test_that("there is one warning if time was not chosen, and only if it matters", {
+  expect_length(testthat::capture_warnings(sced_plot_brinley(simulated_data)), 1)
+  expect_warning(sced_plot_brinley(simulated_data), "`time` was not set")
+  expect_silent(sced_plot_brinley(simulated_data, time = "none"))
+  expect_silent(sced_plot_brinley(simulated_data, pooled = "mean"))
+  expect_silent(sced_plot_brinley(simulated_data, compare = "baseline"))
 })

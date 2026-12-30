@@ -34,7 +34,8 @@ which is recommended. It needs at least three participants. If the model cannot 
 with a warning. \code{"mean"} is the mean of the participants' changes, with a \emph{t} interval, and \code{"none"} draws no diamond.}
 
 \item{time}{How the multilevel model accounts for time: \code{"none"}, \code{"linear"}, or \code{"calendar"}. See
-\code{\link[=sced_multilevel]{sced_multilevel()}} for how to choose. Decide before you look at the results.}
+\code{\link[=sced_multilevel]{sced_multilevel()}} for how to choose. Decide before you look at the results. If you leave it out, the change is not
+adjusted for time, and there is a warning. Set \code{time = "none"} yourself if that is what you want.}
 
 \item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. If given, the sides of the diagonal are
 labelled as improvement and deterioration. If \code{NULL}, they are labelled only as higher and lower.}
@@ -112,9 +113,9 @@ the phases.
 }
 
 \examples{
-sced_plot_brinley(simulated_data)
+sced_plot_brinley(simulated_data, time = "calendar")
 
-sced_plot_brinley(simulated_data, improvement = "higher", important_change = 1)
+sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
 
 # were scores already changing during the baseline?
 sced_plot_brinley(simulated_data, compare = "baseline")

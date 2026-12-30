@@ -51,7 +51,8 @@
 #' which is recommended. It needs at least three participants. If the model cannot be fitted, `"mean"` is used instead,
 #' with a warning. `"mean"` is the mean of the participants' changes, with a *t* interval, and `"none"` draws no diamond.
 #' @param time How the multilevel model accounts for time: `"none"`, `"linear"`, or `"calendar"`. See
-#' [sced_multilevel()] for how to choose. Decide before you look at the results.
+#' [sced_multilevel()] for how to choose. Decide before you look at the results. If you leave it out, the change is not
+#' adjusted for time, and there is a warning. Set `time = "none"` yourself if that is what you want.
 #' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. If given, the sides of the diagonal are
 #' labelled as improvement and deterioration. If `NULL`, they are labelled only as higher and lower.
 #' @param important_change An optional number: the smallest change, in the units of `Score`, that would matter in
@@ -75,9 +76,9 @@
 #' interpretation. *Behavior Therapy, 48*(1), 115-127. \doi{10.1016/j.beth.2016.09.002}
 #' @export
 #' @examples
-#' sced_plot_brinley(simulated_data)
+#' sced_plot_brinley(simulated_data, time = "calendar")
 #'
-#' sced_plot_brinley(simulated_data, improvement = "higher", important_change = 1)
+#' sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
 #'
 #' # were scores already changing during the baseline?
 #' sced_plot_brinley(simulated_data, compare = "baseline")
@@ -89,6 +90,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   compare <- match.arg(compare)
   summary <- match.arg(summary)
   pooled <- match.arg(pooled)
+  time_missing <- missing(time)
   time <- match.arg(time)
   if (time != "none" && (pooled != "multilevel" || compare == "baseline")) {
     stop("`time` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
@@ -135,7 +137,8 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   }
 
   mean_change <- switch(pooled,
-                        multilevel = pool_multilevel(data, plot_data, time),
+                        multilevel = pool_multilevel(data, plot_data, time,
+                                                     warn = time_missing && compare == "phases"),
                         mean = pool_changes(plot_data$score_A, plot_data$score_B),
                         none = NULL)
 
@@ -248,14 +251,14 @@ pool_changes <- function(score_A, score_B) {
   x <- mean(score_A)
   data.frame(x = x, y = x + mean(change), change = mean(change),
              lwr = x + mean(change) - half_width, upr = x + mean(change) + half_width,
-             caption = "Diamond: mean of the participants' changes, 95% CI")
+             caption = "Diamond: mean of the participants' changes, 95% CI, not adjusted for time")
 }
 
 
 # The multilevel model's mean change, as a position on the plot. A model that
 # includes time has no single baseline level, so the change is always drawn from
 # the participants' mean score in phase A.
-pool_multilevel <- function(data, plot_data, time) {
+pool_multilevel <- function(data, plot_data, time, warn = FALSE) {
 
   effect <- tryCatch(sced_multilevel(data, time = time)$effect, error = function(e) conditionMessage(e))
   if (is.data.frame(effect) && !all(is.finite(c(effect$estimate, effect$ci_lwr, effect$ci_upr)))) {
@@ -266,6 +269,11 @@ pool_multilevel <- function(data, plot_data, time) {
     if (time != "none") stop(effect, call. = FALSE)
     warning(effect, " The diamond is the mean of the participants' changes instead.", call. = FALSE)
     return(pool_changes(plot_data$score_A, plot_data$score_B))
+  }
+
+  if (warn) {
+    in_b <- data$Condition == "B"
+    warn_time_not_set(tapply(data$Timepoint[in_b], data$Participant[in_b], min))
   }
 
   x <- mean(plot_data$score_A)
