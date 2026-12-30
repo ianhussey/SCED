@@ -80,6 +80,35 @@ results[c("Participant", "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "deviati
 
 Intervals on trends are wide when there are few timepoints, so a baseline without a significant trend is not evidence that there was no trend.
 
+## Check for autocorrelation
+
+The *p* values and intervals above assume that measurements are independent of one another. Measurements of one person are often positively autocorrelated, i.e., more similar the closer together they are, which makes *p* values too small.
+
+`sced_autocorrelation()` estimates this, pooled across participants. An estimate of 0 means that adjacent measurements are no more similar than others in the same phase.
+
+```{r}
+sced_autocorrelation(simulated_data)
+```
+
+Even the pooled estimate is often imprecise. `sced_sensitivity()` therefore shows how strong autocorrelation would have to be for each participant's result to no longer be significant.
+
+```{r}
+sensitivity <- sced_sensitivity(simulated_data)
+sensitivity$tipping_points
+```
+
+```{r include=FALSE}
+tipping_points <- sensitivity$tipping_points$tipping_point
+```
+
+Participant 1's result would no longer be significant if autocorrelation were `r tipping_points[1]` or higher, so it is less robust than participant 6's, for whom this is `r tipping_points[6]`. The *p* values, effect sizes and intervals under each assumption are in `sensitivity$results`:
+
+```{r}
+subset(sensitivity$results, Participant == 1) |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Autocorrelation", "p", "Hedges' g", "Lower", "Upper"))
+```
+
 # Meta-analyse across participants
 
 `sced_meta_analysis()` fits a random effects meta-analysis to the Hedges' g values, and returns text that reports the results.

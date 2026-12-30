@@ -12,7 +12,7 @@ globalVariables(c(
   "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "trend_A_estimate",
   "trend_B", "trend_B_ci_lwr", "trend_B_ci_upr", "trend_B_estimate",
   "estimate", "ci_lwr", "ci_upr", "both", "n_A", "n_B", "p",
-  "deviation_A", "deviation_B", "deviation_A_likely_outlier", "median_difference",
+  "autocorrelation", "deviation_A", "deviation_B", "deviation_A_likely_outlier", "median_difference",
   "ruscios_A", "ruscios_A_se", "ruscios_A_ci", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
   "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
   "yi", "vi", "median_score", "phase_mad", "intervention_point", "condition_change"

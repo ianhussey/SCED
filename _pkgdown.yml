@@ -24,6 +24,11 @@ reference:
   - sced_plot
   - sced_analysis
   - sced_meta_analysis
+- title: Autocorrelation
+  desc: Check how much results depend on the assumption of independence
+  contents:
+  - sced_autocorrelation
+  - sced_sensitivity
 - title: Effect size
   contents:
   - ruscios_A_boot

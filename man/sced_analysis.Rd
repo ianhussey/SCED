@@ -34,6 +34,7 @@ A tibble with one row per participant and the following columns.
 \item{deviation_A, deviation_B}{Median absolute deviation of the scores in each phase, scaled to be comparable with a standard deviation (\code{\link[stats:mad]{stats::mad()}}).}
 \item{deviation_A_likely_outlier}{\code{TRUE} if the participant's baseline is unusually variable, or \code{NA} if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of \code{\link[metafor:influence.rma.uni]{metafor::influence.rma.uni()}}. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
 \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within each phase. This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The \verb{_ci_lwr} and \verb{_ci_upr} columns are 95\% confidence intervals.}
+\item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of \code{\link[=sced_autocorrelation]{sced_autocorrelation()}} instead. \code{NA} if scores do not vary within phases.}
 \item{p}{Two-sided \emph{p} value from a Monte Carlo permutation test of the difference in mean scores between phases. \code{NA} if all scores are identical.}
 \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
 \item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. See \code{\link[=ruscios_A_boot]{ruscios_A_boot()}} for its standard error and interval.}
@@ -47,7 +48,8 @@ Single Case Experimental Design.
 \details{
 All inferential statistics assume that the data points within a phase are independent of one another. Repeated
 measurements of one person are often autocorrelated. Positive autocorrelation makes \emph{p} values too small and
-intervals too narrow; see \code{vignette("analytic-choices")} for how large this effect can be.
+intervals too narrow; see \code{vignette("analytic-choices")} for how large this effect can be. Use \code{\link[=sced_sensitivity]{sced_sensitivity()}}
+to check how strong autocorrelation would have to be to change each participant's result.
 }
 \examples{
 \donttest{

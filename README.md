@@ -43,12 +43,14 @@ See the [worked example](https://ianhussey.github.io/SCED/articles/SCED.html) fo
 | `sced_plot()` | Plot each participant's scores, with medians and trends for each phase |
 | `sced_analysis()` | For each participant: permutation test, median difference, Ruscio's A, Hedges' g, and baseline trend and variability |
 | `sced_meta_analysis()` | Random effects meta-analysis of Hedges' g across participants |
+| `sced_autocorrelation()` | Estimate autocorrelation, pooled across participants |
+| `sced_sensitivity()` | Check how strong autocorrelation would have to be to change each participant's result |
 | `power_meta()` | Approximate power of the meta-analysis |
 | `simulate_data()` | Simulate data to try out an analysis |
 | `ruscios_A_boot()` | Ruscio's A and its bootstrapped interval, for one participant |
 | `format_pval_better()`, `round_df()` | Format results for reporting |
 
-**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. See [analytic choices](https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation).
+**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation). To model autocorrelation, trends, and variation between participants together, use the [scdhlm](https://jepusto.github.io/scdhlm/) package.
 
 ## Upgrading
 

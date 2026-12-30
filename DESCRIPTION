@@ -1,6 +1,6 @@
 Package: SCED
 Title: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: c(
     person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre")),
     person("John", "Ruscio", role = c("ctb", "cph"), comment = "ruscios_A_boot() is adapted from his code"))
@@ -29,6 +29,7 @@ Imports:
     utils
 Suggests:
     knitr,
+    nlme,
     RProbSup,
     rmarkdown,
     testthat (>= 3.0.0)
