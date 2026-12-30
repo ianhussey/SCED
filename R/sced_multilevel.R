@@ -28,7 +28,8 @@
 #' mean change over phase B, and `slope` is how much the change grows per timepoint. The mean change is averaged over each
 #' participant's own phase B, and then across participants. The estimate is less precise, so if you
 #' have good reasons to expect an immediate effect, use the default. **Choose before you look at the results**, from what is
-#' known about the intervention. If phase B is longer for some participants, or the effect levels off, the straight
+#' known about the intervention. Don't fit both and report the one with the better result: if you fitted both, report both,
+#' and say which one you had planned. If phase B is longer for some participants, or the effect levels off, the straight
 #' line is an approximation. See
 #' [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up)
 #' for simulations.

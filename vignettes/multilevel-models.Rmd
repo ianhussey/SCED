@@ -211,7 +211,31 @@ Ranges are for `time = "linear"` and `"calendar"`. Without an effect, 6% of stud
 - **The randomization test is still valid**, but it compares phase means, so it often misses gradual effects too.
 - **Leaving time out is not a solution**, because natural recovery is then counted as part of the effect.
 
-Choose before you look at the results, from what is known about the intervention, and preregister it. The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/gradual_effects.R).
+The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/gradual_effects.R).
+
+## Choose the model in advance
+
+**Choose between `"immediate"` and `"gradual"` before you look at the results**, from what is known about the intervention, and preregister the choice. sced doesn't choose for you, and can't tell whether you tried both. If you did, report both, and say which one you had planned.
+
+This table shows what happens if people fit both models and then choose. It uses the same design as above, with `time = "linear"`, 1000 simulated studies per condition without an effect, and 400 with one. Ranges are for 4 and 6 participants.
+
+| | No effect | Full effect at once | After 10 timepoints |
+|:---|---:|---:|---:|
+| Significant, `"immediate"` | 3% | 70-92% | 2-4% |
+| Significant, `"gradual"` | 3% | 52-78% | 15-32% |
+| Significant, at least one of the two | 4-5% | 73-92% | 16-33% |
+| Significant, at least one of four (also with `"calendar"`) | 6% | 76-94% | 18-38% |
+| Significant, model with the lower AIC | 4% | 64-87% | 15-32% |
+| Intervals that contain the true change, model with the lower AIC | 96% | 96-98% | 90-94% |
+| Lower AIC for `"gradual"` | 18-24% | 17-22% | 57-75% |
+
+- **Picking whichever model is significant increased false positives**, from 3% to 4-5%, and to 6% with four models. The increase is small here because the models mostly agree when there is no effect, and each has fewer than 5% false positives to begin with. It would grow with every other choice, such as which outcome to report or which participants to exclude.
+- **The models can still give very different estimates**, as in the example above. Reporting only the larger one is misleading, even if both are significant.
+- **Model fit is not a reliable guide in studies this small.** The AIC preferred the wrong model in 17-22% of studies with an immediate effect, and in 25-43% with a gradual one. If you compare the AIC anyway, refit both models with maximum likelihood first (`method = "ML"`): the default, REML, can't be used to compare models with different fixed effects.
+
+The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/choosing_models.R).
+
+## Further reading
 
 The same problem is known from stepped wedge trials, in which groups also start an intervention at different times ([Kenny et al., 2022](https://doi.org/10.1002/sim.9511)). Models for single case studies often include a change in slope for this reason ([Van den Noortgate & Onghena, 2024](https://doi.org/10.5334/pb.1307)).
 
