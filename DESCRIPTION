@@ -38,10 +38,12 @@ Imports:
     janitor,
     metafor,
     nlme,
+    readxl,
     scales,
     stats,
     tibble,
     tidyr (>= 1.2.0),
+    tools,
     utils,
     withr
 Suggests:

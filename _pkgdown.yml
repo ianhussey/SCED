@@ -21,6 +21,11 @@ articles:
   - pooling-ruscios-a
 
 reference:
+- title: Getting started
+  desc: Get your data into R
+  contents:
+  - sced_template
+  - sced_read
 - title: Analysis
   desc: The main workflow, from data to meta-analysis
   contents:

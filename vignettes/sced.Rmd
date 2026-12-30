@@ -33,7 +33,25 @@ The package includes an example dataset, `simulated_data`.
 head(simulated_data)
 ```
 
-If your data is in a .csv file, load it with `read.csv()` and rename its columns to match.
+## Load your data
+
+If you are new to R, the easiest way is to fill in a template. This saves an empty Excel file to your working directory, and shows you where that is:
+
+```{r eval=FALSE}
+sced_template("my_data.xlsx")
+```
+
+You can also [download the template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx) without using R. It includes instructions and an example.
+
+Enter your data in Excel, save the file, and load it:
+
+```{r eval=FALSE}
+my_data <- sced_read("my_data.xlsx")
+```
+
+If R cannot find the file, use `sced_read(file.choose())` to pick it in a window. `sced_read()` also checks the data, and if something is wrong it tells you which rows to look at. It can read any Excel or .csv file that has these four columns.
+
+Use `my_data` in place of `simulated_data` in the rest of this example.
 
 # Plot each participant
 

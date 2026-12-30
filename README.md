@@ -23,11 +23,20 @@ remotes::install_github("ianhussey/sced")
 
 Data needs one row per participant per timepoint, with the columns `Participant`, `Timepoint`, `Score`, and `Condition` ("A" or "B"). The package includes an example, `simulated_data`.
 
-Plot each participant, as above:
+To enter your own data, save an Excel template, fill it in, and load it:
 
 ```r
 library(sced)
 
+sced_template("my_data.xlsx")
+my_data <- sced_read("my_data.xlsx")
+```
+
+You can also [download the template](https://github.com/ianhussey/sced/raw/master/inst/extdata/sced_template.xlsx).
+
+Plot each participant, as above:
+
+```r
 sced_plot(simulated_data)
 ```
 
