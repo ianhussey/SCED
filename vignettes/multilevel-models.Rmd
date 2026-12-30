@@ -108,7 +108,7 @@ sced_plot(recovery)
 The two step analysis finds a large effect:
 
 ```{r include=FALSE}
-recovery_meta <- sced_meta_analysis(sced_analysis(recovery, n_boots = 500))
+recovery_meta <- sced_meta_analysis(sced_analysis(recovery))
 ```
 
 - `r recovery_meta$meta_effect_size`

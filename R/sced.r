@@ -1,9 +1,9 @@
 #' @details
 #' Use [sced_template()] to get an Excel template for your data, and [sced_read()] to load it.
 #' Use [sced_plot()] to plot each participant's data, [sced_plot_brinley()] to compare all participants' changes in one
-#' plot, [sced_analysis()] to analyse each participant, [sced_changes()] to compare
-#' consecutive phases in designs such as ABAB, and [sced_meta_analysis()] to
-#' combine participants. The included dataset [simulated_data] shows the format that data must be in.
+#' plot, [sced_multilevel()] to analyse all participants together, [sced_analysis()] to describe each participant's change,
+#' [sced_changes()] to compare consecutive phases in designs such as ABAB, and [sced_meta_analysis()] to combine
+#' participants if a multilevel model cannot be used. The included dataset [simulated_data] shows the format that data must be in.
 #' See `vignette("sced")` for a worked example.
 #' @keywords internal
 #' @importFrom utils globalVariables
@@ -14,10 +14,10 @@ globalVariables(c(
   "Participant", "Timepoint", "Score", "Condition",
   "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "trend_A_estimate",
   "trend_B", "trend_B_ci_lwr", "trend_B_ci_upr", "trend_B_estimate",
-  "estimate", "ci_lwr", "ci_upr", "both", "n_A", "n_B", "p",
+  "estimate", "ci_lwr", "ci_upr", "both", "n_A", "n_B",
   "autocorrelation", "deviation_A", "deviation_B", "deviation_A_likely_outlier", "median_difference",
   "ruscios_A", "ruscios_A_se", "ruscios_A_ci", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
   "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
   "Phase", "change", "n_before", "n_after", "yi", "vi", "median_score", "phase_mad", "intervention_point",
-  "condition_change", "score_A", "score_B", "mad_A", "mad_B", "significant", "interval_method"
+  "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method"
 ))

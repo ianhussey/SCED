@@ -3,6 +3,9 @@
 #' Fits a random effects meta-analysis to the Hedges' g effect sizes provided by [sced_analysis()], treating each
 #' participant as a study. Also estimates the mean Ruscio's A across participants, with a confidence interval.
 #'
+#' **Use [sced_multilevel()] instead if you can.** This two-step approach, of analysing each participant and then combining
+#' the results, is a fallback for when that model cannot be used.
+#'
 #' **This analysis takes no account of time.** It counts anything that changes scores over time, such as natural recovery,
 #' as part of the effect. In simulations of 6 participants who changed over time for reasons other than the intervention,
 #' it was significant in 49 to 67% of studies, although the intervention did nothing. If participants started phase B at
@@ -57,7 +60,7 @@
 #' @export
 #' @examples
 #' # fewer resamples than the default, so that the example runs quickly
-#' results <- sced_analysis(data = simulated_data, n_boots = 200)
+#' results <- sced_analysis(data = simulated_data)
 #' meta <- sced_meta_analysis(results = results)
 #'
 #' meta$meta_effect_size

@@ -204,25 +204,6 @@ rank_trend <- function(score, timepoint) {
 }
 
 
-# Monte Carlo permutation test of the difference in means between phases.
-# The observed arrangement is counted as one of the permutations, so that p is
-# never exactly zero (Phipson & Smyth, 2010).
-permutation_p <- function(score, condition, n_permutations) {
-
-  if (length(unique(score)) == 1) {
-    return(NA_real_)
-  }
-
-  p <- coin::pvalue(
-    coin::independence_test(Score ~ Condition,
-                            data = data.frame(Score = score, Condition = factor(condition)),
-                            distribution = coin::approximate(nresample = n_permutations))
-  )
-
-  (as.numeric(p) * n_permutations + 1) / (n_permutations + 1)
-}
-
-
 # Hedges' g for one case, or NA with a warning where it cannot be calculated
 hedges_g_estimate <- function(score, condition, participant = "") {
 

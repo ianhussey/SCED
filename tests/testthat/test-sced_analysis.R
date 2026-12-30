@@ -5,7 +5,7 @@ test_that("the output has the same columns whatever the options", {
   expect_equal(names(plain), names(all_options))
   expect_equal(nrow(plain), 3)
   expect_false(dplyr::is_grouped_df(plain))
-  expect_type(plain$p, "double")
+  expect_false("p" %in% names(plain))
   expect_true(all(is.na(plain$deviation_A_likely_outlier)))
   expect_type(all_options$deviation_A_likely_outlier, "logical")
 })
@@ -24,6 +24,7 @@ test_that("descriptives match hand calculations", {
 })
 
 test_that("Hedges' g agrees with bootES and with its formula", {
+  skip_if_not_installed("bootES")
   a <- c(1, 3, 2, 5, 4)
   b <- c(6, 9, 8, 7, 12, 3)
   case <- make_case(a, b)
@@ -44,20 +45,6 @@ test_that("Ruscio's A is the probability that B is higher than A", {
   expect_equal(quick_analysis(make_case(a, b), invert_effect_sizes = TRUE)$ruscios_A, 1 - expected)
 })
 
-test_that("the permutation p value agrees with the exact test", {
-  a <- c(1, 3, 2, 5, 4)
-  b <- c(6, 9, 8, 3.5, 2.5)
-  scores <- c(a, b)
-  mean_differences <- combn(10, 5, function(i) mean(scores[i]) - mean(scores[-i]))
-  exact <- mean(abs(mean_differences) >= abs(mean(a) - mean(b)) - 1e-9)
-  expect_equal(sced_analysis(make_case(a, b), n_boots = 2000)$p, exact, tolerance = 0.1)
-})
-
-test_that("p is never zero", {
-  result <- quick_analysis(make_case(1:15, 101:115))
-  expect_equal(result$p, 1 / 2001)
-})
-
 test_that("inverting flips every effect size and orders the intervals", {
   data <- subset(simulated_data, Participant <= 2)
   plain <- quick_analysis(data)
@@ -73,6 +60,7 @@ test_that("inverting flips every effect size and orders the intervals", {
 })
 
 test_that("results are reproducible and leave the session's generator alone", {
+  skip_if_not_installed("bootES")
   data <- subset(simulated_data, Participant == 1)
   set.seed(99)
   before <- .Random.seed
@@ -94,7 +82,6 @@ test_that("cases without variation are handled", {
   constant <- quick_analysis(make_case(rep(3, 5), rep(3, 5)))
   expect_equal(constant$hedges_g, 0)
   expect_true(is.na(constant$hedges_g_se))
-  expect_true(is.na(constant$p))
   expect_equal(constant$ruscios_A, 0.5)
 
   expect_warning(step <- quick_analysis(make_case(rep(3, 5), rep(5, 5))), "cannot be calculated")
@@ -134,12 +121,13 @@ test_that("problems with the data are reported", {
 })
 
 test_that("the bootstrap changes only the standard errors and intervals", {
+  skip_if_not_installed("bootES")
   data <- subset(simulated_data, Participant == 1)
   analytic <- quick_analysis(data)
   bootstrapped <- quick_analysis(data, interval = "bootstrap")
   expect_equal(analytic$interval_method, "analytic")
   expect_equal(bootstrapped$interval_method, "bootstrap")
-  estimates <- c("p", "median_difference", "ruscios_A", "hedges_g")
+  estimates <- c("median_difference", "ruscios_A", "hedges_g")
   expect_equal(analytic[estimates], bootstrapped[estimates])
   expect_equal(bootstrapped$ruscios_A_ci_lwr, ruscios_A_boot(data, B = 200)$ruscios_A_ci_lwr)
   expect_false(isTRUE(all.equal(analytic$hedges_g_ci_lwr, bootstrapped$hedges_g_ci_lwr)))

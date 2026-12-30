@@ -17,10 +17,8 @@
 #' adjusted for time but the participants' points are not, so the diamond can lie away from the middle of the points.
 #' That gap is the part of the change that the model attributes to time.
 #'
-#' `important_change` and `significance` answer different questions. The first asks whether a change is large enough to
-#' matter, and is one distance from the diagonal for everyone, so it is drawn as lines. The second asks whether a
-#' participant's change could be due to chance. It depends on how variable their scores are and on how many there are,
-#' so it differs between participants and is shown by their point.
+#' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
+#' is vote counting. Use the diamond and its interval. See the section on *p* values in [sced_analysis()].
 #'
 #' @section Why "improvement" and not "benefit":
 #' The sides of the diagonal are labelled "Improvement" and "Deterioration", and not "Benefit" and "Harm", on purpose.
@@ -62,10 +60,6 @@
 #' practice. Dashed lines are drawn this far either side of the diagonal. If `improvement` is also given, the areas
 #' beyond them are shaded. Choose it before seeing the results, from previous research or clinical judgement.
 #' @param cutoff An optional score to mark on both axes, such as a clinical cutoff.
-#' @param significance An optional result of [sced_analysis()] for the same data. Points are then filled for participants
-#' whose permutation test had *p* < .05, and hollow for the others. These tests assume that there is no autocorrelation.
-#' They compare the phases, so this cannot be used with `compare = "baseline"`. Do not count the filled points to
-#' judge whether there was a change overall, as this is vote counting. Use the diamond and its interval.
 #' @param show_data If `TRUE`, draw every score in a lighter colour. Each participant's scores form a cross through their
 #' point: phase A scores are spread horizontally, and phase B scores vertically. Best with few participants.
 #' @param show_MAD_interval If `TRUE`, draw a cross on each point that extends one median absolute deviation either side,
@@ -77,7 +71,7 @@
 #' diagonal. Shown by default, unless `summary = "median"` or `show_MAD_interval = TRUE`. These are Welch *t* intervals of the difference in means, so they need `summary = "mean"`. They are not
 #' adjusted for time, and assume that there is no autocorrelation. In simulations with 5 to 10 timepoints in phase A and
 #' 10 to 20 in phase B, they contained the true change in about 95% of cases without autocorrelation, 90% with an
-#' autocorrelation of 0.2, and 81-84% with 0.4. They can disagree with the permutation tests of `significance`.
+#' autocorrelation of 0.2, and 81-84% with 0.4.
 #' Participants with fewer than two timepoints in a phase, or whose scores do not vary, have no line.
 #' @param label If `TRUE`, label points with the participant.
 #' @param limits An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.
@@ -96,7 +90,7 @@
 #' sced_plot_brinley(simulated_data, compare = "baseline")
 sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("mean", "median"),
                               pooled = c("multilevel", "mean", "none"), time = c("none", "linear", "calendar"),
-                              improvement = NULL, important_change = NULL, cutoff = NULL, significance = NULL,
+                              improvement = NULL, important_change = NULL, cutoff = NULL,
                               show_data = FALSE, show_MAD_interval = FALSE,
                               show_change_interval = summary == "mean" && !show_MAD_interval,
                               show_prediction_interval = pooled == "multilevel",
@@ -120,11 +114,6 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   }
   if (!is.null(limits) && !(is.numeric(limits) && length(limits) == 2 && isTRUE(limits[1] < limits[2]))) {
     stop("`limits` must be two increasing numbers, or NULL.", call. = FALSE)
-  }
-
-  if (compare == "baseline" && !is.null(significance)) {
-    stop("`significance` tests the change between phases, so it cannot be used with `compare = \"baseline\"`.",
-         call. = FALSE)
   }
 
   if (show_change_interval && summary != "mean") {
@@ -153,17 +142,6 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                      mad_B = stats::mad(Score[Condition == "B"]),
                      change_margin = change_margin(Score[Condition == "A"], Score[Condition == "B"]),
                      .groups = "drop")
-
-  plot_data$significant <- TRUE
-  if (!is.null(significance)) {
-    if (!is.data.frame(significance) || !all(c("Participant", "p") %in% names(significance)) ||
-        !all(plot_data$Participant %in% significance$Participant)) {
-      stop("`significance` must be the output of sced_analysis() for the same participants.", call. = FALSE)
-    }
-    p_values <- significance$p[match(plot_data$Participant, significance$Participant)]
-    # p is NA only if a participant's scores were all identical, which is no change
-    plot_data$significant <- !is.na(p_values) & p_values < .05
-  }
 
   mean_change <- switch(pooled,
                         multilevel = pool_multilevel(data, plot_data, time,
@@ -243,10 +221,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   }
 
   plot <- plot +
-    ggplot2::geom_point(ggplot2::aes(fill = significant), shape = 21, size = 2.2) +
-    ggplot2::scale_fill_manual(values = c(`TRUE` = "black", `FALSE` = "white"),
-                               breaks = c(TRUE, FALSE), labels = c("p < .05", "p \u2265 .05"), name = NULL,
-                               guide = if (is.null(significance)) "none" else "legend")
+    ggplot2::geom_point(shape = 21, size = 2.2, fill = "black")
 
   if (!is.null(mean_change)) {
     if (show_prediction_interval) {
@@ -290,8 +265,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     ggplot2::coord_equal(xlim = limits, ylim = limits, expand = FALSE) +
     ggplot2::labs(x = paste(axes[1], summary), y = paste(axes[2], summary),
                   caption = caption) +
-    ggplot2::theme_classic() +
-    ggplot2::theme(legend.position = "top")
+    ggplot2::theme_classic()
 }
 
 
