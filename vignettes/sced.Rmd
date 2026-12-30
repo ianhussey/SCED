@@ -120,7 +120,13 @@ meta <- sced_meta_analysis(results)
 - `r meta$meta_effect_size`
 - `r meta$meta_heterogeneity`
 
-The confidence interval (CI) is for the mean effect across participants. The prediction interval (PI) is for the true effect in a new participant, so it is wider when effects differ between participants.
+The mean Ruscio's A across participants is also returned:
+
+- `r meta$meta_ruscios_A`
+
+This is the chance that a randomly selected score from phase B is higher than one from phase A, for the average participant. `vignette("pooling-ruscios-a")` explains how it is calculated.
+
+For Hedges' g, the confidence interval (CI) is for the mean effect across participants. The prediction interval (PI) is for the true effect in a new participant, so it is wider when effects differ between participants.
 
 The fitted model can be passed to metafor's functions, e.g., to draw a forest plot.
 

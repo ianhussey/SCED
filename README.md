@@ -36,7 +36,7 @@ metafor::forest(meta$model_fit)
 
 ![Plot of six participants' scores over time, with the start of the intervention marked](man/figures/plot.png)
 
-See the [worked example](https://ianhussey.github.io/sced/articles/sced.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html) for the reasoning behind the methods and their limits.
+See the [worked example](https://ianhussey.github.io/sced/articles/sced.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html) for the reasoning behind the methods and their limits. [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) compares ways of combining Ruscio's A across participants.
 
 ## Functions
 
@@ -44,7 +44,7 @@ See the [worked example](https://ianhussey.github.io/sced/articles/sced.html) fo
 |---|---|
 | `sced_plot()` | Plot each participant's scores, with medians and trends for each phase |
 | `sced_analysis()` | For each participant: permutation test, median difference, Ruscio's A, Hedges' g, and baseline trend and variability |
-| `sced_meta_analysis()` | Random effects meta-analysis of Hedges' g across participants |
+| `sced_meta_analysis()` | Random effects meta-analysis of Hedges' g, and mean Ruscio's A, across participants |
 | `sced_autocorrelation()` | Estimate autocorrelation, pooled across participants |
 | `sced_sensitivity()` | Check how strong autocorrelation would have to be to change each participant's result |
 | `power_meta()` | Approximate power of the meta-analysis |

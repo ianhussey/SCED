@@ -63,5 +63,8 @@ Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \
 Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
 }
 \seealso{
+\code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
+\href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} for how Ruscio's A is combined.
+
 \code{\link[=sced_plot]{sced_plot()}} to plot the data and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants.
 }

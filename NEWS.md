@@ -1,3 +1,8 @@
+# sced 0.6.0
+
+* `sced_meta_analysis()` now also pools Ruscio's A. It returns the mean A across participants, with a 95% confidence interval that stays between 0 and 1 and a *p* value, in `meta_analysed_ruscios_A` and as text in `meta_ruscios_A`. The results for Hedges' g are unchanged. Participants have equal weights by default. Use `ruscios_A_weights = "random_effects"` to weight by the number of data points and the variation between participants.
+* New article, [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html), compares this method with the alternatives in simulations. It is linked from the help pages.
+
 # sced 0.5.0
 
 * The package is now called `sced`, in lower case. Use `library(sced)`, and change `SCED::` to `sced::` in existing code. The old version stays installed under its old name until you run `remove.packages("SCED")`. On computers whose file system ignores case, which includes most Macs and Windows computers, do this before you install the new version. The functions are unchanged.

@@ -2,14 +2,15 @@
 % Please edit documentation in R/sced_meta_analysis.r
 \name{sced_meta_analysis}
 \alias{sced_meta_analysis}
-\title{Meta-analyse Hedges' g across participants}
+\title{Meta-analyse Hedges' g and Ruscio's A across participants}
 \usage{
 sced_meta_analysis(
   results,
   baseline_trend_exclusion_criterion = NULL,
   baseline_variance_exclude_outliers = FALSE,
   variance = c("analytic", "bootstrap"),
-  test = c("knha", "z")
+  test = c("knha", "z"),
+  ruscios_A_weights = c("equal", "random_effects")
 )
 }
 \arguments{
@@ -22,6 +23,8 @@ sced_meta_analysis(
 \item{variance}{Which sampling variances to use. \code{"analytic"} uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. \code{"bootstrap"} uses the bootstrapped standard errors, as versions before 0.3.0 did, and underestimates large effects when phases are short.}
 
 \item{test}{How to calculate the confidence interval and \emph{p} value. \code{"knha"} uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. \code{"z"} uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.}
+
+\item{ruscios_A_weights}{How to weight participants when calculating the mean Ruscio's A. \code{"equal"} gives every participant the same weight. \code{"random_effects"} gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.}
 }
 \value{
 A list with the following elements.
@@ -31,22 +34,28 @@ A list with the following elements.
 \item{median_ruscios_A}{Median across participants of Ruscio's A.}
 \item{model_fit}{The fitted model, which can be passed to metafor's functions, such as \code{\link[metafor:forest]{metafor::forest()}}.}
 \item{meta_analysed_standardized_effect_size}{Data frame with the pooled Hedges' g (\code{pred}), its standard error, its 95\% confidence interval (\code{ci.lb}, \code{ci.ub}), and its 95\% prediction interval (\code{pi.lb}, \code{pi.ub}).}
-\item{meta_effect_size}{Text that reports the effect size.}
+\item{meta_analysed_ruscios_A}{Data frame with the number of participants (\code{k}), the mean Ruscio's A (\code{pred}), its 95\% confidence interval (\code{ci.lb}, \code{ci.ub}), and the degrees of freedom (\code{df}) and \emph{p} value (\code{pval}) of a t test against .50.}
+\item{meta_effect_size}{Text that reports the pooled Hedges' g.}
+\item{meta_ruscios_A}{Text that reports the mean Ruscio's A.}
 \item{meta_heterogeneity}{Text that reports the heterogeneity between participants.}
 }
 }
 \description{
 Fits a random effects meta-analysis to the Hedges' g effect sizes provided by \code{\link[=sced_analysis]{sced_analysis()}}, treating each
-participant as a study.
+participant as a study. Also estimates the mean Ruscio's A across participants, with a confidence interval.
 }
 \details{
-The model is fitted by restricted maximum likelihood with \code{\link[metafor:rma.uni]{metafor::rma.uni()}}. Its defaults were chosen for the
+The model of Hedges' g is fitted by restricted maximum likelihood with \code{\link[metafor:rma.uni]{metafor::rma.uni()}}. Its defaults were chosen for the
 small numbers of participants and data points that are typical of Single Case Experimental Designs. The
 simulations behind them are described in \code{vignette("analytic-choices")}.
 
-Ruscio's A is not meta-analysed. Its values pile up at the boundary of 1, where its sampling variance is estimated
-as zero, and simulations have found that the available workarounds do not have acceptable bias and coverage. The
-median A across participants is returned as a descriptive statistic instead.
+Ruscio's A is pooled differently, because its values pile up at the boundary of 1, where its sampling variance is
+estimated as zero. The estimate is the mean A across participants. Its confidence interval comes from how much A
+varies between participants, and is calculated on the logit scale so that it stays between 0 and 1. The \emph{p} value
+tests whether the mean differs from .50. There is no interval or \emph{p} value if every participant has the same A, e.g.,
+if no participant's phases overlap. The article
+\href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} explains this choice and the
+alternatives, with simulations.
 }
 \examples{
 \donttest{
@@ -54,6 +63,7 @@ results <- sced_analysis(data = simulated_data)
 meta <- sced_meta_analysis(results = results)
 
 meta$meta_effect_size
+meta$meta_ruscios_A
 meta$meta_heterogeneity
 
 # forest plot
@@ -68,5 +78,14 @@ Hedges, L. V. (1982). Estimation of effect size from a series of independent exp
 
 Knapp, G., & Hartung, J. (2003). Improved tests for a random effects meta-regression with a single covariate. \emph{Statistics in Medicine, 22}(17), 2693-2710. \doi{10.1002/sim.1482}
 
+Newcombe, R. G. (2006). Confidence intervals for an effect size measure based on the Mann-Whitney statistic. Part 2: Asymptotic methods and evaluation. \emph{Statistics in Medicine, 25}(4), 559-573. \doi{10.1002/sim.2324}
+
+Tipton, E. (2015). Small sample adjustments for robust variance estimation with meta-regression. \emph{Psychological Methods, 20}(3), 375-393. \doi{10.1037/met0000011}
+
 Viechtbauer, W. (2010). Conducting meta-analyses in R with the metafor package. \emph{Journal of Statistical Software, 36}(3), 1-48. \doi{10.18637/jss.v036.i03}
+}
+\seealso{
+The article \href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} for the
+method used for Ruscio's A, the options that were discarded, and the simulations that compare them. It is also
+available with \code{vignette("pooling-ruscios-a")}. \code{vignette("analytic-choices")} covers the other choices.
 }
