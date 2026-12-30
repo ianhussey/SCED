@@ -37,6 +37,16 @@ my_data <- sced_read("my_data.xlsx")
 
 `sced_read()` checks the data, and tells you which rows to look at if something is wrong. See [enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html) for a guide.
 
+## Use the app
+
+If you would rather not write code, open the app. It loads your file, plots each participant, and estimates the mean change across participants. It runs on your computer, and your data is not sent anywhere.
+
+```r
+install.packages(c("shiny", "bslib"))
+
+sced_app()
+```
+
 ## Usage
 
 These examples use data that is included in the package, `simulated_data`. Use `my_data` instead for your own.
@@ -130,7 +140,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.13.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.14.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

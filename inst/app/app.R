@@ -1,0 +1,251 @@
+# The app that sced_app() opens. Helper functions are in R/helpers.R, which Shiny loads by itself.
+library(shiny)
+library(bslib)
+
+website <- "https://ianhussey.github.io/sced/"
+misuses <- a("uses and misuses", href = paste0(website, "articles/uses-and-misuses.html"), target = "_blank")
+
+note <- function(..., type = "info") div(class = paste0("alert alert-", type), role = "status", ...)
+plot_height <- function(data) max(300, 60 + 130 * length(unique(data$Participant)))
+
+ui <- page_navbar(
+  title = "sced",
+  id = "screen",
+  theme = bs_theme(version = 5),
+  fillable = FALSE,
+
+  nav_panel(
+    "1. Data", value = "data",
+    layout_columns(
+      col_widths = c(5, 7),
+      div(
+        h4("Load your data"),
+        p("Fill in the Excel template with one row for each measurement, save it, and load it here."),
+        p(downloadButton("template", "Download the template")),
+        fileInput("file", "Your file (.xlsx, .xls, or .csv)", accept = c(".xlsx", ".xls", ".csv"), width = "100%"),
+        uiOutput("sheet_choice"),
+        p("Or try the app first:"),
+        p(actionButton("example", "Use example data")),
+        uiOutput("privacy"),
+        p(a("How to fill in the template", href = paste0(website, "articles/enter-your-data.html"), target = "_blank"))
+      ),
+      div(uiOutput("data_status"), tableOutput("data_summary"), uiOutput("data_next"))
+    )
+  ),
+
+  nav_panel(
+    "2. Plot", value = "plot",
+    layout_sidebar(
+      sidebar = sidebar(
+        width = 300,
+        checkboxInput("stepped", "Join the phase changes into one stepped line", FALSE),
+        checkboxInput("spread", "Shade the spread around each median", FALSE),
+        textInput("x_label", "Label of the horizontal axis", "Timepoint"),
+        textInput("y_label", "Label of the vertical axis", "Score"),
+        downloadButton("save_plot", "Download plot")
+      ),
+      plotOutput("plot", height = "auto"),
+      p(class = "text-muted", "Dotted lines mark the changes of phase. Dashed lines are the median of each phase, and",
+        "straight solid lines are the trend within each phase.")
+    )
+  ),
+
+  nav_panel(
+    "3. Mean change", value = "change",
+    layout_sidebar(
+      sidebar = sidebar(
+        width = 320,
+        uiOutput("time_help"),
+        conditionalPanel(
+          "output.can_model",
+          radioButtons("time", "Was everyone measured over the same period?", choices = c(Loading = "none"),
+                       selected = character(0))
+        ),
+        radioButtons("improvement", "Which scores are an improvement?",
+                     c("Do not mark" = "unset", "Higher scores" = "higher", "Lower scores" = "lower")),
+        numericInput("important", "Smallest change that matters, in points (optional)", NA, min = 0),
+        p(class = "text-muted small", "Choose this before you look at the results, from previous research or clinical",
+          "judgement."),
+        checkboxInput("labels", "Label participants", TRUE),
+        checkboxInput("scores", "Show every score", FALSE),
+        checkboxInput("baseline", "Check for change during the baseline instead", FALSE),
+        downloadButton("save_brinley", "Download plot")
+      ),
+      uiOutput("result"),
+      uiOutput("brinley_notes"),
+      plotOutput("brinley", height = "560px")
+    )
+  ),
+
+  nav_spacer(),
+  nav_item(a("Website", href = website, target = "_blank"))
+)
+
+server <- function(input, output, session) {
+
+  loaded <- reactiveVal(NULL)
+
+  # New data: the questions about the previous data have to be answered again
+  use_data <- function(result) {
+    loaded(result)
+    data <- result$value
+    updateRadioButtons(session, "improvement", selected = "unset")
+    updateNumericInput(session, "important", value = NA)
+    updateCheckboxInput(session, "baseline", value = FALSE)
+    if (!is.null(data)) {
+      question <- time_question(data)
+      updateCheckboxInput(session, "stepped", value = starts_differ(data))
+      updateRadioButtons(session, "time", label = question$label, choices = question$choices, selected = character(0))
+    }
+  }
+
+  data <- reactive({
+    validate(need(loaded(), "Load your data on the first screen."),
+             if (!is.null(loaded())) need(loaded()$value, "Your file could not be loaded. See the first screen."))
+    loaded()$value
+  })
+
+  # Data ----------------------------------------------------------------------------------------------------------------
+
+  output$template <- downloadHandler("my_data.xlsx", function(file) {
+    file.copy(system.file("extdata", "sced_template.xlsx", package = "sced", mustWork = TRUE), file, overwrite = TRUE)
+  })
+
+  output$privacy <- renderUI({
+    # true in a browser (webR) and with sced_app(), but not if someone puts the app on a server
+    on_this_computer <- identical(R.version$os, "emscripten") ||
+      isTRUE(session$clientData$url_hostname %in% c("127.0.0.1", "localhost"))
+    if (on_this_computer) p(class = "text-muted", "Your data stays on your computer. It is not uploaded anywhere.")
+  })
+
+  sheets <- reactive(file_sheets(req(input$file)$datapath))
+
+  output$sheet_choice <- renderUI({
+    if (length(sheets()) > 1) {
+      selectInput("sheet", "Sheet", sheets(), selected = if ("Data" %in% sheets()) "Data" else sheets()[1])
+    }
+  })
+
+  observeEvent(list(input$file, input$sheet), {
+    file <- req(input$file)
+    # a new file can arrive before the choice of its sheet is updated
+    sheet <- if (isTRUE(input$sheet %in% sheets())) input$sheet else if ("Data" %in% sheets()) "Data" else 1
+    use_data(c(collect(sced::sced_read(file$datapath, sheet = sheet)), source = file$name))
+  })
+
+  observeEvent(input$example, {
+    use_data(list(value = as.data.frame(sced::simulated_data), notes = character(), error = NULL,
+                  source = "Example data, from six simulated participants"))
+  })
+
+  output$data_status <- renderUI({
+    result <- req(loaded())
+    tagList(
+      h4(result$source),
+      if (!is.null(result$error)) note(strong("This file could not be loaded. "), result$error, type = "danger"),
+      lapply(result$notes, note)
+    )
+  })
+
+  output$data_summary <- renderTable(describe_data(req(loaded()$value)), striped = TRUE)
+
+  output$data_next <- renderUI({
+    req(loaded()$value)
+    tagList(p("Check that this is what you expect."), actionButton("to_plot", "Next: plot", class = "btn-primary"))
+  })
+  observeEvent(input$to_plot, nav_select("screen", "plot"))
+
+  # Plot ----------------------------------------------------------------------------------------------------------------
+
+  sced_plot_now <- reactive({
+    suppressWarnings(sced::sced_plot(data(), show_MAD_interval = input$spread, stepped_phase_change = input$stepped)) +
+      ggplot2::labs(x = input$x_label, y = input$y_label)
+  })
+
+  output$plot <- renderPlot(sced_plot_now(), res = 96, height = function() {
+    if (is.null(loaded()$value)) 100 else plot_height(loaded()$value)
+  }, alt = "One panel per participant, with their scores over time")
+
+  output$save_plot <- downloadHandler("sced_plot.png", function(file) {
+    ggplot2::ggsave(file, sced_plot_now(), device = "png", width = 7, height = plot_height(data()) / 96, dpi = 300,
+                    limitsize = FALSE)
+  })
+
+  # Mean change ---------------------------------------------------------------------------------------------------------
+
+  output$time_help <- renderUI({
+    question <- time_question(req(loaded()$value))
+    if (is.null(model_problem(loaded()$value)) && !is.null(question$help)) note(question$help, type = "warning")
+  })
+
+  # there is nothing to ask if the model cannot be used, or before there is data
+  output$can_model <- reactive(!is.null(loaded()$value) && is.null(model_problem(loaded()$value)))
+  outputOptions(output, "can_model", suspendWhenHidden = FALSE)
+
+  # fitted once, for both the text and the plot
+  model <- reactive({
+    # an answer to the question about the previous data can still be here for a moment
+    req(input$time %in% time_question(data())$choices)
+    collect(sced::sced_multilevel(data(), time = input$time))
+  })
+
+  output$result <- renderUI({
+    problem <- model_problem(data())
+    if (!is.null(problem)) return(note(problem, type = "warning"))
+    if (is.null(input$time)) {
+      return(note("Answer the first question to see the mean change. The answer can change the result, so the app does not",
+                  " choose for you."))
+    }
+    if (!is.null(model()$error)) return(note(model()$error, type = "danger"))
+
+    text <- describe_effect(model()$value$effect, input$time)
+    tagList(
+      if (input$time == "none") {
+        note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
+             " of this change.", type = "warning")
+      },
+      card(card_body(
+        p(strong(text[1])),
+        lapply(text[-1], p),
+        p("This does not by itself show that the intervention caused the change. See", misuses, "of these designs."),
+        tags$details(tags$summary("How much participants varied"),
+                     renderTable(describe_variation(model()$value$variation), striped = TRUE))
+      ))
+    )
+  })
+
+  brinley <- reactive({
+    important <- input$important
+    important <- if (isTRUE(is.finite(important))) important
+    validate(need(is.null(important) || important > 0, "The smallest change that matters must be above zero."))
+
+    options <- list(data = data(), show_data = input$scores, label = input$labels, important_change = important,
+                    improvement = if (input$improvement != "unset") input$improvement)
+    can_model <- is.null(model_problem(data()))
+    if (!can_model) options$pooled <- "none"
+    if (input$baseline) {
+      options$compare <- "baseline"
+    } else if (can_model) {
+      validate(need(input$time, ""))
+      validate(need(model()$value, "There is no plot, because the model could not be fitted."))
+      options$model <- model()$value
+    }
+    result <- collect(do.call(sced::sced_plot_brinley, options))
+    validate(need(result$value, result$error))
+    result
+  })
+
+  output$brinley_notes <- renderUI({
+    # if there is no plot, the space for it says why
+    req(tryCatch(brinley(), error = function(e) NULL))
+    tagList(if (input$baseline) h5("Were scores already changing during the baseline?"), lapply(brinley()$notes, note))
+  })
+  output$brinley <- renderPlot(brinley()$value, res = 96, alt = paste(
+    "Modified Brinley plot. Each point is a participant, and points on the diagonal did not change"))
+
+  output$save_brinley <- downloadHandler("brinley_plot.png", function(file) {
+    ggplot2::ggsave(file, brinley()$value, device = "png", width = 6, height = 6.3, dpi = 300)
+  })
+}
+
+shinyApp(ui, server)
