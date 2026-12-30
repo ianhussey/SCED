@@ -1,5 +1,13 @@
 # Changelog
 
+## sced 0.18.1
+
+- The app of
+  [`sced_app()`](https://ianhussey.github.io/sced/reference/sced_app.md)
+  is now also [on the website](https://ianhussey.github.io/sced/app/),
+  so people can use it without installing R. It runs entirely in the
+  browser, and data never leaves the user’s computer.
+
 ## sced 0.18.0
 
 - New function

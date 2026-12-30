@@ -59,10 +59,17 @@ for a guide.
 
 ## Use the app
 
-If you would rather not write code, open the app. It loads your file,
-plots each participant, and estimates the mean change across
-participants. You can download the plots and tables. It runs on your
-computer, and your data is not sent anywhere.
+If you would rather not write code, **[open the
+app](https://ianhussey.github.io/sced/app/)**. It loads your file, plots
+each participant, and estimates the mean change across participants. You
+can download the plots, the tables, and the R code. You do not need to
+install R.
+
+The app runs entirely in your browser, so your data never leaves your
+computer. The first start downloads about 100 MB, so it can take a
+minute.
+
+You can also open the app from R:
 
 ``` r
 
@@ -308,7 +315,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.18.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.18.1). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

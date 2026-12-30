@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="https://ianhussey.github.io/sced/app/">Open the app</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/enter-your-data.html">Enter your data</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/sced.html">Get started</a></li>
 <li class="nav-item dropdown">
@@ -102,7 +103,9 @@
 <div class="section level2">
 <h2 id="use-the-app">Use the app<a class="anchor" aria-label="anchor" href="#use-the-app"></a>
 </h2>
-<p>If you would rather not write code, open the app. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots and tables. It runs on your computer, and your data is not sent anywhere.</p>
+<p>If you would rather not write code, <strong><a href="https://ianhussey.github.io/sced/app/">open the app</a></strong>. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots, the tables, and the R code. You do not need to install R.</p>
+<p>The app runs entirely in your browser, so your data never leaves your computer. The first start downloads about 100 MB, so it can take a minute.</p>
+<p>You can also open the app from R:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shiny"</span>, <span class="st">"bslib"</span>, <span class="st">"zip"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -325,7 +328,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.18.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.18.1). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
 <p>Give the version that you used, which <code>packageVersion("sced")</code> returns.</p>
 </div>
 <div class="section level2">

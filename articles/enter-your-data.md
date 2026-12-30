@@ -77,7 +77,9 @@ files with semicolons and decimal commas.
 ## Or use the app
 
 You can also load the file, plot it, and analyse it without writing any
-more code. This opens an app on your computer:
+code, in [the app](https://ianhussey.github.io/sced/app/). It runs in
+your browser, and your data never leaves your computer. To open the same
+app from R:
 
 ``` r
 
