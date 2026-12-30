@@ -8,6 +8,10 @@
 #' intervals too narrow; see `vignette("analytic-choices")` for how large this effect can be. Use [sced_sensitivity()]
 #' to check how strong autocorrelation would have to be to change each participant's result.
 #'
+#' The results describe how much each participant's scores changed, and not why. They take no account of changes over
+#' time that would have happened anyway. If participants started phase B at different timepoints, use [sced_multilevel()]
+#' to estimate the effect across participants.
+#'
 #' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
 #' @param n_boots Number of bootstrapped resamples for Hedges' g and Ruscio's A. The permutation test uses `10 * n_boots` permutations.
 #' @param invert_effect_sizes By default, positive effects mean that scores are higher in phase B than in phase A. Set this to `TRUE` if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to `median_difference`, `ruscios_A`, and `hedges_g`. It does not affect the trends.
