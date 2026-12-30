@@ -187,3 +187,31 @@ test_that("points are the phases as they were where the model's changes do not a
   expect_equal(plot$data$score_B - plot$data$score_A,
                sced_multilevel(simulated_data, time = "none")$participants$difference)
 })
+
+test_that("a model that was already fitted is drawn, and not fitted again", {
+  for (time in c("none", "linear", "calendar")) {
+    model <- sced_multilevel(simulated_data, time = time)
+    expect_silent(plot <- sced_plot_brinley(simulated_data, model = model))
+    fitted_by_plot <- sced_plot_brinley(simulated_data, time = time)
+    expect_equal(plot$data, fitted_by_plot$data)
+    expect_equal(plot$labels, fitted_by_plot$labels)
+  }
+  # a model that the plot would not have fitted itself
+  model <- sced_multilevel(simulated_data, time = "calendar", autocorrelation = FALSE)
+  # row order does not matter
+  plot <- sced_plot_brinley(simulated_data[nrow(simulated_data):1, ], model = model)
+  expect_equal(plot$data$score_B - plot$data$score_A, model$participants$adjusted)
+})
+
+test_that("a model that does not belong to the plot is refused", {
+  model <- sced_multilevel(simulated_data, time = "calendar")
+  changed <- simulated_data
+  changed$Score[1] <- changed$Score[1] + 1
+  expect_error(sced_plot_brinley(changed, model = model), "different data")
+  expect_error(sced_plot_brinley(simulated_data[-1, ], model = model), "different data")
+  expect_error(sced_plot_brinley(simulated_data, model = model, time = "linear"), "was fitted with")
+  expect_silent(sced_plot_brinley(simulated_data, model = model, time = "calendar"))
+  expect_error(sced_plot_brinley(simulated_data, model = model$model_fit), "output of sced_multilevel")
+  expect_error(sced_plot_brinley(simulated_data, model = model, pooled = "mean"), "only be used")
+  expect_error(sced_plot_brinley(simulated_data, model = model, compare = "baseline"), "only be used")
+})

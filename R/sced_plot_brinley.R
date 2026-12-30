@@ -78,6 +78,10 @@
 #' exclude zero to judge whether there was a change overall. Use the diamond and its interval.
 #' @param label If `TRUE`, label points with the participant.
 #' @param limits An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.
+#' @param model An optional result of [sced_multilevel()] for the same `data`. The plot then draws this model instead of
+#' fitting its own, so that it always matches the results that you report. Its `time` is used, so leave out the `time`
+#' argument. If `NULL`, the model is fitted for the plot, with autocorrelation. It is the same as that of
+#' `sced_multilevel()` with the same `time`.
 #' @return A ggplot object, which can be modified with ggplot2's functions.
 #' @seealso [sced_plot()] to plot each participant's scores over time, and `vignette("sced")` for a worked example.
 #' @references
@@ -89,6 +93,10 @@
 #'
 #' sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
 #'
+#' # draw a model that you have already fitted
+#' multilevel <- sced_multilevel(simulated_data, time = "calendar")
+#' sced_plot_brinley(simulated_data, model = multilevel)
+#'
 #' # were scores already changing during the baseline?
 #' sced_plot_brinley(simulated_data, compare = "baseline")
 sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("mean", "median"),
@@ -97,13 +105,26 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                               show_data = FALSE, show_MAD_interval = FALSE,
                               show_change_interval = summary == "mean" && !show_MAD_interval,
                               show_prediction_interval = pooled == "multilevel",
-                              label = TRUE, limits = NULL) {
+                              label = TRUE, limits = NULL, model = NULL) {
 
   compare <- match.arg(compare)
   summary <- match.arg(summary)
   pooled <- match.arg(pooled)
   time_missing <- missing(time)
   time <- match.arg(time)
+  if (!is.null(model)) {
+    if (pooled != "multilevel" || compare == "baseline") {
+      stop("`model` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
+    }
+    model_time <- time_of_model(model)
+    if (!time_missing && time != model_time) {
+      stop("`time` is \"", time, "\", but `model` was fitted with `time = \"", model_time, "\"`. Leave out `time` to use ",
+           "that of the model.", call. = FALSE)
+    }
+    time <- model_time
+    # sced_multilevel() has already warned if time was not chosen
+    time_missing <- FALSE
+  }
   if (time != "none" && (pooled != "multilevel" || compare == "baseline")) {
     stop("`time` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
   }
@@ -150,7 +171,11 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                   # the phase as it was, if the point is moved to adjust for time
                   unadjusted_B = NA_real_)
 
-  model <- if (pooled == "multilevel") fit_for_plot(data, time)
+  if (!is.null(model)) {
+    check_model_data(model, data)
+  } else if (pooled == "multilevel") {
+    model <- fit_for_plot(data, time)
+  }
   mean_change <- switch(pooled,
                         multilevel = pool_multilevel(model, data, plot_data, time,
                                                      warn = time_missing && compare == "phases"),
@@ -327,6 +352,32 @@ pool_changes <- function(score_A, score_B) {
              lwr = x + mean(change) - half_width, upr = x + mean(change) + half_width,
              pi_lwr = NA_real_, pi_upr = NA_real_,
              caption = "Diamond: mean of the participants' changes, 95% CI, not adjusted for time")
+}
+
+
+# How a result of sced_multilevel() accounts for time, or an error if it is something else
+time_of_model <- function(model) {
+  if (!is.list(model) || !inherits(model$model_fit, "lme") || !is.data.frame(model$effect) ||
+      !"adjusted" %in% names(model$participants)) {
+    stop("`model` must be the output of sced_multilevel().", call. = FALSE)
+  }
+  terms <- attr(stats::terms(model$model_fit), "term.labels")
+  if ("factor(Timepoint)" %in% terms) "calendar" else if ("Timepoint" %in% terms) "linear" else "none"
+}
+
+
+# Stop if a result of sced_multilevel() is not for this data, which is the output of check_sced_data()
+check_model_data <- function(model, data) {
+  comparable <- function(x) {
+    x <- data.frame(Participant = as.character(x$Participant), Timepoint = as.numeric(x$Timepoint),
+                    Condition = as.character(x$Condition), Score = as.numeric(x$Score))
+    x <- x[order(x$Participant, x$Timepoint, x$Condition, x$Score), ]
+    rownames(x) <- NULL
+    x
+  }
+  if (!isTRUE(all.equal(comparable(model$model_fit$data), comparable(data)))) {
+    stop("`model` was fitted to different data. Use the same `data` for sced_multilevel() and the plot.", call. = FALSE)
+  }
 }
 
 

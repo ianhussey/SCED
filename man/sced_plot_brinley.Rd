@@ -18,7 +18,8 @@ sced_plot_brinley(
   show_change_interval = summary == "mean" && !show_MAD_interval,
   show_prediction_interval = pooled == "multilevel",
   label = TRUE,
-  limits = NULL
+  limits = NULL,
+  model = NULL
 )
 }
 \arguments{
@@ -69,6 +70,11 @@ exclude zero to judge whether there was a change overall. Use the diamond and it
 \item{label}{If \code{TRUE}, label points with the participant.}
 
 \item{limits}{An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.}
+
+\item{model}{An optional result of \code{\link[=sced_multilevel]{sced_multilevel()}} for the same \code{data}. The plot then draws this model instead of
+fitting its own, so that it always matches the results that you report. Its \code{time} is used, so leave out the \code{time}
+argument. If \code{NULL}, the model is fitted for the plot, with autocorrelation. It is the same as that of
+\code{sced_multilevel()} with the same \code{time}.}
 }
 \value{
 A ggplot object, which can be modified with ggplot2's functions.
@@ -127,6 +133,10 @@ the phases.
 sced_plot_brinley(simulated_data, time = "calendar")
 
 sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
+
+# draw a model that you have already fitted
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
+sced_plot_brinley(simulated_data, model = multilevel)
 
 # were scores already changing during the baseline?
 sced_plot_brinley(simulated_data, compare = "baseline")

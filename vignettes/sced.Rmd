@@ -154,6 +154,13 @@ sced_multilevel(simulated_data, time = "calendar")$effect |>
 
 `estimate` is the mean change from phase A to phase B, in the units of the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and `pi_lwr` and `pi_upr` the 95% prediction interval for the change of a new participant. `vignette("multilevel-models")` introduces these models, and explains which `time` option to use.
 
+The modified Brinley plot above fits this same model. To be sure that the plot and the numbers you report agree, save the model and give it to the plot:
+
+```{r eval=FALSE}
+multilevel <- sced_multilevel(simulated_data, time = "calendar")
+sced_plot_brinley(simulated_data, model = multilevel)
+```
+
 If all your participants started at the same timepoint, no analysis can separate the intervention from changes over time. The results then describe how much scores changed, and cannot show why.
 
 ## If you cannot use the multilevel model
