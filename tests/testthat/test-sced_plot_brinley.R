@@ -54,13 +54,6 @@ test_that("important change is drawn either side of the diagonal, and shaded if 
   expect_error(sced_plot_brinley(three_cases, pooled = "none", important_change = c(1, 2)), "single number")
 })
 
-test_that("significance is matched by participant, and NA counts as not significant", {
-  results <- data.frame(Participant = c("z", "y", "x"), p = c(.01, NA, .2))
-  expect_equal(sced_plot_brinley(three_cases, pooled = "none", significance = results)$data$significant, c(FALSE, FALSE, TRUE))
-  expect_error(sced_plot_brinley(three_cases, pooled = "none", significance = results[1:2, ]), "same participants")
-  expect_error(sced_plot_brinley(three_cases, pooled = "none", significance = TRUE), "sced_analysis")
-})
-
 test_that("both axes have the same limits, which can be set", {
   ranges <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_params[[1]]
   automatic <- ranges(sced_plot_brinley(three_cases, pooled = "none", cutoff = 30))
@@ -71,10 +64,9 @@ test_that("both axes have the same limits, which can be set", {
 })
 
 test_that("it builds silently with every option", {
-  results <- data.frame(Participant = unique(simulated_data$Participant), p = .01)
   expect_silent(ggplot2::ggplot_build(
     sced_plot_brinley(simulated_data, show_MAD_interval = TRUE, show_data = TRUE, cutoff = 1, improvement = "higher",
-                      important_change = 1, significance = results, summary = "mean", time = "none")))
+                      important_change = 1, summary = "mean", time = "none")))
   expect_silent(ggplot2::ggplot_build(sced_plot_brinley(simulated_data, pooled = "none", label = FALSE)))
 })
 
@@ -94,7 +86,6 @@ test_that("baselines that cannot be split are reported", {
   expect_warning(plot <- sced_plot_brinley(rbind(short, three_cases), compare = "baseline", pooled = "mean"), "left out: short")
   expect_equal(plot$data$Participant, c("x", "y", "z"))
   expect_error(sced_plot_brinley(short, compare = "baseline"), "cannot be split")
-  expect_error(sced_plot_brinley(three_cases, compare = "baseline", significance = data.frame()), "between phases")
 })
 
 test_that("the sides of the baseline check describe the trend", {

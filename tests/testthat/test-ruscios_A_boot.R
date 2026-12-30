@@ -45,6 +45,7 @@ test_that("custom column names and data without variation work", {
 })
 
 test_that("sced_analysis reports the same direction for A and Hedges' g", {
+  skip_if_not_installed("bootES")
   res <- suppressWarnings(sced_analysis(reported, n_boots = 2000, interval = "bootstrap"))
   expect_equal(res$ruscios_A, ruscios_A_boot(reported)$ruscios_A)
   expect_gt(res$hedges_g, 0)

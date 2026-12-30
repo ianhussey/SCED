@@ -17,7 +17,7 @@ sced_analysis(
 \arguments{
 \item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
-\item{n_boots}{The permutation test uses \code{10 * n_boots} permutations. With \code{interval = "bootstrap"}, this is also the number of bootstrapped resamples.}
+\item{n_boots}{Number of bootstrapped resamples. Only used if \code{interval = "bootstrap"}.}
 
 \item{invert_effect_sizes}{By default, positive effects mean that scores are higher in phase B than in phase A. Set this to \code{TRUE} if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to \code{median_difference}, \code{ruscios_A}, and \code{hedges_g}. It does not affect the trends.}
 
@@ -25,9 +25,9 @@ sced_analysis(
 
 \item{assess_deviation_outliers}{If \code{TRUE}, flag participants whose baseline is unusually variable relative to that of the other participants. See \code{deviation_A_likely_outlier} below.}
 
-\item{seed}{Seed for the permutations and bootstraps, so that results are reproducible. Your session's random number generator is left as it was. Use \code{NULL} to use the session's generator.}
+\item{seed}{Seed for the bootstraps, so that results are reproducible. Only used if \code{interval = "bootstrap"}. Your session's random number generator is left as it was. Use \code{NULL} to use the session's generator.}
 
-\item{interval}{How to calculate the standard errors and 95\% confidence intervals of Ruscio's A and Hedges' g. \code{"analytic"} uses formulas (see Details). \code{"bootstrap"} uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short.}
+\item{interval}{How to calculate the standard errors and 95\% confidence intervals of Ruscio's A and Hedges' g. \code{"analytic"} uses formulas (see Details). \code{"bootstrap"} uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short, and need the bootES package to be installed.}
 }
 \value{
 A tibble with one row per participant and the following columns.
@@ -38,7 +38,6 @@ A tibble with one row per participant and the following columns.
 \item{deviation_A_likely_outlier}{\code{TRUE} if the participant's baseline is unusually variable, or \code{NA} if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of \code{\link[metafor:influence.rma.uni]{metafor::influence.rma.uni()}}. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
 \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within phase A and phase B (the first of each, if there are several). This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The \verb{_ci_lwr} and \verb{_ci_upr} columns are 95\% confidence intervals.}
 \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of \code{\link[=sced_autocorrelation]{sced_autocorrelation()}} instead. \code{NA} if scores do not vary within phases.}
-\item{p}{Two-sided \emph{p} value from a Monte Carlo permutation test of the difference in mean scores between phases. \code{NA} if all scores are identical.}
 \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
 \item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. The \verb{_se} column is its standard error and \verb{_ci_lwr} and \verb{_ci_upr} its 95\% confidence interval.}
 \item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The \verb{_se} column is its standard error and \verb{_ci_lwr} and \verb{_ci_upr} its 95\% confidence interval. Returned as 0 with no interval if all scores are identical, and as \code{NA} if scores do not vary within either phase but differ between them.}
@@ -46,13 +45,12 @@ A tibble with one row per participant and the following columns.
 }
 }
 \description{
-Calculates a permutation test, effect sizes, and descriptive statistics for each participant in a
-Single Case Experimental Design with two conditions, such as A-B or ABAB.
+Calculates effect sizes and descriptive statistics for each participant in a Single Case Experimental Design with two conditions, such as A-B or ABAB.
 }
 \details{
-All inferential statistics assume that the data points within a phase are independent of one another. Repeated
-measurements of one person are often autocorrelated. Positive autocorrelation makes \emph{p} values too small and
-intervals too narrow; see \code{vignette("analytic-choices")} for how large this effect can be. Use \code{\link[=sced_sensitivity]{sced_sensitivity()}}
+All intervals assume that the data points within a phase are independent of one another. Repeated
+measurements of one person are often autocorrelated. Positive autocorrelation makes intervals
+too narrow; see \code{vignette("analytic-choices")} for how large this effect can be. Use \code{\link[=sced_sensitivity]{sced_sensitivity()}}
 to check how strong autocorrelation would have to be to change each participant's result.
 
 The interval of Ruscio's A is Newcombe's (2006) method 5. It contains the values of A that the estimate does not
@@ -63,9 +61,26 @@ both phases. It is the same as that of \code{\link[=sced_sensitivity]{sced_sensi
 the alternatives in simulations, and with the results of the SingleCaseES package.
 
 The results describe how much each participant's scores changed, and not why. They take no account of changes over
-time that would have happened anyway. If participants started phase B at different timepoints, use \code{\link[=sced_multilevel]{sced_multilevel()}}
-to estimate the effect across participants.
+time that would have happened anyway.
 }
+\section{Why there are no \emph{p} values}{
+
+Versions before 0.11.0 returned the \emph{p} value of a permutation test for each participant. This was removed, and we
+advise against calculating \emph{p} values for individual participants in another way. They invite people to count how
+many participants had a significant result, and to use that count to judge whether scores changed overall. This is
+vote counting, and it is invalid: a non-significant result does not show that a participant did not change, and
+adding participants can make the wrong conclusion more likely. Counting the intervals that exclude zero change is the
+same mistake. See \code{vignette("uses-and-misuses")}.
+
+To summarize the change across participants, or to generalize beyond them, analyse them together:
+\enumerate{
+\item Use the multilevel model, \code{\link[=sced_multilevel]{sced_multilevel()}}. Set its \code{time} argument to account for changes over time.
+\item Only if you cannot use that model, fall back on two steps: \code{sced_analysis()}, and then \code{\link[=sced_meta_analysis]{sced_meta_analysis()}}.
+\strong{This does not control for time}, so it counts anything that changes scores over time, such as natural recovery,
+as part of the effect.
+}
+}
+
 \section{More than two phases}{
 
 In designs that withdraw and reintroduce the intervention, such as ABAB, phases are numbered from the changes in
@@ -76,8 +91,7 @@ Use \code{\link[=sced_changes]{sced_changes()}} to see what happened at each cha
 }
 
 \examples{
-# fewer resamples than the default, so that the example runs quickly
-results <- sced_analysis(data = simulated_data, n_boots = 200)
+results <- sced_analysis(data = simulated_data)
 round_df(results, 2)
 }
 \references{
@@ -85,11 +99,9 @@ Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size a
 
 Newcombe, R. G. (2006). Confidence intervals for an effect size measure based on the Mann-Whitney statistic. Part 2: Asymptotic methods and evaluation. \emph{Statistics in Medicine, 25}(4), 559-573. \doi{10.1002/sim.2324}
 
-Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \emph{Statistical Applications in Genetics and Molecular Biology, 9}(1). \doi{10.2202/1544-6115.1585}
-
 Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
 }
 \seealso{
-\code{\link[=sced_changes]{sced_changes()}} for designs with more than two phases, \code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to plot the data, \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
+\code{\link[=sced_multilevel]{sced_multilevel()}} to analyse all participants together, \code{\link[=sced_changes]{sced_changes()}} for designs with more than two phases, \code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to plot the data, \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants if a multilevel model cannot be used, and the article
 \href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} for how Ruscio's A is combined.
 }

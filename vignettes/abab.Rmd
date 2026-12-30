@@ -51,17 +51,16 @@ If the intervention works, scores should go up when it starts, down when it is w
 - **Scores do not return to the baseline when the intervention is withdrawn.** Either the intervention did not cause the first change, or its effect lasts. The data cannot tell you which.
 - **Scores change in the same direction throughout.** This suggests recovery or practice, and not an effect of the intervention.
 
-Each phase is short, so the intervals are wide. Judge the pattern across all changes, and do not count how many are significant.
+Each phase is short, so the intervals are wide. Judge the pattern across all changes, and do not count how many intervals exclude zero.
 
 # Analyse each participant
 
 `sced_analysis()` compares all timepoints in condition A with all those in condition B.
 
 ```{r}
-results <- sced_analysis(abab, n_boots = 500)
+results <- sced_analysis(abab)
 
-results[c("Participant", "n_A", "n_B", "p", "median_difference", "ruscios_A", "hedges_g")] |>
-  transform(p = format_pval_better(p)) |>
+results[c("Participant", "n_A", "n_B", "median_difference", "ruscios_A", "hedges_g")] |>
   round_df(2) |>
   knitr::kable()
 ```

@@ -57,7 +57,7 @@ sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", imp
 
 The participants started the intervention at different times, so `time = "calendar"` adjusts the mean change for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
 
-Run a permutation test and calculate effect sizes for each participant:
+Calculate effect sizes for each participant:
 
 ```r
 results <- sced_analysis(simulated_data)
@@ -65,16 +65,28 @@ results <- sced_analysis(simulated_data)
 
 These are the main columns of the results, rounded, with 95% confidence intervals in brackets. Ruscio's A is the chance that a randomly selected score from phase B is higher than one from phase A.
 
-| Participant | *p* | Median difference | Ruscio's A | Hedges' g |
-|---|---|---|---|---|
-| 1 | .0118 | 1.81 | 0.80 [0.58, 0.91] | 1.04 [0.25, 1.86] |
-| 2 | < .0001 | 2.42 | 0.89 [0.68, 0.96] | 1.89 [1.02, 2.85] |
-| 3 | .0001 | 1.59 | 0.92 [0.73, 0.97] | 1.71 [0.90, 2.60] |
-| 4 | .0025 | 1.67 | 0.84 [0.64, 0.93] | 1.16 [0.40, 1.96] |
-| 5 | < .0001 | 2.75 | 0.96 [0.78, 0.99] | 2.17 [1.26, 3.17] |
-| 6 | < .0001 | 2.15 | 0.95 [0.76, 0.99] | 2.17 [1.26, 3.17] |
+| Participant | Median difference | Ruscio's A | Hedges' g |
+|---|---|---|---|
+| 1 | 1.81 | 0.80 [0.58, 0.91] | 1.04 [0.25, 1.86] |
+| 2 | 2.42 | 0.89 [0.68, 0.96] | 1.89 [1.02, 2.85] |
+| 3 | 1.59 | 0.92 [0.73, 0.97] | 1.71 [0.90, 2.60] |
+| 4 | 1.67 | 0.84 [0.64, 0.93] | 1.16 [0.40, 1.96] |
+| 5 | 2.75 | 0.96 [0.78, 0.99] | 2.17 [1.26, 3.17] |
+| 6 | 2.15 | 0.95 [0.76, 0.99] | 2.17 [1.26, 3.17] |
 
-Combine the participants in a random effects meta-analysis:
+**There are no *p* values for individual participants, on purpose**, and we advise against calculating them in another way. They invite people to count how many participants had a significant result, which is an [invalid way to judge whether scores changed](https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values).
+
+To summarize the change across participants, or to generalize beyond them, analyse them together with a multilevel model:
+
+```r
+sced_multilevel(simulated_data, time = "calendar")$effect
+```
+
+Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21].
+
+Here, `time = "calendar"` uses the participants' different starts to account for changes over time that they share. If yours were randomly assigned to their starts, also use `sced_randomization_test()`. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
+
+**If you cannot use the multilevel model**, the fallback is to combine the results of `sced_analysis()` in a random effects meta-analysis. **This does not control for time**, so it counts anything that changes scores over time, such as natural recovery, as part of the effect. In simulations where scores changed but the intervention did nothing, it was significant in 49-67% of studies, and `sced_multilevel()` with time in the model in 5-6%:
 
 ```r
 meta <- sced_meta_analysis(results)
@@ -92,22 +104,20 @@ metafor::forest(meta$model_fit, xlab = "Hedges' g", addpred = TRUE,
 
 The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.
 
-**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). To model autocorrelation, time, and variation between participants together, use `sced_multilevel()`.
-
-**If participants started the intervention at different times**, i.e., in a multiple baseline design, use `sced_multilevel()` with its `time` argument, instead of the meta-analysis. If they were randomly assigned to their starts, also use `sced_randomization_test()`. These account for changes over time, such as natural recovery, that `sced_meta_analysis()` counts as part of the effect. In simulations where scores changed but the intervention did nothing, the meta-analysis was significant in 49-67% of studies, and `sced_multilevel()` with time in the model in 5-6%. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
+**The intervals for each participant, and the meta-analysis, assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes intervals too narrow. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). `sced_multilevel()` estimates autocorrelation as part of the model.
 
 **If you withdrew the intervention and started it again**, as in an ABAB design, use `sced_changes()` to see whether scores followed it each time. See [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html).
 
 **If you are planning a study**, use `sced_power()` to check how many participants and timepoints you need, and `sced_assign_starts()` to randomly assign participants to starts. See [plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html).
 
-Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
+Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`, `sced_multilevel()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
 
 ## Which page do I need?
 
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
 - [Plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html): how to choose a design, the number of participants and timepoints, and when each participant starts.
 - [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
-- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
+- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the results across participants.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html): how to analyse designs that withdraw the intervention and start it again.
 - [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.
@@ -120,7 +130,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.10.1). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.11.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

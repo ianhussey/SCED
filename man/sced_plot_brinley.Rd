@@ -13,7 +13,6 @@ sced_plot_brinley(
   improvement = NULL,
   important_change = NULL,
   cutoff = NULL,
-  significance = NULL,
   show_data = FALSE,
   show_MAD_interval = FALSE,
   show_change_interval = summary == "mean" && !show_MAD_interval,
@@ -48,11 +47,6 @@ beyond them are shaded. Choose it before seeing the results, from previous resea
 
 \item{cutoff}{An optional score to mark on both axes, such as a clinical cutoff.}
 
-\item{significance}{An optional result of \code{\link[=sced_analysis]{sced_analysis()}} for the same data. Points are then filled for participants
-whose permutation test had \emph{p} < .05, and hollow for the others. These tests assume that there is no autocorrelation.
-They compare the phases, so this cannot be used with \code{compare = "baseline"}. Do not count the filled points to
-judge whether there was a change overall, as this is vote counting. Use the diamond and its interval.}
-
 \item{show_data}{If \code{TRUE}, draw every score in a lighter colour. Each participant's scores form a cross through their
 point: phase A scores are spread horizontally, and phase B scores vertically. Best with few participants.}
 
@@ -64,7 +58,7 @@ through their point, which is read in the same way as the diamond's: it includes
 diagonal. Shown by default, unless \code{summary = "median"} or \code{show_MAD_interval = TRUE}. These are Welch \emph{t} intervals of the difference in means, so they need \code{summary = "mean"}. They are not
 adjusted for time, and assume that there is no autocorrelation. In simulations with 5 to 10 timepoints in phase A and
 10 to 20 in phase B, they contained the true change in about 95\% of cases without autocorrelation, 90\% with an
-autocorrelation of 0.2, and 81-84\% with 0.4. They can disagree with the permutation tests of \code{significance}.
+autocorrelation of 0.2, and 81-84\% with 0.4.
 Participants with fewer than two timepoints in a phase, or whose scores do not vary, have no line.}
 
 \item{show_prediction_interval}{If \code{TRUE}, draw the 95\% prediction interval of the change as a dashed line. It needs
@@ -96,10 +90,8 @@ everyone's scores over time, such as natural recovery, is counted as part of the
 adjusted for time but the participants' points are not, so the diamond can lie away from the middle of the points.
 That gap is the part of the change that the model attributes to time.
 
-\code{important_change} and \code{significance} answer different questions. The first asks whether a change is large enough to
-matter, and is one distance from the diagonal for everyone, so it is drawn as lines. The second asks whether a
-participant's change could be due to chance. It depends on how variable their scores are and on how many there are,
-so it differs between participants and is shown by their point.
+Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
+is vote counting. Use the diamond and its interval. See the section on \emph{p} values in \code{\link[=sced_analysis]{sced_analysis()}}.
 }
 \section{Why "improvement" and not "benefit"}{
 
