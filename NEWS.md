@@ -1,3 +1,7 @@
+# sced 0.10.1
+
+* Rounding now uses the roundwork package instead of janitor. Rounded results are the same, except that small negative numbers in formatted text are now shown as, e.g., "0.00" instead of "-0.00".
+
 # sced 0.10.0
 
 New functions to plan a study. Results of all analyses are unchanged.
