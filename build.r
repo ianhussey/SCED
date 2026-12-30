@@ -1,8 +1,8 @@
 
 library(roxygen2)
 #setwd("~/git/")
-#devtools::create("SCED")
-setwd("~/git/SCED")
+#devtools::create("sced")
+setwd("~/git/sced")
 
 devtools::document()
 
@@ -15,8 +15,8 @@ devtools::check(vignettes = FALSE)
 # or from github, after push
 devtools::install_github("ianhussey/sced")
 
-library(SCED)
+library(sced)
 
-?SCED
+?sced
 
-detach("package:SCED", unload=TRUE)
+detach("package:sced", unload=TRUE)

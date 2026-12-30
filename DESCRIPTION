@@ -1,6 +1,6 @@
-Package: SCED
+Package: sced
 Title: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs
-Version: 0.4.0
+Version: 0.5.0
 Authors@R: c(
     person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre")),
     person("John", "Ruscio", role = c("ctb", "cph"), comment = "ruscios_A_boot() is adapted from his code"))

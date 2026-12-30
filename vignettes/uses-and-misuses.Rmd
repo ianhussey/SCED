@@ -37,7 +37,7 @@ The next two examples show how this can go wrong. **In both, the intervention do
 Here, six simulated participants' symptoms improve slowly and steadily, from the first baseline measurement to the last measurement of phase B.
 
 ```{r fig.height=6, fig.width=6}
-library(SCED)
+library(sced)
 
 set.seed(42)
 recovery <- simulate_data(participants = 6, timepoints_a = 10, timepoints_b = 10,

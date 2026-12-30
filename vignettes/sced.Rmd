@@ -1,9 +1,9 @@
 ---
-title: "Analysing A-B Single Case Experimental Designs with SCED"
+title: "Analysing A-B Single Case Experimental Designs with sced"
 author: "Ian Hussey"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Analysing A-B Single Case Experimental Designs with SCED}
+  %\VignetteIndexEntry{Analysing A-B Single Case Experimental Designs with sced}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -15,7 +15,7 @@ knitr::opts_chunk$set(message = FALSE, dpi = 96)
 This vignette works through an analysis from raw data to a meta-analysis. Before you start, read `vignette("uses-and-misuses")`: a single baseline A-B design cannot tell you whether an intervention caused a change. For the reasoning behind the methods, and their limits, see `vignette("analytic-choices")`.
 
 ```{r}
-library(SCED)
+library(sced)
 ```
 
 # Format your data
