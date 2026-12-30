@@ -16,9 +16,9 @@ See \code{vignette("SCED")} for a worked example.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/ianhussey/SCED}
-  \item \url{https://ianhussey.github.io/SCED/}
-  \item Report bugs at \url{https://github.com/ianhussey/SCED/issues}
+  \item \url{https://github.com/ianhussey/sced}
+  \item \url{https://ianhussey.github.io/sced/}
+  \item Report bugs at \url{https://github.com/ianhussey/sced/issues}
 }
 
 }

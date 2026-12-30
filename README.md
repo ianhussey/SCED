@@ -1,7 +1,7 @@
 # SCED
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/ianhussey/SCED/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/SCED/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 SCED is an R package to plot, analyse, and meta-analyse data from A-B Single Case Experimental Designs, where each participant is measured repeatedly before (A) and after (B) an intervention.
@@ -10,7 +10,7 @@ SCED is an R package to plot, analyse, and meta-analyse data from A-B Single Cas
 
 ```r
 # install.packages("remotes")
-remotes::install_github("ianhussey/SCED")
+remotes::install_github("ianhussey/sced")
 ```
 
 ## Usage
@@ -34,7 +34,7 @@ metafor::forest(meta$model_fit)
 
 ![Plot of six participants' scores over time, with the start of the intervention marked](man/figures/plot.png)
 
-See the [worked example](https://ianhussey.github.io/SCED/articles/SCED.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/SCED/articles/analytic-choices.html) for the reasoning behind the methods and their limits.
+See the [worked example](https://ianhussey.github.io/sced/articles/SCED.html) for a full analysis, and [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html) for the reasoning behind the methods and their limits.
 
 ## Functions
 
@@ -50,15 +50,15 @@ See the [worked example](https://ianhussey.github.io/SCED/articles/SCED.html) fo
 | `ruscios_A_boot()` | Ruscio's A and its bootstrapped interval, for one participant |
 | `format_pval_better()`, `round_df()` | Format results for reporting |
 
-**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation). To model autocorrelation, trends, and variation between participants together, use the [scdhlm](https://jepusto.github.io/scdhlm/) package.
+**The tests and intervals assume that measurements within a phase are independent.** Repeated measurements of one person are often autocorrelated, which makes *p* values too small. Use `sced_sensitivity()` to check how much your results depend on this, and see [analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation). To model autocorrelation, trends, and variation between participants together, use the [scdhlm](https://jepusto.github.io/scdhlm/) package.
 
 ## Upgrading
 
-Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio's A in the wrong direction. See the [changelog](https://ianhussey.github.io/SCED/news/) before comparing results between versions.
+Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio's A in the wrong direction. See the [changelog](https://ianhussey.github.io/sced/news/) before comparing results between versions.
 
 ## Citation
 
-Hussey, I. (2025). SCED: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. https://github.com/ianhussey/SCED
+Hussey, I. (2025). SCED: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. https://github.com/ianhussey/sced
 
 ## License
 

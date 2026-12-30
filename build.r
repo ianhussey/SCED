@@ -13,7 +13,7 @@ devtools::check(vignettes = FALSE)
 
 #devtools::install()
 # or from github, after push
-devtools::install_github("ianhussey/SCED")
+devtools::install_github("ianhussey/sced")
 
 library(SCED)
 
