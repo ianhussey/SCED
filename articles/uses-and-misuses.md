@@ -53,7 +53,7 @@ from the first baseline measurement to the last measurement of phase B.
 
 ``` r
 
-library(SCED)
+library(sced)
 
 set.seed(42)
 recovery <- simulate_data(participants = 6, timepoints_a = 10, timepoints_b = 10,

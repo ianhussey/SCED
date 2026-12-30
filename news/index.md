@@ -1,6 +1,16 @@
 # Changelog
 
-## SCED 0.4.0
+## sced 0.5.0
+
+- The package is now called `sced`, in lower case. Use
+  [`library(sced)`](https://github.com/ianhussey/sced), and change
+  `SCED::` to `sced::` in existing code. The old version stays installed
+  under its old name until you run `remove.packages("SCED")`. On
+  computers whose file system ignores case, which includes most Macs and
+  Windows computers, do this before you install the new version. The
+  functions are unchanged.
+
+## sced 0.4.0
 
 - New function
   [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
@@ -16,7 +26,7 @@
 - The documentation now covers how to check for autocorrelation, and
   when to use the scdhlm package instead.
 
-## SCED 0.3.0
+## sced 0.3.0
 
 This version changes some results. Report which version you used.
 
@@ -89,13 +99,13 @@ This version changes some results. Report which version you used.
 - [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
   can simulate autocorrelated data. It no longer uses the simstudy
   package, so a given seed produces different data than before.
-- SCED no longer depends on broom, finalfit, forcats, purrr, simstudy,
-  or stringr. It now requires R 4.1.0 or later.
+- The package no longer depends on broom, finalfit, forcats, purrr,
+  simstudy, or stringr. It now requires R 4.1.0 or later.
 - New website, vignettes, and tests. Read
   [`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md)
   for what A-B designs can and cannot show.
 
-## SCED 0.2.2
+## sced 0.2.2
 
 - Fixed the direction of Ruscio’s A in
   [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
@@ -114,7 +124,7 @@ This version changes some results. Report which version you used.
   [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
   now work.
 
-## SCED 0.2
+## sced 0.2
 
 - Removed meta-analysis of Ruscio’s A effect size. There are too many
   ways for this to go wrong, and too many compromises to be made (e.g.,
