@@ -122,6 +122,67 @@ Intervals on trends are wide when there are few timepoints, so a
 baseline without a significant trend is not evidence that there was no
 trend.
 
+### Check for autocorrelation
+
+The *p* values and intervals above assume that measurements are
+independent of one another. Measurements of one person are often
+positively autocorrelated, i.e., more similar the closer together they
+are, which makes *p* values too small.
+
+[`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+estimates this, pooled across participants. An estimate of 0 means that
+adjacent measurements are no more similar than others in the same phase.
+
+``` r
+
+sced_autocorrelation(simulated_data)
+```
+
+    ## # A tibble: 1 × 4
+    ##   participants autocorrelation autocorrelation_ci_lwr autocorrelation_ci_upr
+    ##          <int>           <dbl>                  <dbl>                  <dbl>
+    ## 1            6          0.0196                 -0.174                  0.213
+
+Even the pooled estimate is often imprecise.
+[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+therefore shows how strong autocorrelation would have to be for each
+participant’s result to no longer be significant.
+
+``` r
+
+sensitivity <- sced_sensitivity(simulated_data)
+sensitivity$tipping_points
+```
+
+    ## # A tibble: 6 × 2
+    ##   Participant tipping_point
+    ##         <dbl>         <dbl>
+    ## 1           1          0.27
+    ## 2           2          0.71
+    ## 3           3          0.46
+    ## 4           4          0.37
+    ## 5           5          0.52
+    ## 6           6          0.74
+
+Participant 1’s result would no longer be significant if autocorrelation
+were 0.27 or higher, so it is less robust than participant 6’s, for whom
+this is 0.74. The *p* values, effect sizes and intervals under each
+assumption are in `sensitivity$results`:
+
+``` r
+
+subset(sensitivity$results, Participant == 1) |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Autocorrelation", "p", "Hedges' g", "Lower", "Upper"))
+```
+
+| Participant | Autocorrelation |    p | Hedges’ g | Lower | Upper |
+|------------:|----------------:|-----:|----------:|------:|------:|
+|           1 |             0.0 | 0.01 |      1.04 |  0.25 |  1.86 |
+|           1 |             0.2 | 0.03 |      1.01 |  0.09 |  1.96 |
+|           1 |             0.4 | 0.11 |      0.86 | -0.20 |  1.95 |
+|           1 |             0.6 | 0.32 |      0.59 | -0.58 |  1.78 |
+
 ## Meta-analyse across participants
 
 [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
@@ -154,7 +215,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](SCED_files/figure-html/unnamed-chunk-9-1.png)
+![](SCED_files/figure-html/unnamed-chunk-13-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the

@@ -1,5 +1,21 @@
 # Changelog
 
+## SCED 0.4.0
+
+- New function
+  [`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+  recalculates each participant’s *p* value and Hedges’ g under a range
+  of assumed autocorrelations, and returns how strong autocorrelation
+  would have to be for the result to no longer be significant.
+- New function
+  [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+  estimates autocorrelation, pooled across participants.
+- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+  returns a new column, `autocorrelation`, with the estimate for each
+  participant. Its other results are unchanged.
+- The documentation now covers how to check for autocorrelation, and
+  when to use the scdhlm package instead.
+
 ## SCED 0.3.0
 
 This version changes some results. Report which version you used.

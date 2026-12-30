@@ -9,7 +9,7 @@ Single Case Experimental Design."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">SCED</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,6 +102,9 @@ Single Case Experimental Design.</p>
 <dt>trend_A, trend_B</dt>
 <dd><p>Slope of the ranked scores on the ranked timepoints within each phase. This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The <code>_ci_lwr</code> and <code>_ci_upr</code> columns are 95% confidence intervals.</p></dd>
 
+<dt>autocorrelation</dt>
+<dd><p>Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of <code><a href="sced_autocorrelation.html">sced_autocorrelation()</a></code> instead. <code>NA</code> if scores do not vary within phases.</p></dd>
+
 <dt>p</dt>
 <dd><p>Two-sided <em>p</em> value from a Monte Carlo permutation test of the difference in mean scores between phases. <code>NA</code> if all scores are identical.</p></dd>
 
@@ -120,7 +123,8 @@ Single Case Experimental Design.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>All inferential statistics assume that the data points within a phase are independent of one another. Repeated
 measurements of one person are often autocorrelated. Positive autocorrelation makes <em>p</em> values too small and
-intervals too narrow; see <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code> for how large this effect can be.</p>
+intervals too narrow; see <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code> for how large this effect can be. Use <code><a href="sced_sensitivity.html">sced_sensitivity()</a></code>
+to check how strong autocorrelation would have to be to change each participant's result.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -137,7 +141,7 @@ intervals too narrow; see <code><a href="../articles/analytic-choices.html">vign
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">sced_analysis</span><span class="op">(</span>data <span class="op">=</span> <span class="va">simulated_data</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="round_df.html">round_df</a></span><span class="op">(</span><span class="va">results</span>, <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 22</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 23</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>           1    10    20        0.53        1.2  <span style="color: #BB0000;">NA</span>                       -<span style="color: #BB0000;">0.58</span></span>
@@ -147,11 +151,12 @@ intervals too narrow; see <code><a href="../articles/analytic-choices.html">vign
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>           5    20    10        1.68        0.47 <span style="color: #BB0000;">NA</span>                        0.17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>           6    20    10        0.52        0.61 <span style="color: #BB0000;">NA</span>                        0.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​deviation_A_likely_outlier</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 15 more variables: trend_A_ci_lwr &lt;dbl&gt;, trend_A_ci_upr &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   trend_B &lt;dbl&gt;, trend_B_ci_lwr &lt;dbl&gt;, trend_B_ci_upr &lt;dbl&gt;, p &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   median_difference &lt;dbl&gt;, ruscios_A &lt;dbl&gt;, ruscios_A_se &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ruscios_A_ci_lwr &lt;dbl&gt;, ruscios_A_ci_upr &lt;dbl&gt;, hedges_g &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   hedges_g_se &lt;dbl&gt;, hedges_g_ci_lwr &lt;dbl&gt;, hedges_g_ci_upr &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 16 more variables: trend_A_ci_lwr &lt;dbl&gt;, trend_A_ci_upr &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   trend_B &lt;dbl&gt;, trend_B_ci_lwr &lt;dbl&gt;, trend_B_ci_upr &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   autocorrelation &lt;dbl&gt;, p &lt;dbl&gt;, median_difference &lt;dbl&gt;, ruscios_A &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ruscios_A_se &lt;dbl&gt;, ruscios_A_ci_lwr &lt;dbl&gt;, ruscios_A_ci_upr &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   hedges_g &lt;dbl&gt;, hedges_g_se &lt;dbl&gt;, hedges_g_ci_lwr &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   hedges_g_ci_upr &lt;dbl&gt;</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

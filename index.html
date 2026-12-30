@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">SCED</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,6 +113,14 @@
 <td>Random effects meta-analysis of Hedges’ g across participants</td>
 </tr>
 <tr>
+<td><code><a href="reference/sced_autocorrelation.html">sced_autocorrelation()</a></code></td>
+<td>Estimate autocorrelation, pooled across participants</td>
+</tr>
+<tr>
+<td><code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code></td>
+<td>Check how strong autocorrelation would have to be to change each participant’s result</td>
+</tr>
+<tr>
 <td><code><a href="reference/power_meta.html">power_meta()</a></code></td>
 <td>Approximate power of the meta-analysis</td>
 </tr>
@@ -132,7 +140,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. See <a href="https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation">analytic choices</a>.</p>
+<p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation">analytic choices</a>. To model autocorrelation, trends, and variation between participants together, use the <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package.</p>
 </div>
 <div class="section level2">
 <h2 id="upgrading">Upgrading<a class="anchor" aria-label="anchor" href="#upgrading"></a>

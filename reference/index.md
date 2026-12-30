@@ -11,6 +11,15 @@ The main workflow, from data to meta-analysis
 - [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
   : Meta-analyse Hedges' g across participants
 
+## Autocorrelation
+
+Check how much results depend on the assumption of independence
+
+- [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+  : Estimate autocorrelation, pooled across participants
+- [`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+  : Check how each participant's results depend on autocorrelation
+
 ## Effect size
 
 - [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md)

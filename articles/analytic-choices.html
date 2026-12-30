@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">SCED</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,9 @@
     
     
 <p>This article explains why the package uses the methods that it does,
-and where they are weak. The simulations can be reproduced with <a href="https://github.com/ianhussey/SCED/blob/master/simulations/analytic_choices.R" class="external-link"><code>simulations/analytic_choices.R</code></a>.</p>
+and where they are weak. The simulations can be reproduced with the
+scripts in the <a href="https://github.com/ianhussey/SCED/tree/master/simulations" class="external-link"><code>simulations</code>
+folder</a>.</p>
 <div class="section level2">
 <h2 id="what-an-a-b-design-can-show">What an A-B design can show<a class="anchor" aria-label="anchor" href="#what-an-a-b-design-can-show"></a>
 </h2>
@@ -125,12 +127,287 @@ more robust, because it also takes into account how much effects vary
 between participants. Its false positive rate remained at 5% with an
 autocorrelation of 0.4, six participants, and 10 timepoints per
 phase.</p>
-<p>If you expect autocorrelation, put more weight on the meta-analysis
-than on participants’ <em>p</em> values, and leave more time between
-measurements when you design a study. You can use the
-<code>autocorrelation</code> argument of <code><a href="../reference/simulate_data.html">simulate_data()</a></code> to
-check how your design would be affected. Autocorrelation can be
-estimated from the data, but only poorly when phases are short.</p>
+<div class="section level3">
+<h3 id="estimating-it">Estimating it<a class="anchor" aria-label="anchor" href="#estimating-it"></a>
+</h3>
+<p><code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code> estimates the correlation between
+adjacent measurements. Autocorrelation is underestimated in short
+phases, because each phase’s mean is calculated from the same few
+scores. The function corrects for this.</p>
+<p>In this simulation of 6 participants, the pooled estimates were right
+on average. So were most of the estimates for one participant, but these
+varied enormously between samples.</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">True autocorrelation</th>
+<th align="right">Timepoints per phase</th>
+<th align="right">Mean pooled estimate</th>
+<th align="right">Mean estimate for one participant</th>
+<th align="right">SD of estimates for one participant</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">5</td>
+<td align="right">0.01</td>
+<td align="right">0.03</td>
+<td align="right">0.52</td>
+</tr>
+<tr class="even">
+<td align="right">0</td>
+<td align="right">10</td>
+<td align="right">0.00</td>
+<td align="right">-0.01</td>
+<td align="right">0.28</td>
+</tr>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">0.00</td>
+<td align="right">0.00</td>
+<td align="right">0.18</td>
+</tr>
+<tr class="even">
+<td align="right">0.2</td>
+<td align="right">5</td>
+<td align="right">0.22</td>
+<td align="right">0.23</td>
+<td align="right">0.53</td>
+</tr>
+<tr class="odd">
+<td align="right">0.2</td>
+<td align="right">10</td>
+<td align="right">0.20</td>
+<td align="right">0.20</td>
+<td align="right">0.31</td>
+</tr>
+<tr class="even">
+<td align="right">0.2</td>
+<td align="right">20</td>
+<td align="right">0.20</td>
+<td align="right">0.20</td>
+<td align="right">0.18</td>
+</tr>
+<tr class="odd">
+<td align="right">0.4</td>
+<td align="right">5</td>
+<td align="right">0.42</td>
+<td align="right">0.39</td>
+<td align="right">0.51</td>
+</tr>
+<tr class="even">
+<td align="right">0.4</td>
+<td align="right">10</td>
+<td align="right">0.41</td>
+<td align="right">0.40</td>
+<td align="right">0.32</td>
+</tr>
+<tr class="odd">
+<td align="right">0.4</td>
+<td align="right">20</td>
+<td align="right">0.40</td>
+<td align="right">0.40</td>
+<td align="right">0.18</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">5</td>
+<td align="right">0.60</td>
+<td align="right">0.51</td>
+<td align="right">0.49</td>
+</tr>
+<tr class="odd">
+<td align="right">0.6</td>
+<td align="right">10</td>
+<td align="right">0.61</td>
+<td align="right">0.59</td>
+<td align="right">0.30</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">20</td>
+<td align="right">0.60</td>
+<td align="right">0.60</td>
+<td align="right">0.18</td>
+</tr>
+</tbody>
+</table>
+<p>This is why the package has no test for the presence of
+autocorrelation. In short phases, a nonsignificant result would say very
+little.</p>
+</div>
+<div class="section level3">
+<h3 id="checking-its-consequences">Checking its consequences<a class="anchor" aria-label="anchor" href="#checking-its-consequences"></a>
+</h3>
+<p><code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> recalculates each participant’s
+results under several assumed autocorrelations. This table shows its
+false positive rate for different assumptions. It should be 5%.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">True autocorrelation</th>
+<th align="right">Timepoints per phase</th>
+<th align="right">Assuming none</th>
+<th align="right">Assuming the true value</th>
+<th align="right">Using the participant’s own estimate</th>
+<th align="right">Using the pooled estimate</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">5</td>
+<td align="right">6%</td>
+<td align="right">6%</td>
+<td align="right">10%</td>
+<td align="right">7%</td>
+</tr>
+<tr class="even">
+<td align="right">0</td>
+<td align="right">10</td>
+<td align="right">5%</td>
+<td align="right">5%</td>
+<td align="right">8%</td>
+<td align="right">6%</td>
+</tr>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">5%</td>
+<td align="right">5%</td>
+<td align="right">6%</td>
+<td align="right">5%</td>
+</tr>
+<tr class="even">
+<td align="right">0.2</td>
+<td align="right">5</td>
+<td align="right">10%</td>
+<td align="right">5%</td>
+<td align="right">12%</td>
+<td align="right">7%</td>
+</tr>
+<tr class="odd">
+<td align="right">0.2</td>
+<td align="right">10</td>
+<td align="right">10%</td>
+<td align="right">5%</td>
+<td align="right">8%</td>
+<td align="right">6%</td>
+</tr>
+<tr class="even">
+<td align="right">0.2</td>
+<td align="right">20</td>
+<td align="right">11%</td>
+<td align="right">6%</td>
+<td align="right">6%</td>
+<td align="right">6%</td>
+</tr>
+<tr class="odd">
+<td align="right">0.4</td>
+<td align="right">5</td>
+<td align="right">15%</td>
+<td align="right">5%</td>
+<td align="right">13%</td>
+<td align="right">7%</td>
+</tr>
+<tr class="even">
+<td align="right">0.4</td>
+<td align="right">10</td>
+<td align="right">19%</td>
+<td align="right">6%</td>
+<td align="right">10%</td>
+<td align="right">7%</td>
+</tr>
+<tr class="odd">
+<td align="right">0.4</td>
+<td align="right">20</td>
+<td align="right">19%</td>
+<td align="right">5%</td>
+<td align="right">6%</td>
+<td align="right">5%</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">5</td>
+<td align="right">25%</td>
+<td align="right">4%</td>
+<td align="right">14%</td>
+<td align="right">7%</td>
+</tr>
+<tr class="odd">
+<td align="right">0.6</td>
+<td align="right">10</td>
+<td align="right">28%</td>
+<td align="right">5%</td>
+<td align="right">11%</td>
+<td align="right">5%</td>
+</tr>
+<tr class="even">
+<td align="right">0.6</td>
+<td align="right">20</td>
+<td align="right">28%</td>
+<td align="right">5%</td>
+<td align="right">7%</td>
+<td align="right">6%</td>
+</tr>
+</tbody>
+</table>
+<p>Results are correct if the assumed value is correct. Using a
+participant’s own estimate is unreliable with fewer than about 20
+timepoints per phase. The pooled estimate works much better, provided
+that participants have a similar autocorrelation, as they did in this
+simulation.</p>
+<p>The recommended approach is therefore:</p>
+<ol style="list-style-type: decimal">
+<li>Estimate autocorrelation with <code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code>,
+and consider its confidence interval, which was itself too narrow with 5
+timepoints per phase and strong autocorrelation.</li>
+<li>Report each participant’s tipping point from
+<code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code>, i.e., the lowest autocorrelation at
+which the result is no longer significant.</li>
+<li>Be cautious about results whose tipping point is within the
+plausible range for your measure.</li>
+<li>Put more weight on the meta-analysis than on participants’
+<em>p</em> values.</li>
+</ol>
+<p>Autocorrelation also makes Hedges’ g too large, because scores within
+a short phase then vary less than they would over a longer time. With an
+autocorrelation of 0.6 and 5 timepoints per phase, a true effect of 1.5
+was estimated as 1.95 on average when autocorrelation was ignored. The
+meta-analysis uses the uncorrected values, so this applies to its pooled
+effect too.</p>
+<p>These methods assume that measurements are evenly spaced, and that
+autocorrelation follows a first order autoregressive process. A trend
+within phases also appears as autocorrelation.</p>
+</div>
+<div class="section level3">
+<h3 id="when-to-use-another-package">When to use another package<a class="anchor" aria-label="anchor" href="#when-to-use-another-package"></a>
+</h3>
+<p>If autocorrelation is a central concern, or if there are trends, use
+a model that estimates these together with the variation between
+participants. The <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a>
+package does this with multilevel models. Its effect sizes are also
+designed to be comparable with those of group designs, unlike the
+Hedges’ g in this package. It needs several participants, and more
+decisions about the model.</p>
+<p>When you design a study, leaving more time between measurements can
+reduce autocorrelation. You can use the <code>autocorrelation</code>
+argument of <code><a href="../reference/simulate_data.html">simulate_data()</a></code> to check how your design would
+be affected.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="effect-sizes-for-each-participant">Effect sizes for each participant<a class="anchor" aria-label="anchor" href="#effect-sizes-for-each-participant"></a>

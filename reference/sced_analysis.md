@@ -94,6 +94,15 @@ A tibble with one row per participant and the following columns.
   interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence
   intervals.
 
+- autocorrelation:
+
+  Estimated correlation between the errors of adjacent measurements,
+  corrected for bias in short phases and limited to the range from -.95
+  to .95. This is very imprecise for one participant, so interpret the
+  pooled estimate of
+  [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+  instead. `NA` if scores do not vary within phases.
+
 - p:
 
   Two-sided *p* value from a Monte Carlo permutation test of the
@@ -139,7 +148,10 @@ are independent of one another. Repeated measurements of one person are
 often autocorrelated. Positive autocorrelation makes *p* values too
 small and intervals too narrow; see
 [`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md)
-for how large this effect can be.
+for how large this effect can be. Use
+[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+to check how strong autocorrelation would have to be to change each
+participant's result.
 
 ## References
 
@@ -166,7 +178,7 @@ to combine participants.
 # \donttest{
 results <- sced_analysis(data = simulated_data)
 round_df(results, 2)
-#> # A tibble: 6 × 22
+#> # A tibble: 6 × 23
 #>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A
 #>         <dbl> <dbl> <dbl>       <dbl>       <dbl> <lgl>                    <dbl>
 #> 1           1    10    20        0.53        1.2  NA                       -0.58
@@ -176,10 +188,11 @@ round_df(results, 2)
 #> 5           5    20    10        1.68        0.47 NA                        0.17
 #> 6           6    20    10        0.52        0.61 NA                        0.05
 #> # ℹ abbreviated name: ¹​deviation_A_likely_outlier
-#> # ℹ 15 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
-#> #   trend_B <dbl>, trend_B_ci_lwr <dbl>, trend_B_ci_upr <dbl>, p <dbl>,
-#> #   median_difference <dbl>, ruscios_A <dbl>, ruscios_A_se <dbl>,
-#> #   ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>, hedges_g <dbl>,
-#> #   hedges_g_se <dbl>, hedges_g_ci_lwr <dbl>, hedges_g_ci_upr <dbl>
+#> # ℹ 16 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
+#> #   trend_B <dbl>, trend_B_ci_lwr <dbl>, trend_B_ci_upr <dbl>,
+#> #   autocorrelation <dbl>, p <dbl>, median_difference <dbl>, ruscios_A <dbl>,
+#> #   ruscios_A_se <dbl>, ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>,
+#> #   hedges_g <dbl>, hedges_g_se <dbl>, hedges_g_ci_lwr <dbl>,
+#> #   hedges_g_ci_upr <dbl>
 # }
 ```

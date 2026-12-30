@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">SCED</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,14 @@
       <small>Source: <a href="https://github.com/ianhussey/SCED/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="sced-040">SCED 0.4.0<a class="anchor" aria-label="anchor" href="#sced-040"></a></h2>
+<ul><li>New function <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> recalculates each participant’s <em>p</em> value and Hedges’ g under a range of assumed autocorrelations, and returns how strong autocorrelation would have to be for the result to no longer be significant.</li>
+<li>New function <code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code> estimates autocorrelation, pooled across participants.</li>
+<li>
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returns a new column, <code>autocorrelation</code>, with the estimate for each participant. Its other results are unchanged.</li>
+<li>The documentation now covers how to check for autocorrelation, and when to use the scdhlm package instead.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="sced-030">SCED 0.3.0<a class="anchor" aria-label="anchor" href="#sced-030"></a></h2>
 <p>This version changes some results. Report which version you used.</p>

@@ -52,6 +52,8 @@ for the reasoning behind the methods and their limits.
 | [`sced_plot()`](https://ianhussey.github.io/SCED/reference/sced_plot.md) | Plot each participant’s scores, with medians and trends for each phase |
 | [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md) | For each participant: permutation test, median difference, Ruscio’s A, Hedges’ g, and baseline trend and variability |
 | [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md) | Random effects meta-analysis of Hedges’ g across participants |
+| [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md) | Estimate autocorrelation, pooled across participants |
+| [`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md) | Check how strong autocorrelation would have to be to change each participant’s result |
 | [`power_meta()`](https://ianhussey.github.io/SCED/reference/power_meta.md) | Approximate power of the meta-analysis |
 | [`simulate_data()`](https://ianhussey.github.io/SCED/reference/simulate_data.md) | Simulate data to try out an analysis |
 | [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md) | Ruscio’s A and its bootstrapped interval, for one participant |
@@ -59,8 +61,12 @@ for the reasoning behind the methods and their limits.
 
 **The tests and intervals assume that measurements within a phase are
 independent.** Repeated measurements of one person are often
-autocorrelated, which makes *p* values too small. See [analytic
+autocorrelated, which makes *p* values too small. Use
+[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+to check how much your results depend on this, and see [analytic
 choices](https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation).
+To model autocorrelation, trends, and variation between participants
+together, use the [scdhlm](https://jepusto.github.io/scdhlm/) package.
 
 ## Upgrading
 

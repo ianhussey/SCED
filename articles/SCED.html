@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">SCED</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -304,13 +304,99 @@ trends.</p>
 baseline without a significant trend is not evidence that there was no
 trend.</p>
 </div>
+<div class="section level3">
+<h3 id="check-for-autocorrelation">Check for autocorrelation<a class="anchor" aria-label="anchor" href="#check-for-autocorrelation"></a>
+</h3>
+<p>The <em>p</em> values and intervals above assume that measurements
+are independent of one another. Measurements of one person are often
+positively autocorrelated, i.e., more similar the closer together they
+are, which makes <em>p</em> values too small.</p>
+<p><code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code> estimates this, pooled across
+participants. An estimate of 0 means that adjacent measurements are no
+more similar than others in the same phase.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_autocorrelation.html">sced_autocorrelation</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">##   participants autocorrelation autocorrelation_ci_lwr autocorrelation_ci_upr</span></span>
+<span><span class="co">##          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>            6          0.019<span style="text-decoration: underline;">6</span>                 -<span style="color: #BB0000;">0.174</span>                  0.213</span></span></code></pre>
+<p>Even the pooled estimate is often imprecise.
+<code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> therefore shows how strong
+autocorrelation would have to be for each participant’s result to no
+longer be significant.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_sensitivity.html">sced_sensitivity</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
+<span><span class="va">sensitivity</span><span class="op">$</span><span class="va">tipping_points</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 2</span></span></span>
+<span><span class="co">##   Participant tipping_point</span></span>
+<span><span class="co">##         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>           1          0.27</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span>           2          0.71</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span>           3          0.46</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span>           4          0.37</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span>           5          0.52</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span>           6          0.74</span></span></code></pre>
+<p>Participant 1’s result would no longer be significant if
+autocorrelation were 0.27 or higher, so it is less robust than
+participant 6’s, for whom this is 0.74. The <em>p</em> values, effect
+sizes and intervals under each assumption are in
+<code>sensitivity$results</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sensitivity</span><span class="op">$</span><span class="va">results</span>, <span class="va">Participant</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Autocorrelation"</span>, <span class="st">"p"</span>, <span class="st">"Hedges' g"</span>, <span class="st">"Lower"</span>, <span class="st">"Upper"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">Participant</th>
+<th align="right">Autocorrelation</th>
+<th align="right">p</th>
+<th align="right">Hedges’ g</th>
+<th align="right">Lower</th>
+<th align="right">Upper</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">0.0</td>
+<td align="right">0.01</td>
+<td align="right">1.04</td>
+<td align="right">0.25</td>
+<td align="right">1.86</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="right">0.2</td>
+<td align="right">0.03</td>
+<td align="right">1.01</td>
+<td align="right">0.09</td>
+<td align="right">1.96</td>
+</tr>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">0.4</td>
+<td align="right">0.11</td>
+<td align="right">0.86</td>
+<td align="right">-0.20</td>
+<td align="right">1.95</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="right">0.6</td>
+<td align="right">0.32</td>
+<td align="right">0.59</td>
+<td align="right">-0.58</td>
+<td align="right">1.78</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 <div class="section level2">
 <h2 id="meta-analyse-across-participants">Meta-analyse across participants<a class="anchor" aria-label="anchor" href="#meta-analyse-across-participants"></a>
 </h2>
 <p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> fits a random effects meta-analysis
 to the Hedges’ g values, and returns text that reports the results.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>Meta analysis: N = 6, unstandardized effect size (median
@@ -325,12 +411,12 @@ new participant, so it is wider when effects differ between
 participants.</p>
 <p>The fitted model can be passed to metafor’s functions, e.g., to draw
 a forest plot.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span>,</span>
 <span>                xlab <span class="op">=</span> <span class="st">"Hedges' g"</span>,</span>
 <span>                addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="SCED_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="SCED_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="672"></p>
 <p>The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
 bootstrapped intervals that <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returns.</p>
@@ -339,11 +425,11 @@ bootstrapped intervals that <code><a href="../reference/sced_analysis.html">sced
 </h3>
 <p>You can check whether conclusions depend on participants with a
 baseline trend:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span>, baseline_trend_exclusion_criterion <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">$</span><span class="va">meta_effect_size</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Meta analysis: N = 5, unstandardized effect size (median median-difference) = 2.15, median Ruscio's A = 0.92, Hedges' g = 1.81, 95% CI [1.28, 2.33], 95% PI [1.28, 2.33], p = .0007"</span></span></code></pre>
 <p>Or on participants whose baseline was unusually variable:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_outliers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span>, assess_deviation_outliers <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">results_outliers</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"deviation_A"</span>, <span class="st">"deviation_A_likely_outlier"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
@@ -355,7 +441,7 @@ baseline trend:</p>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span>           4       0.786 FALSE                     </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span>           5       1.68  TRUE                      </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">6</span>           6       0.519 FALSE</span></span></code></pre>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results_outliers</span>, baseline_variance_exclude_outliers <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">meta_effect_size</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "Meta analysis: N = 5, unstandardized effect size (median median-difference) = 1.81, median Ruscio's A = 0.89, Hedges' g = 1.59, 95% CI [0.99, 2.19], 95% PI [0.73, 2.45], p = .0018"</span></span></code></pre>
 <p>Choose exclusion criteria before looking at the results, and report
@@ -369,7 +455,7 @@ the analysis with all participants too.</p>
 meta-analysis. <code>tau2</code> is the variance of true effects between
 participants, on the same scale as the tau<sup>2</sup> that
 <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> reports.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/power_meta.html">power_meta</a></span><span class="op">(</span>yi <span class="op">=</span> <span class="fl">1</span>,       <span class="co"># mean Hedges' g to detect</span></span>
 <span>           ni <span class="op">=</span> <span class="fl">15</span>,      <span class="co"># data points per phase</span></span>
 <span>           k <span class="op">=</span> <span class="fl">6</span>,        <span class="co"># participants</span></span>
@@ -380,7 +466,7 @@ participants, on the same scale as the tau<sup>2</sup> that
 heterogeneity instead: 0.33 is small, 1 is moderate, and 3 is large.</p>
 <p><code><a href="../reference/simulate_data.html">simulate_data()</a></code> creates data that you can use to try out
 an analysis before you collect or look at the real data.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/simulate_data.html">simulate_data</a></span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">2</span>, timepoints_a <span class="op">=</span> <span class="fl">10</span>, timepoints_b <span class="op">=</span> <span class="fl">10</span>, cohens_d <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 40 × 4</span></span></span>
