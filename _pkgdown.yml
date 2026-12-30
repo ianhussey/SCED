@@ -1,0 +1,38 @@
+url: https://ianhussey.github.io/SCED/
+
+template:
+  bootstrap: 5
+
+home:
+  title: Analyse A-B Single Case Experimental Designs in R
+
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+    right: [search, github]
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - analytic-choices
+
+reference:
+- title: Analysis
+  desc: The main workflow, from data to meta-analysis
+  contents:
+  - sced_plot
+  - sced_analysis
+  - sced_meta_analysis
+- title: Effect size
+  contents:
+  - ruscios_A_boot
+- title: Planning and example data
+  contents:
+  - power_meta
+  - simulate_data
+  - simulated_data
+- title: Formatting
+  contents:
+  - format_pval_better
+  - round_df

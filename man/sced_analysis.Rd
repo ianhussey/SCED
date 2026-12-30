@@ -2,55 +2,64 @@
 % Please edit documentation in R/sced_analysis.r
 \name{sced_analysis}
 \alias{sced_analysis}
-\title{Analyse data}
+\title{Analyse each participant's data}
 \usage{
 sced_analysis(
   data,
   n_boots = 2000,
   invert_effect_sizes = FALSE,
   adjust_probability_ceiling = FALSE,
-  assess_deviation_outliers = FALSE
+  assess_deviation_outliers = FALSE,
+  seed = 1
 )
 }
 \arguments{
-\item{data}{Experiment data. This must contain columns named "Participant", "Timepoint" (integer), "Score" (numeric; your DV), and "Condition" (must include only "A" and "B" as a string or factor). See the included simulated_data dataset for an example using \code{View(simulated_data)}.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
-\item{n_boots}{number of bootstrapped resamples for Hedges' g and Ruscio's A. N for p value permutation is n_boots*10.}
+\item{n_boots}{Number of bootstrapped resamples for Hedges' g and Ruscio's A. The permutation test uses \code{10 * n_boots} permutations.}
 
-\item{invert_effect_sizes}{Effect sizes are reported assuming that scores in timepoint B are expected to be higher than timepoint A (i.e., that the intervention causes scores to increase). If invert_effect_sizes == TRUE then effect sizes are inverted, e.g., if the intervention is expected to causes scores to decrease.}
+\item{invert_effect_sizes}{By default, positive effects mean that scores are higher in phase B than in phase A. Set this to \code{TRUE} if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to \code{median_difference}, \code{ruscios_A}, and \code{hedges_g}. It does not affect the trends.}
 
-\item{adjust_probability_ceiling}{Should Ruscio's A estimates of 0 and 1 be adjusted so that they can be converted to finite odds ratios? This is done by rescoring a single data point as being was inferior to a single second data point between the conditions. I.e., it uses the best granularity allowed by the data, as more data points will result in a more extreme possible values of A.}
+\item{adjust_probability_ceiling}{Deprecated, and has no effect.}
 
-\item{assess_deviation_outliers}{By default, a meta analysis of deviations at baseline is run in order to detect outliers. SCED analysts often argue that you should start with a stable baseline. This represents an attempt to quantify what counts as stable vs not by comparing baseline variation between participants. However, the code may throw an error here if any participant's variation is extremely low. If so, you can simply not run this analysis by setting this parameter to FALSE.}
+\item{assess_deviation_outliers}{If \code{TRUE}, flag participants whose baseline is unusually variable relative to that of the other participants. See \code{deviation_A_likely_outlier} below.}
+
+\item{seed}{Seed for the permutations and bootstraps, so that results are reproducible. Your session's random number generator is left as it was. Use \code{NULL} to use the session's generator.}
 }
 \value{
-n_A Number of data points in phase A
-
-n_B Number of data points in phase B
-
-deviation_A Median Absolute Deviation of data points in phase A
-
-deviation_B Median Absolute Deviation of data points in phase B
-
-deviation_A_likely_outlier It can be useful to know if a participant demonstrates poorer consistency within the baseline phase (phase A). There is a tradition within the visual analysis of SCED data to exclude participants who demonstrate such low 'consistency'. In addition to this, the meta analysis of the unstandardized effect size between participants (i.e., the calculation of the median median-difference between phases) tacitly relies on equal variances between participants. Although, it should be noted that both standardized effect sizes (Ruscio's A and Hedges' g) do \emph{not} rely on the assumption of equal variance between participants (indeed, this is one of the rationales for standardization), and so no exclusions based on baseline consistency are necessary for the correct interpretation of them. In order to highlight outliers, this package relies on between subject meta analysis of median absolute deviations of the data in phase A. The metafor package's influence.rma.uni() function is used to conduct leave one out analyses. Four separate metrics that can indicate whether a participant are calculated, and if one or more flag the participant as a potential outlier this variable is returned with a star ("*"). See the metafor package's documentation for more details. This variable should not be used to thoughtlessly exclude participants, but should be combined with insepction of the SCED plot and best judgement. Sensitivity analyses run with and wihtout any outliers can also be useful.
-
-trend_A ordinal regression slope between the phase A data points by timepoint. Treats the timepoints as ordinally spaced integers (e.g., rather than modelling them as dates). Can be used to exclude participants from consideration in meta analysis, e.g., on the basis that differences between phases can be difficult to interpret if improvement trends are observed in phase A. Sensitivity analyses can be conducted by excluding participants with phase A trends greater than a given absolute value (e.g., +/-0.3).
-
-trend_B ordinal regression slope between the phase B data points by timepoint. Can indicate ongoing improvement in phase B.
-
-p Hypothesis test p value via permutation test assessing the differences in scores between the two phases. Calculated via Monte-Carlo simulation (10000 runs) rather than brute force.
-
-median_difference Difference in scores between the median values in the two phases. Because Ruscio's A effect size is probability based (see below) it can suffer from ceiling effects. I.e., when all timepoints in phase B are larger than all timepoints in phase A, Ruscio's A cannot distinguish futher between large and very large effect sizes. It can therefore be useful to report the unstandardized effect size as well as the standardized effect sizes.
-
-ruscios_A Differences in scores between the two phases using Ruscio's A (Ruscio, 2008). The probability that a randomly selected timepoint in phase B is larger than a randomly selected timepoint in phase A. Ranges from 0 to 1, where 0.5 is equal chance. Highly similar to Area Under the Curve (AUC)/the Common Language Effect Size (CLES)/and the probability of superiority. A Cohen's d of 1.5 corrisponds to an A of 0.85.
-
-hedges_g Differences in scores between the two phases using Hedge's g effect size via bootstrapping, a version of Cohen's d that is bias corrected for small sample sizes. Identical range, interpretation and cutoffs as Cohen's d. Included here for familiarity: it's parametric assumtions (equal variances) and sensitivity to equal number of timepoints in A and B make it somewhat unrobust in many SCED contexts. In order to relax the assumption of normality a bootstrapped implemenation is employed.
+A tibble with one row per participant and the following columns.
+\describe{
+\item{Participant}{Participant identifier.}
+\item{n_A, n_B}{Number of data points in each phase.}
+\item{deviation_A, deviation_B}{Median absolute deviation of the scores in each phase, scaled to be comparable with a standard deviation (\code{\link[stats:mad]{stats::mad()}}).}
+\item{deviation_A_likely_outlier}{\code{TRUE} if the participant's baseline is unusually variable, or \code{NA} if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of \code{\link[metafor:influence.rma.uni]{metafor::influence.rma.uni()}}. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
+\item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within each phase. This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The \verb{_ci_lwr} and \verb{_ci_upr} columns are 95\% confidence intervals.}
+\item{p}{Two-sided \emph{p} value from a Monte Carlo permutation test of the difference in mean scores between phases. \code{NA} if all scores are identical.}
+\item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
+\item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. See \code{\link[=ruscios_A_boot]{ruscios_A_boot()}} for its standard error and interval.}
+\item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The \verb{_se} column is its bootstrapped standard error and \verb{_ci_lwr} and \verb{_ci_upr} its 95\% bias corrected and accelerated bootstrapped interval (\code{\link[bootES:bootES]{bootES::bootES()}}). Returned as 0 with no interval if all scores are identical, and as \code{NA} if scores do not vary within either phase but differ between them.}
+}
 }
 \description{
-Analyse data from an AB design SCED experiment using non-parametric frequentist tests
+Calculates a permutation test, effect sizes, and descriptive statistics for each participant in an A-B
+Single Case Experimental Design.
+}
+\details{
+All inferential statistics assume that the data points within a phase are independent of one another. Repeated
+measurements of one person are often autocorrelated. Positive autocorrelation makes \emph{p} values too small and
+intervals too narrow; see \code{vignette("analytic-choices")} for how large this effect can be.
 }
 \examples{
-\dontrun{
-sced_results <- sced_analysis(data = simulated_data)
+\donttest{
+results <- sced_analysis(data = simulated_data)
+round_df(results, 2)
 }
+}
+\references{
+Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \emph{Statistical Applications in Genetics and Molecular Biology, 9}(1). \doi{10.2202/1544-6115.1585}
+
+Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
+}
+\seealso{
+\code{\link[=sced_plot]{sced_plot()}} to plot the data and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants.
 }

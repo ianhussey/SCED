@@ -2,20 +2,21 @@
 % Please edit documentation in R/round_df.r
 \name{round_df}
 \alias{round_df}
-\title{round_df}
+\title{Round all numeric columns of a data frame}
 \usage{
 round_df(df, digits = 3)
 }
 \arguments{
-\item{df}{Dataframe to be rounded.}
+\item{df}{Data frame to be rounded.}
 
 \item{digits}{Number of decimal places to round to.}
 }
+\value{
+The data frame, with rounded numeric columns.
+}
 \description{
-This function rounds all numeric variables in a dataframe to the desired number of places. Non-numeric variables will be ignored.
+Halves are rounded up, unlike in base R's \code{\link[=round]{round()}}. Columns that are not numeric are left as they are.
 }
 \examples{
-\dontrun{
-round_df(my_data, digits = 2)
-}
+round_df(data.frame(id = "a", x = 0.125), digits = 2)
 }

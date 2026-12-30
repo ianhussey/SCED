@@ -2,44 +2,71 @@
 % Please edit documentation in R/sced_meta_analysis.r
 \name{sced_meta_analysis}
 \alias{sced_meta_analysis}
-\title{Meta analyse standardized effect sizes across single cases}
+\title{Meta-analyse Hedges' g across participants}
 \usage{
 sced_meta_analysis(
   results,
   baseline_trend_exclusion_criterion = NULL,
-  baseline_variance_exclude_outliers = FALSE
+  baseline_variance_exclude_outliers = FALSE,
+  variance = c("analytic", "bootstrap"),
+  test = c("knha", "z")
 )
 }
 \arguments{
-\item{results}{Output of sced_analysis().}
+\item{results}{Output of \code{\link[=sced_analysis]{sced_analysis()}}.}
 
-\item{baseline_trend_exclusion_criterion}{If set to a numeric value, cases with a baseline trend (ie standardized beta OLS regression value for the timepoint A scores) with an absolute value greater than this numeric value will be excluded from the meta analysis.}
+\item{baseline_trend_exclusion_criterion}{If a number, participants whose baseline trend (\code{trend_A}) has an absolute value greater than this are excluded. Useful for sensitivity analyses.}
 
-\item{baseline_variance_exclude_outliers}{If TRUE, participants whose variance at baseline is flagged as an outlier by the sced_analysis() function are excluded from the meta-analysis. Useful for sensitivity analysis, for excluding participants from whom a stable baseline was not established relative to other participants.}
+\item{baseline_variance_exclude_outliers}{If \code{TRUE}, participants whose baseline was flagged as unusually variable are excluded. Requires that \code{sced_analysis()} was run with \code{assess_deviation_outliers = TRUE}. Useful for sensitivity analyses.}
+
+\item{variance}{Which sampling variances to use. \code{"analytic"} uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. \code{"bootstrap"} uses the bootstrapped standard errors, as versions before 0.3.0 did, and underestimates large effects when phases are short.}
+
+\item{test}{How to calculate the confidence interval and \emph{p} value. \code{"knha"} uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. \code{"z"} uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.}
+}
+\value{
+A list with the following elements.
+\describe{
+\item{data}{The rows of \code{results} that remain after any exclusions.}
+\item{median_median_difference_unstandardized_effect_size}{Median across participants of the difference in medians between phases.}
+\item{median_ruscios_A}{Median across participants of Ruscio's A.}
+\item{model_fit}{The fitted model, which can be passed to metafor's functions, such as \code{\link[metafor:forest]{metafor::forest()}}.}
+\item{meta_analysed_standardized_effect_size}{Data frame with the pooled Hedges' g (\code{pred}), its standard error, its 95\% confidence interval (\code{ci.lb}, \code{ci.ub}), and its 95\% prediction interval (\code{pi.lb}, \code{pi.ub}).}
+\item{meta_effect_size}{Text that reports the effect size.}
+\item{meta_heterogeneity}{Text that reports the heterogeneity between participants.}
+}
 }
 \description{
-Meta analyse the standardized effect sizes (Ruscio's A or Hedges' g) provided by sced_analyse.
-Uses the metafor package under the hood.
-Please note that the CIs reported in the meta analysis may differ from those reported by sced_analyse(), as the meta analysis uses the standard error for estimation rather than the empirical CIs, which can be asymmetric. When combined with the next point below, this means that the CIs in the meta analysis can be < 0 or > 1, outside the bounds of the observable values for Ruscio's A. If the meta analysed effect size intervals are < 0 or > 1 they can be reported as 0 or 1 instead.
-Meta analysis is done via a maximum likelihood random effects model using a gaussian link function.
+Fits a random effects meta-analysis to the Hedges' g effect sizes provided by \code{\link[=sced_analysis]{sced_analysis()}}, treating each
+participant as a study.
+}
+\details{
+The model is fitted by restricted maximum likelihood with \code{\link[metafor:rma.uni]{metafor::rma.uni()}}. Its defaults were chosen for the
+small numbers of participants and data points that are typical of Single Case Experimental Designs. The
+simulations behind them are described in \code{vignette("analytic-choices")}.
+
+Ruscio's A is not meta-analysed. Its values pile up at the boundary of 1, where its sampling variance is estimated
+as zero, and simulations have found that the available workarounds do not have acceptable bias and coverage. The
+median A across participants is returned as a descriptive statistic instead.
 }
 \examples{
-\dontrun{
-sced_results <- sced_analysis(data = simulated_data)
+\donttest{
+results <- sced_analysis(data = simulated_data)
+meta <- sced_meta_analysis(results = results)
 
-# fit meta
-sced_meta_fit <- sced_meta_analysis(results = sced_results)
-
-# return results
-sced_meta_fit$meta_effect_size
-sced_meta_fit$meta_heterogeneity
+meta$meta_effect_size
+meta$meta_heterogeneity
 
 # forest plot
-metafor::forest(sced_meta_fit$model_fit,
-                xlab = "Standardized Mean Difference",
-                digits = 2,
-                addcred = TRUE,
-                refline = 0,
-                header = c("Participant", "SMD [95\% CI]"))
+metafor::forest(meta$model_fit,
+                xlab = "Hedges' g",
+                addpred = TRUE,
+                header = c("Participant", "Hedges' g [95\% CI]"))
 }
+}
+\references{
+Hedges, L. V. (1982). Estimation of effect size from a series of independent experiments. \emph{Psychological Bulletin, 92}(2), 490-499. \doi{10.1037/0033-2909.92.2.490}
+
+Knapp, G., & Hartung, J. (2003). Improved tests for a random effects meta-regression with a single covariate. \emph{Statistics in Medicine, 22}(17), 2693-2710. \doi{10.1002/sim.1482}
+
+Viechtbauer, W. (2010). Conducting meta-analyses in R with the metafor package. \emph{Journal of Statistical Software, 36}(3), 1-48. \doi{10.18637/jss.v036.i03}
 }

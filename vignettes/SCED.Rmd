@@ -1,0 +1,144 @@
+---
+title: "Analysing A-B Single Case Experimental Designs with SCED"
+author: "Ian Hussey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Analysing A-B Single Case Experimental Designs with SCED}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r include=FALSE}
+knitr::opts_chunk$set(message = FALSE, dpi = 96)
+```
+
+This vignette works through an analysis from raw data to a meta-analysis. For the reasoning behind the methods, and their limits, see `vignette("analytic-choices")`.
+
+```{r}
+library(SCED)
+```
+
+# Format your data
+
+Data must have one row per participant per timepoint, with these four columns:
+
+- `Participant`: an identifier.
+- `Timepoint`: a number that orders the measurements within a participant.
+- `Score`: the dependent variable, as a number.
+- `Condition`: "A" before the intervention and "B" after it.
+
+The package includes an example dataset, `simulated_data`.
+
+```{r}
+head(simulated_data)
+```
+
+If your data is in a .csv file, load it with `read.csv()` and rename its columns to match.
+
+# Plot each participant
+
+Vertical dotted lines mark the start of the intervention, dashed lines are the median of each phase, and straight solid lines are the linear trend within each phase.
+
+```{r fig.height=9, fig.width=6}
+sced_plot(simulated_data)
+```
+
+The plot is a ggplot object, so you can change it further, e.g., with `sced_plot(simulated_data) + ggplot2::ylab("Symptom severity")`.
+
+# Analyse each participant
+
+```{r}
+results <- sced_analysis(simulated_data)
+```
+
+This returns one row per participant. The main results are the *p* value of a permutation test, and three effect sizes.
+
+```{r}
+results[c("Participant", "p", "median_difference",
+          "ruscios_A", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
+          "hedges_g", "hedges_g_ci_lwr", "hedges_g_ci_upr")] |>
+  transform(p = format_pval_better(p)) |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "p", "Median difference",
+                             "Ruscio's A", "Lower", "Upper", "Hedges' g", "Lower", "Upper"))
+```
+
+For participant 2, for example, the median score was `r round(results$median_difference[2], 2)` points higher in phase B than in phase A. There was a `r round(100 * results$ruscios_A[2])`% chance that a randomly selected score from phase B was higher than one from phase A. The *p* value was `r sub("^= ", "", format_pval_better(results$p[2]))`.
+
+If your intervention is meant to decrease scores, use `sced_analysis(data, invert_effect_sizes = TRUE)`, so that positive effects mean improvement.
+
+## Check the baselines
+
+Differences between phases are difficult to interpret if scores were already changing during the baseline. The `trend_A` column is the slope of the ranked scores on time. Values near 1 or -1 are strong trends.
+
+```{r}
+results[c("Participant", "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "deviation_A")] |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Baseline trend", "Lower", "Upper",
+                             "Baseline median absolute deviation"))
+```
+
+Intervals on trends are wide when there are few timepoints, so a baseline without a significant trend is not evidence that there was no trend.
+
+# Meta-analyse across participants
+
+`sced_meta_analysis()` fits a random effects meta-analysis to the Hedges' g values, and returns text that reports the results.
+
+```{r}
+meta <- sced_meta_analysis(results)
+```
+
+- `r meta$meta_effect_size`
+- `r meta$meta_heterogeneity`
+
+The confidence interval (CI) is for the mean effect across participants. The prediction interval (PI) is for the true effect in a new participant, so it is wider when effects differ between participants.
+
+The fitted model can be passed to metafor's functions, e.g., to draw a forest plot.
+
+```{r fig.height=4.5, fig.width=7}
+metafor::forest(meta$model_fit,
+                xlab = "Hedges' g",
+                addpred = TRUE,
+                header = c("Participant", "Hedges' g [95% CI]"))
+```
+
+The participants' intervals in the forest plot come from the meta-analysis's sampling variances, so they differ somewhat from the bootstrapped intervals that `sced_analysis()` returns.
+
+## Sensitivity analyses
+
+You can check whether conclusions depend on participants with a baseline trend:
+
+```{r}
+sced_meta_analysis(results, baseline_trend_exclusion_criterion = 0.5)$meta_effect_size
+```
+
+Or on participants whose baseline was unusually variable:
+
+```{r}
+results_outliers <- sced_analysis(simulated_data, assess_deviation_outliers = TRUE)
+results_outliers[c("Participant", "deviation_A", "deviation_A_likely_outlier")]
+
+sced_meta_analysis(results_outliers, baseline_variance_exclude_outliers = TRUE)$meta_effect_size
+```
+
+Choose exclusion criteria before looking at the results, and report the analysis with all participants too.
+
+# Plan a study
+
+`power_meta()` approximates the power of the meta-analysis. `tau2` is the variance of true effects between participants, on the same scale as the tau^2^ that `sced_meta_analysis()` reports.
+
+```{r}
+power_meta(yi = 1,       # mean Hedges' g to detect
+           ni = 15,      # data points per phase
+           k = 6,        # participants
+           tau2 = 0.25)  # variance between participants
+```
+
+If you have no estimate of tau^2^, use `heterogeneity_ratio` for conventional levels of heterogeneity instead: 0.33 is small, 1 is moderate, and 3 is large.
+
+`simulate_data()` creates data that you can use to try out an analysis before you collect or look at the real data.
+
+```{r}
+set.seed(42)
+simulate_data(participants = 2, timepoints_a = 10, timepoints_b = 10, cohens_d = 2)
+```

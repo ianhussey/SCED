@@ -1,2 +1,12 @@
 ^doc$
 ^Meta$
+^\.github$
+^\.Rhistory$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^build\.r$
+^communications$
+^simulations$
+^temp$
+^LICENSE\.md$

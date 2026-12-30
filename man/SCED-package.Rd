@@ -4,15 +4,31 @@
 \name{SCED-package}
 \alias{SCED}
 \alias{SCED-package}
-\title{Analyse and plot data from AB Single Case Design Experiments}
+\title{SCED: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs}
 \description{
-Analyses are conduced using non-parametric permutation tests and effect sizes
+Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscio's (2008) A \doi{10.1037/1082-989X.13.1.19}, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges' g. Effects can be combined across participants with a random effects meta-analysis.
 }
 \details{
-Use \code{\link{sced_plot}} to plot data. Use \code{\link{sced_analysis}} to analyse it.
-The formatting of the data frame (including variable names and condition designators) that must be passed to each of the above can be found in the included dataset \code{\link{simulated_data}}. Run View(simulated_data) to see this.
+Use \code{\link[=sced_plot]{sced_plot()}} to plot data, \code{\link[=sced_analysis]{sced_analysis()}} to analyse each participant, and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to
+combine participants. The included dataset \link{simulated_data} shows the format that data must be in.
+See \code{vignette("SCED")} for a worked example.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/ianhussey/SCED}
+  \item \url{https://ianhussey.github.io/SCED/}
+  \item Report bugs at \url{https://github.com/ianhussey/SCED/issues}
+}
+
 }
 \author{
 \strong{Maintainer}: Ian Hussey \email{ian.hussey@icloud.com}
 
+Other contributors:
+\itemize{
+  \item John Ruscio (ruscios_A_boot() is adapted from his code) [contributor, copyright holder]
 }
+
+}
+\keyword{internal}

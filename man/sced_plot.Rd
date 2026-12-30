@@ -2,20 +2,24 @@
 % Please edit documentation in R/sced_plot.r
 \name{sced_plot}
 \alias{sced_plot}
-\title{Plot data}
+\title{Plot each participant's data}
 \usage{
 sced_plot(data, show_MAD_interval = FALSE)
 }
 \arguments{
-\item{data}{Experiment data. This must contain columns named "Participant", "Timepoint" (integer), "Score" (numeric; your DV), and "Condition" (must include only "A" and "B" as a string or factor). See the included simulated_data dataset for an example using \code{View(simulated_data)}.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
-\item{show_MAD_interval}{If true, show an interval in the plot that is ±1 median absolute deviation.}
+\item{show_MAD_interval}{If \code{TRUE}, shade the interval of one median absolute deviation either side of each phase's median.}
+}
+\value{
+A ggplot object, which can be modified with ggplot2's functions.
 }
 \description{
-Plot data from an AB design SCED experiment, reordering the participants by the order in which they change from A to B condition.
+Each panel is a participant. Participants are ordered by the timepoint at which phase B starts. Points and solid lines are scores, dashed lines are the median of each phase, straight solid lines are the linear trend within each phase, and vertical dotted lines mark the change of phase.
 }
 \examples{
-\dontrun{
 sced_plot(data = simulated_data)
-}
+
+sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
+  ggplot2::ylab("Symptom severity")
 }
