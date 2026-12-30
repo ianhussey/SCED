@@ -47,15 +47,15 @@ Plot each participant, as above:
 sced_plot(simulated_data)
 ```
 
-Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The grey lines are the intervals of each participant's own change:
+Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The filled points and grey lines are each participant's own change and its interval. Hollow points are their phase B means without the adjustment for time that is explained below:
 
 ```r
 sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
 ```
 
-<p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal, in the area for improvements of more than 1 point, and no interval crosses the diagonal" /></p>
+<p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal. The interval of the mean change does not cross the diagonal, but those of participants 1 and 4 do" /></p>
 
-The participants started the intervention at different times, so `time = "calendar"` adjusts the mean change for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
+The participants started the intervention at different times, so `time = "calendar"` adjusts the mean change, and each participant's, for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
 
 Calculate effect sizes for each participant:
 
@@ -130,7 +130,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.11.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.12.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

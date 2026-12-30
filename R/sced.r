@@ -19,5 +19,6 @@ globalVariables(c(
   "ruscios_A", "ruscios_A_se", "ruscios_A_ci", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
   "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
   "Phase", "change", "n_before", "n_after", "yi", "vi", "median_score", "phase_mad", "intervention_point",
-  "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method"
+  "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method",
+  "change_lwr", "change_upr", "unadjusted_B", "p"
 ))

@@ -27,7 +27,7 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 A list with the following elements.
 \describe{
 \item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
-\item{participants}{Data frame with each participant's change, both as estimated from their data alone (\code{difference}, the difference between phase means) and as estimated by the model (\code{multilevel}), which is pulled towards the mean across participants. If \code{time} is not \code{"none"}, only the second is adjusted for time.}
+\item{participants}{Data frame with each participant's change, in the units of \code{Score}. \code{difference} is the difference between their phase means. \code{adjusted} is their own change with its 95\% confidence interval (\code{adjusted_ci_lwr}, \code{adjusted_ci_upr}), adjusted for time as set by \code{time}, and for autocorrelation. It is \code{NA} if the design cannot separate it from time. \code{multilevel} is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
 \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
@@ -71,6 +71,25 @@ participants, and a \emph{t} distribution with one degree of freedom fewer than 
 
 With few participants, this standard deviation is estimated poorly, so treat the interval as a rough guide. It is
 sometimes estimated as almost zero, and the interval is then too narrow.
+}
+
+\section{Each participant's change}{
+
+There are two estimates of each participant's change, besides the raw difference between their phase means.
+
+\code{adjusted} is their own change, with an interval. It comes from the same kind of model, but each participant's level
+and change are estimated separately, instead of being pulled towards the mean. The change over time, the variability
+of the errors, and the autocorrelation are still assumed to be the same for everyone. Use this one to describe a
+participant. It is what \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} draws. In simulations with 3 to 10 participants and 20 timepoints, the
+intervals contained the true change in 94-97\% of cases. They are too narrow for participants whose scores are much
+more variable than the others' (88-89\%), and too wide for those whose scores are much less variable.
+
+\code{multilevel} is pulled towards the mean. It is closer to the truth on average, but further from it for someone who
+differs from the others. In simulations where one of 10 participants did not change, an interval around this
+estimate wrongly excluded zero for that participant about half of the time, so none is given.
+
+Neither has a \emph{p} value, on purpose. Do not count the participants whose intervals exclude zero to judge whether there
+was a change overall. Use \code{effect}, which is about all of them.
 }
 
 \examples{

@@ -82,7 +82,7 @@ ggplot(model$participants, aes(y = factor(Participant))) +
   theme_classic()
 ```
 
-Part of any extreme result is luck, so an estimate that leans towards the other participants is more accurate on average. It is not an unbiased estimate for one person, so do not use it if your question is only about that person.
+Part of any extreme result is luck, so an estimate that leans towards the other participants is more accurate on average. It is not an unbiased estimate for one person, so do not use it if your question is only about that person. For that, there is [another estimate](#one-participants-change).
 
 # Add time
 
@@ -134,10 +134,10 @@ effects |>
 stopifnot(effects$p[1] < .05, effects$p[2] > .05, effects$p[3] > .05, recovery_meta$model_fit$pval < .05)
 ```
 
-A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so their points are above the diagonal. The diamond is the model's estimate, and once it is adjusted for time, its confidence interval (the black line) crosses the diagonal.
+A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so the hollow points, which show their means as they were, are above the diagonal. The filled points and the diamond are adjusted for time. They are scattered around the diagonal, and all of the intervals cross it.
 
-```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants are above the diagonal, but the confidence interval of the time-adjusted mean change crosses it."}
-sced_plot_brinley(recovery, time = "calendar", show_change_interval = FALSE)
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants' unadjusted means are above the diagonal, but their time-adjusted changes are scattered around it, and all intervals cross it."}
+sced_plot_brinley(recovery, time = "calendar")
 ```
 
 Once time is in the model, there is no longer evidence of an effect. This works because at most timepoints, some participants have started the intervention and others have not. If the intervention matters, those who have started should differ from what time alone would lead you to expect.
@@ -151,6 +151,37 @@ This is why the starts must differ. If everyone starts at the same timepoint, no
 If participants took part at different times, as in a nonconcurrent design, they do not share events. Time since joining the study can still matter, e.g., because people recover or get used to the measure. `"linear"` accounts for this if the change is steady. `"calendar"` does if it follows the same course for everyone.
 
 Decide before you look at the results. Adding time makes intervals wider, because part of the difference between phases can no longer be attributed to either cause. That uncertainty is real, and not a reason to leave time out.
+
+# One participant's change
+
+The filled points in the plot above are in the model's `participants`, with their 95% intervals:
+
+```{r}
+sced_multilevel(recovery, time = "calendar")$participants |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Difference in means", "Adjusted", "Lower", "Upper", "Pulled towards the mean"))
+```
+
+`adjusted` is each participant's own change, after taking out the change over time that everyone shares. Participants do not borrow from each other here, except to estimate that shared change, how much scores vary, and their autocorrelation.
+
+Why not use the estimates that are pulled towards the mean, which are more accurate on average? Because they fail for the participant who differs from the others. This table shows how often 95% intervals contained the true change in 250 simulated studies per condition, with 20 timepoints and different starts, and autocorrelations of 0 and 0.4.
+
+| | Difference in means (Welch) | Pulled towards the mean | Adjusted |
+|:---|---:|---:|---:|
+| All participants, scores change over time | 58-70% | 93-100% | 94-97% |
+| One participant does not change, the other 3 do | 61-72% | 96% | 96-98% |
+| One participant does not change, the other 5 do | 57-67% | 81-82% | 93-95% |
+| One participant does not change, the other 9 do | 56-66% | 48-51% | 97% |
+
+With 10 participants, intervals around the estimates that are pulled towards the mean would wrongly show a change for the one person who did not change in about half of studies. `sced_multilevel()` therefore gives intervals only for `adjusted`.
+
+These intervals have limits too:
+
+- **They assume that everyone's scores are equally variable.** When they were not, those of the most variable participants contained the true change in 88-89% of cases, and those of the least variable in 99% or more.
+- **They share one estimate of the change over time.** If it is off, they are all off together.
+- **They are not for counting.** To judge whether there was a change overall, use `effect`.
+
+The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/person_intervals.R).
 
 # A test without a model
 
