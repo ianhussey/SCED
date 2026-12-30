@@ -15,5 +15,6 @@ globalVariables(c(
   "autocorrelation", "deviation_A", "deviation_B", "deviation_A_likely_outlier", "median_difference",
   "ruscios_A", "ruscios_A_se", "ruscios_A_ci", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
   "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
-  "yi", "vi", "median_score", "phase_mad", "intervention_point", "condition_change"
+  "yi", "vi", "median_score", "phase_mad", "intervention_point", "condition_change",
+  "score_A", "score_B", "mad_A", "mad_B", "significant"
 ))

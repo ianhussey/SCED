@@ -168,6 +168,8 @@ If you cannot recruit enough people for an RCT, you could:
 
 Word your conclusions to match. "Scores were lower after the intervention began" is supported by the design. "The intervention reduced symptoms", "was effective", or "shows preliminary efficacy" are not. Adding "further research is needed" does not make a causal claim valid.
 
+The same applies to "benefit" and "harm". Both say that the intervention caused the change. "Improvement" and "deterioration" say only that scores moved in a better or worse direction, so these are the labels that `sced_plot_brinley()` uses. Someone who improved may have done so without the intervention, and someone who deteriorated may have done so despite it.
+
 # Invalid ways to analyse the data
 
 Even when you only want to describe change, some common analyses give wrong answers.
