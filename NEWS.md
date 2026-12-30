@@ -7,6 +7,8 @@ This version changes each participant's confidence intervals. Report which versi
 * Effect sizes and the default meta-analysis are unchanged. Permutation *p* values can differ in their last digits.
 * Results have a new column, `interval_method`. `sced_meta_analysis(variance = "bootstrap")` now needs results from `sced_analysis(interval = "bootstrap")`.
 * The interval of Hedges' g is now the same as that of `sced_sensitivity()` for an autocorrelation of 0. `sced_sensitivity()` now also returns intervals for extremely large effects, which were previously `NA`.
+* `sced_multilevel()` now also returns a 95% prediction interval, for the change of a new participant.
+* `sced_plot_brinley()` now draws this prediction interval, and the 95% confidence interval of each participant's change, by default. Use `show_prediction_interval = FALSE` and `show_change_interval = FALSE` to leave them out.
 * New article, [Intervals for effect sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html), reports the simulations and compares the results with those of SingleCaseES. The package's tests now check that the two agree.
 
 # sced 0.7.0

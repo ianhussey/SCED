@@ -75,7 +75,9 @@ If your intervention is meant to decrease scores, use `sced_analysis(data, inver
 
 # Compare participants in one plot
 
-A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and the vertical line through it is its 95% confidence interval.
+A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. An interval includes no change if it crosses the diagonal.
+
+The participants' own intervals assume that there is no autocorrelation, and are too narrow if there is.
 
 ```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal."}
 sced_plot_brinley(simulated_data, time = "calendar")
@@ -96,7 +98,7 @@ The plot says "improvement" and not "benefit" because it cannot show that the in
 sced_plot_brinley(simulated_data, compare = "baseline")
 ```
 
-Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
+Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = FALSE` and `show_prediction_interval = FALSE` for a simpler plot, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
 
 ## Check the baselines
 

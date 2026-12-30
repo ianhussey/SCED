@@ -31,13 +31,13 @@ library(sced)
 sced_plot(simulated_data)
 ```
 
-Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval:
+Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The grey lines are the intervals of each participant's own change:
 
 ```r
 sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher", important_change = 1)
 ```
 
-<p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal, in the area for improvements of more than 1 point" /></p>
+<p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal, in the area for improvements of more than 1 point, and no interval crosses the diagonal" /></p>
 
 The participants started the intervention at different times, so `time = "calendar"` adjusts the mean change for changes over time that they share. The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
 

@@ -69,3 +69,9 @@ test_that("leaving time out gives a warning, but choosing to leave it out does n
   same_start <- simulate_data(participants = 4, timepoints_a = 8, timepoints_b = 8)
   expect_warning(sced_multilevel(same_start), "same timepoint")
 })
+
+test_that("the prediction interval uses the variation between participants", {
+  result <- sced_multilevel(simulated_data, time = "none")
+  margin <- qt(.975, result$effect$k - 1) * sqrt(result$effect$se^2 + result$variation$sd_change^2)
+  expect_equal(c(result$effect$pi_lwr, result$effect$pi_upr), result$effect$estimate + c(-1, 1) * margin)
+})
