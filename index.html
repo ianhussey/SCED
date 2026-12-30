@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@
 <li><a class="dropdown-item" href="articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
@@ -180,6 +181,7 @@
 <p>The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.</p>
 <p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation">analytic choices</a>. To model autocorrelation, time, and variation between participants together, use <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code>.</p>
 <p><strong>If participants started the intervention at different times</strong>, i.e., in a multiple baseline design, use <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code> with its <code>time</code> argument, instead of the meta-analysis. If they were randomly assigned to their starts, also use <code><a href="reference/sced_randomization_test.html">sced_randomization_test()</a></code>. These account for changes over time, such as natural recovery, that <code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> counts as part of the effect. In simulations where scores changed but the intervention did nothing, the meta-analysis was significant in 49-67% of studies, and <code><a href="reference/sced_multilevel.html">sced_multilevel()</a></code> with time in the model in 5-6%. See <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>.</p>
+<p><strong>If you withdrew the intervention and started it again</strong>, as in an ABAB design, use <code><a href="reference/sced_changes.html">sced_changes()</a></code> to see whether scores followed it each time. See <a href="https://ianhussey.github.io/sced/articles/abab.html">ABAB designs</a>.</p>
 <p>Most analyses need only <code><a href="reference/sced_plot.html">sced_plot()</a></code>, <code><a href="reference/sced_plot_brinley.html">sced_plot_brinley()</a></code>, <code><a href="reference/sced_analysis.html">sced_analysis()</a></code>, <code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>, and <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code>. The <a href="https://ianhussey.github.io/sced/reference/">reference page</a> lists every function, including those for power analysis and simulating data.</p>
 </div>
 <div class="section level2">
@@ -194,6 +196,8 @@
 <a href="https://ianhussey.github.io/sced/articles/sced.html">Worked example</a>: a full analysis, from formatting your data to the meta-analysis.</li>
 <li>
 <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>: an introduction to multilevel models, and how to analyse multiple baseline designs.</li>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/abab.html">ABAB designs</a>: how to analyse designs that withdraw the intervention and start it again.</li>
 <li>
 <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html">Analytic choices</a>: the reasoning behind the methods, and their limits.</li>
 <li>
@@ -210,7 +214,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.8.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.9.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
 <p>Give the version that you used, which <code>packageVersion("sced")</code> returns.</p>
 </div>
 <div class="section level2">

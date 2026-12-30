@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
@@ -262,13 +263,14 @@ allocation means that recovery, time, and regression to the mean affect
 both groups alike, so the control group shows what would have happened
 without the intervention.</li>
 </ol>
-<p>This package analyses one change from A to B per participant. For a
-multiple baseline study, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and
+<p>For a multiple baseline study, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and
 <code><a href="../reference/sced_randomization_test.html">sced_randomization_test()</a></code> use the staggered start, which is
 the part that supports a causal claim. See
 <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>. <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code>
 and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> do not use it, so they only
-describe such data. The package is not suitable for ABAB or ABAC
+describe such data. For ABAB designs, <code><a href="../reference/sced_changes.html">sced_changes()</a></code> shows
+whether scores follow the intervention. See
+<code><a href="../articles/abab.html">vignette("abab")</a></code>. The package is not suitable for ABAC
 designs.</p>
 </div>
 <div class="section level2">

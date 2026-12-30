@@ -1,0 +1,172 @@
+# ABAB designs
+
+In an ABAB design, the intervention is started, withdrawn, and started
+again. If scores follow it each time, a coincidence is a much less
+plausible explanation than in an A-B design, which has only one change.
+
+**This only works if the effect of the intervention wears off.** Someone
+who has learned a skill does not unlearn it when the teaching stops, so
+psychotherapy and teaching are often unsuitable. Consider too whether it
+is ethical to withdraw an intervention that seems to help.
+
+## Enter your data
+
+Use the same template as for any other design (see
+[`vignette("enter-your-data")`](https://ianhussey.github.io/sced/articles/enter-your-data.md)).
+Write A in the `Condition` column whenever the intervention was absent,
+and B whenever it was present. Do not number the phases. They are
+numbered for you, in order of time: A1, B1, A2, B2.
+
+Other designs that alternate between two conditions, such as ABA or
+ABABAB, work in the same way.
+
+## Plot
+
+These data are simulated. The intervention raises scores by 1.5 standard
+deviations, and its effect wears off at once.
+
+``` r
+
+library(sced)
+
+set.seed(42)
+abab <- simulate_data(participants = 4, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
+
+sced_plot(abab)
+```
+
+![Four participants' scores over 32 timepoints, in the phases A, B, A,
+and B. Scores are higher in both phases
+B.](abab_files/figure-html/unnamed-chunk-2-1.png)
+
+## Look at each change
+
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+compares each phase with the one before it. Positive values mean that
+scores went up.
+
+``` r
+
+changes <- sced_changes(abab)
+
+changes[c("Participant", "change", "median_difference", "ruscios_A", "hedges_g", "hedges_g_ci_lwr", "hedges_g_ci_upr")] |>
+  round_df(2) |>
+  knitr::kable()
+```
+
+| Participant | change | median_difference | ruscios_A | hedges_g | hedges_g_ci_lwr | hedges_g_ci_upr |
+|---:|:---|---:|---:|---:|---:|---:|
+| 1 | A1 to B1 | 1.41 | 0.85 | 1.49 | 0.41 | 2.69 |
+| 1 | B1 to A2 | -2.09 | 0.05 | -1.82 | -3.11 | -0.69 |
+| 1 | A2 to B2 | 1.90 | 0.88 | 1.56 | 0.48 | 2.79 |
+| 2 | A1 to B1 | 2.12 | 0.94 | 1.87 | 0.73 | 3.17 |
+| 2 | B1 to A2 | -1.13 | 0.13 | -1.31 | -2.47 | -0.26 |
+| 2 | A2 to B2 | 1.44 | 0.86 | 1.06 | 0.05 | 2.17 |
+| 3 | A1 to B1 | 0.93 | 0.78 | 1.21 | 0.17 | 2.34 |
+| 3 | B1 to A2 | -1.48 | 0.10 | -1.52 | -2.73 | -0.45 |
+| 3 | A2 to B2 | 2.25 | 0.94 | 1.84 | 0.71 | 3.14 |
+| 4 | A1 to B1 | 1.18 | 0.83 | 1.33 | 0.28 | 2.49 |
+| 4 | B1 to A2 | -2.04 | 0.13 | -1.64 | -2.88 | -0.55 |
+| 4 | A2 to B2 | 1.19 | 0.77 | 0.78 | -0.21 | 1.84 |
+
+If the intervention works, scores should go up when it starts, down when
+it is withdrawn, and up again when it starts again. (If it should lower
+scores, use `invert_effect_sizes = TRUE`.) Look out for two other
+patterns:
+
+- **Scores do not return to the baseline when the intervention is
+  withdrawn.** Either the intervention did not cause the first change,
+  or its effect lasts. The data cannot tell you which.
+- **Scores change in the same direction throughout.** This suggests
+  recovery or practice, and not an effect of the intervention.
+
+Each phase is short, so the intervals are wide. Judge the pattern across
+all changes, and do not count how many are significant.
+
+## Analyse each participant
+
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+compares all timepoints in condition A with all those in condition B.
+
+``` r
+
+results <- sced_analysis(abab, n_boots = 500)
+
+results[c("Participant", "n_A", "n_B", "p", "median_difference", "ruscios_A", "hedges_g")] |>
+  transform(p = format_pval_better(p)) |>
+  round_df(2) |>
+  knitr::kable()
+```
+
+| Participant | n_A | n_B | p       | median_difference | ruscios_A | hedges_g |
+|------------:|----:|----:|:--------|------------------:|----------:|---------:|
+|           1 |  16 |  16 | = .0006 |              1.80 |      0.87 |     1.51 |
+|           2 |  16 |  16 | = .0004 |              1.64 |      0.89 |     1.48 |
+|           3 |  16 |  16 | = .0004 |              1.85 |      0.87 |     1.60 |
+|           4 |  16 |  16 | = .008  |              1.67 |      0.77 |     1.04 |
+
+It describes the overall difference. It does not check whether scores
+returned to the baseline, so report it together with the plot and the
+changes. The trends in its results are those of the first phase A and
+the first phase B.
+
+## Analyse all participants
+
+Use the multilevel model, with time in it:
+
+``` r
+
+model <- sced_multilevel(abab, time = "linear")
+round_df(model$effect, 2)
+```
+
+    ##   k estimate   se  df p ci_lwr ci_upr pi_lwr pi_upr
+    ## 1 4     1.59 0.23 8.7 0   1.06   2.12   0.61   2.57
+
+`estimate` is the mean difference between conditions, in the units of
+the scores. The model assumes that the effect is the same each time that
+the intervention starts, and that it wears off at once. See
+[`vignette("multilevel-models")`](https://ianhussey.github.io/sced/articles/multilevel-models.md)
+for an introduction.
+
+`time = "calendar"` is the better choice if participants changed phase
+at different timepoints. If everyone changed at the same timepoints, as
+here, it gives an error, because the effect cannot be told apart from
+what happened at those timepoints.
+
+### How well does this work?
+
+This table shows how often the model was significant (p ≤ .05) in 400
+simulated ABAB studies per condition. There were 6 participants and four
+phases of 5 timepoints, and everyone changed phase at the same
+timepoints. In the first three columns there is no true effect, so the
+values should be 5%. Ranges are for autocorrelations of 0 and 0.4.
+
+| Model | Nothing changes | Everyone slowly recovers | An event affects everyone | True effect of 1 SD |
+|:---|---:|---:|---:|---:|
+| `time = "none"` | 3-4% | 9-16% | 21-32% | 86-93% |
+| `time = "linear"` | 3-4% | 3-4% | 12% | 83-91% |
+
+- **Include time.** It removed the false positives caused by steady
+  recovery, and cost little power.
+- **An event is still a problem if it happens when the intervention
+  first starts**, as it did here. But it did much less harm than in an
+  A-B design in which everyone starts at the same timepoint, for which
+  `time = "linear"` was significant in 57-66% of studies. If
+  participants change phase at different timepoints, `time = "calendar"`
+  accounts for events that affect everyone.
+- **Four participants gave a power of 56-64%** with time in the model.
+
+These simulations are favourable: scores were normally distributed, and
+the effect started and wore off at once. The code is in the
+[repository](https://github.com/ianhussey/sced/blob/master/simulations/abab.R).
+
+## What is not supported
+
+- **More than two conditions**, such as ABAC, or a different
+  intervention in each phase B.
+- **Designs that alternate between conditions from one timepoint to the
+  next.** You get a warning if a phase has only one timepoint.
+- **[`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)**,
+  which is for multiple baseline designs with one change per
+  participant.

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
@@ -57,13 +58,13 @@
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A data frame with one row per participant per timepoint, and the columns <code>Participant</code>, <code>Timepoint</code> (numeric), <code>Score</code> (numeric; your dependent variable), and <code>Condition</code> (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See <a href="simulated_data.html">simulated_data</a> for an example.</p></dd>
+<dd><p>A data frame with one row per participant per timepoint, and the columns <code>Participant</code>, <code>Timepoint</code> (numeric), <code>Score</code> (numeric; your dependent variable), and <code>Condition</code> (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See <a href="simulated_data.html">simulated_data</a> for an example.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with one row and the following columns.</p><dl><dt>participants</dt>
-<dd><p>Number of participants that contributed to the estimate. Those whose scores do not vary within phases, or who have fewer than three timepoints in both phases, cannot contribute.</p></dd>
+<dd><p>Number of participants that contributed to the estimate. Those whose scores do not vary within phases, or who have fewer than three timepoints in every phase, cannot contribute.</p></dd>
 
 <dt>autocorrelation</dt>
 <dd><p>The estimate, which is limited to the range from -.95 to .95.</p></dd>

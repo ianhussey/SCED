@@ -40,6 +40,13 @@ Models and tests that account for changes over time
 - [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)
   : Randomization test for multiple baseline designs
 
+## More than two phases
+
+Designs that withdraw the intervention, such as ABAB
+
+- [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+  : Compare consecutive phases in ABAB and similar designs
+
 ## Effect size
 
 - [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
@@ -50,7 +57,7 @@ Models and tests that account for changes over time
 - [`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
   : Power analysis for the meta-analysis
 - [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
-  : Simulate A-B SCED data
+  : Simulate SCED data
 - [`simulated_data`](https://ianhussey.github.io/sced/reference/simulated_data.md)
   : Simulated A-B SCED data
 

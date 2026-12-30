@@ -1,4 +1,4 @@
-# Analysing A-B Single Case Experimental Designs with sced
+# Analysing Single Case Experimental Designs with sced
 
 This vignette works through an analysis from raw data to a
 meta-analysis. Before you start, read
@@ -39,7 +39,9 @@ Data has one row per participant per timepoint, with these four columns:
 - `Timepoint`: a number that orders the measurements within a
   participant.
 - `Score`: the dependent variable, as a number.
-- `Condition`: “A” before the intervention and “B” after it.
+- `Condition`: “A” before the intervention and “B” after it. For designs
+  that withdraw the intervention, see
+  [`vignette("abab")`](https://ianhussey.github.io/sced/articles/abab.md).
 
 The rest of this example uses a dataset that is included in the package,
 `simulated_data`. Use `my_data` in its place for your own.

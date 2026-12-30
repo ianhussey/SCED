@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
@@ -42,6 +43,24 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="sced-090">sced 0.9.0<a class="anchor" aria-label="anchor" href="#sced-090"></a></h2>
+<p>ABAB designs are now supported, along with others that alternate between two conditions, such as ABA. Results for A-B designs are unchanged.</p>
+<ul><li>Phases are numbered from the changes in <code>Condition</code> over time: A1, B1, A2, B2. In your data, still use only “A” and “B”. Such data previously gave a warning.</li>
+<li>New function <code><a href="../reference/sced_changes.html">sced_changes()</a></code> compares each phase with the one before it, to show whether scores follow the intervention.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> draws every change of phase, and the median and trend of each phase. It labels the phases if there are more than two.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> now always puts the participant labels on the right of the panels, and not only with <code>stepped_phase_change = TRUE</code>.</li>
+<li>
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> compares all timepoints in condition A with all those in condition B. Its trends are those of the first phase A and phase B. Autocorrelation is estimated within phases, here and in <code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code>.</li>
+<li>
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> also accept these designs. <code>sced_plot_brinley(compare = "baseline")</code> uses the first phase A.</li>
+<li>
+<code><a href="../reference/simulate_data.html">simulate_data()</a></code> has a new argument, <code>design</code>, e.g., <code>design = "ABAB"</code>.</li>
+<li>There are new warnings if a participant’s data starts with phase B, or if there are more than two phases and one has a single timepoint, as these can be errors in the data.</li>
+<li>New article, <a href="https://ianhussey.github.io/sced/articles/abab.html">ABAB designs</a>, with an example and simulations.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="sced-080">sced 0.8.0<a class="anchor" aria-label="anchor" href="#sced-080"></a></h2>
 <p>This version changes each participant’s confidence intervals. Report which version you used.</p>

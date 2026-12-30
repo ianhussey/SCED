@@ -15,9 +15,9 @@ sced_autocorrelation(data)
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B").
-  Other columns are ignored. Rows with missing values in these columns
-  are removed. See
+  dependent variable), and `Condition` (must contain only "A" and "B",
+  also if there are several phases of each). Other columns are ignored.
+  Rows with missing values in these columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
@@ -29,7 +29,7 @@ A tibble with one row and the following columns.
 
   Number of participants that contributed to the estimate. Those whose
   scores do not vary within phases, or who have fewer than three
-  timepoints in both phases, cannot contribute.
+  timepoints in every phase, cannot contribute.
 
 - autocorrelation:
 

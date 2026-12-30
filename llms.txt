@@ -160,6 +160,12 @@ the intervention did nothing, the meta-analysis was significant in
 with time in the model in 5-6%. See [From SCED to multilevel
 modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 
+**If you withdrew the intervention and started it again**, as in an ABAB
+design, use
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+to see whether scores followed it each time. See [ABAB
+designs](https://ianhussey.github.io/sced/articles/abab.html).
+
 Most analyses need only
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md),
 [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md),
@@ -185,6 +191,9 @@ every function, including those for power analysis and simulating data.
   modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html):
   an introduction to multilevel models, and how to analyse multiple
   baseline designs.
+- [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html):
+  how to analyse designs that withdraw the intervention and start it
+  again.
 - [Analytic
   choices](https://ianhussey.github.io/sced/articles/analytic-choices.html):
   the reasoning behind the methods, and their limits.
@@ -208,7 +217,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.8.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.9.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 
@@ -258,6 +267,13 @@ Models and tests that account for changes over time
 - [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)
   : Randomization test for multiple baseline designs
 
+## More than two phases
+
+Designs that withdraw the intervention, such as ABAB
+
+- [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+  : Compare consecutive phases in ABAB and similar designs
+
 ## Effect size
 
 - [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
@@ -268,7 +284,7 @@ Models and tests that account for changes over time
 - [`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
   : Power analysis for the meta-analysis
 - [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
-  : Simulate A-B SCED data
+  : Simulate SCED data
 - [`simulated_data`](https://ianhussey.github.io/sced/reference/simulated_data.md)
   : Simulated A-B SCED data
 
@@ -289,6 +305,7 @@ Models and tests that account for changes over time
   data](https://ianhussey.github.io/sced/articles/enter-your-data.md):
 - [From SCED to multilevel
   modeling](https://ianhussey.github.io/sced/articles/multilevel-models.md):
+- [ABAB designs](https://ianhussey.github.io/sced/articles/abab.md):
 - [Analytic
   choices](https://ianhussey.github.io/sced/articles/analytic-choices.md):
 - [Intervals for effect

@@ -1,5 +1,42 @@
 # Changelog
 
+## sced 0.9.0
+
+ABAB designs are now supported, along with others that alternate between
+two conditions, such as ABA. Results for A-B designs are unchanged.
+
+- Phases are numbered from the changes in `Condition` over time: A1, B1,
+  A2, B2. In your data, still use only “A” and “B”. Such data previously
+  gave a warning.
+- New function
+  [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+  compares each phase with the one before it, to show whether scores
+  follow the intervention.
+- [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+  draws every change of phase, and the median and trend of each phase.
+  It labels the phases if there are more than two.
+- [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+  now always puts the participant labels on the right of the panels, and
+  not only with `stepped_phase_change = TRUE`.
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  compares all timepoints in condition A with all those in condition B.
+  Its trends are those of the first phase A and phase B. Autocorrelation
+  is estimated within phases, here and in
+  [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md).
+- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  and
+  [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
+  also accept these designs. `sced_plot_brinley(compare = "baseline")`
+  uses the first phase A.
+- [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
+  has a new argument, `design`, e.g., `design = "ABAB"`.
+- There are new warnings if a participant’s data starts with phase B, or
+  if there are more than two phases and one has a single timepoint, as
+  these can be errors in the data.
+- New article, [ABAB
+  designs](https://ianhussey.github.io/sced/articles/abab.html), with an
+  example and simulations.
+
 ## sced 0.8.0
 
 This version changes each participant’s confidence intervals. Report

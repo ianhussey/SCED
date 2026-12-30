@@ -23,9 +23,9 @@ sced_randomization_test(
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B").
-  Other columns are ignored. Rows with missing values in these columns
-  are removed. See
+  dependent variable), and `Condition` (must contain only "A" and "B",
+  also if there are several phases of each). Other columns are ignored.
+  Rows with missing values in these columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
@@ -106,6 +106,9 @@ baseline looked stable, or once a therapist became available. It cannot
 be used if all participants started at the same timepoint. It does not
 rule out other reactions to starting an intervention, such as
 expectations.
+
+It is only for designs in which each participant changes once from phase
+A to phase B, and not for, e.g., ABAB.
 
 With few participants there are few possible assignments, which limits
 how small *p* can be. With different starts for everyone, there are 6

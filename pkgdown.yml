@@ -2,6 +2,7 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  abab: abab.html
   analytic-choices: analytic-choices.html
   effect-size-intervals: effect-size-intervals.html
   enter-your-data: enter-your-data.html

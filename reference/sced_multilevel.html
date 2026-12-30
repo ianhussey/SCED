@@ -11,7 +11,7 @@ around a mean across participants. The change is in the units of Score."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@ around a mean across participants. The change is in the units of Score."><meta p
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
+    <li><a class="dropdown-item" href="../articles/abab.html">ABAB designs</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
     <li><a class="dropdown-item" href="../articles/effect-size-intervals.html">Intervals for effect sizes</a></li>
     <li><a class="dropdown-item" href="../articles/pooling-ruscios-a.html">Pooling Ruscio's A</a></li>
@@ -67,7 +68,7 @@ around a mean across participants. The change is in the units of <code>Score</co
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A data frame with one row per participant per timepoint, and the columns <code>Participant</code>, <code>Timepoint</code> (numeric), <code>Score</code> (numeric; your dependent variable), and <code>Condition</code> (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See <a href="simulated_data.html">simulated_data</a> for an example.</p></dd>
+<dd><p>A data frame with one row per participant per timepoint, and the columns <code>Participant</code>, <code>Timepoint</code> (numeric), <code>Score</code> (numeric; your dependent variable), and <code>Condition</code> (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See <a href="simulated_data.html">simulated_data</a> for an example.</p></dd>
 
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
@@ -116,6 +117,16 @@ that changes everyone's scores over time, such as natural recovery, is counted a
 models, and shows how often each gives false positives.</p>
 <p>As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 intervention caused it. See <code><a href="../articles/uses-and-misuses.html">vignette("uses-and-misuses")</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="more-than-two-phases">More than two phases<a class="anchor" aria-label="anchor" href="#more-than-two-phases"></a></h2>
+
+
+<p>In designs such as ABAB, the model estimates one change for each participant: the difference between condition A and
+condition B. It assumes that this is the same each time that the intervention is introduced, and that scores return to
+the baseline level each time that it is withdrawn. Check this with <code><a href="sced_plot.html">sced_plot()</a></code> and <code><a href="sced_changes.html">sced_changes()</a></code>. Withdrawing
+the intervention makes it easier to tell its effect from that of time, also if all participants change phase at the
+same timepoints, but the intervention is still introduced later than the baseline, so include time in the model here too.</p>
     </div>
     <div class="section level2">
     <h2 id="the-prediction-interval">The prediction interval<a class="anchor" aria-label="anchor" href="#the-prediction-interval"></a></h2>

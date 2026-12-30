@@ -1,7 +1,8 @@
 # Analyse each participant's data
 
 Calculates a permutation test, effect sizes, and descriptive statistics
-for each participant in an A-B Single Case Experimental Design.
+for each participant in a Single Case Experimental Design with two
+conditions, such as A-B or ABAB.
 
 ## Usage
 
@@ -23,9 +24,9 @@ sced_analysis(
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B").
-  Other columns are ignored. Rows with missing values in these columns
-  are removed. See
+  dependent variable), and `Condition` (must contain only "A" and "B",
+  also if there are several phases of each). Other columns are ignored.
+  Rows with missing values in these columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
@@ -77,12 +78,12 @@ A tibble with one row per participant and the following columns.
 
 - n_A, n_B:
 
-  Number of data points in each phase.
+  Number of data points in each condition.
 
 - deviation_A, deviation_B:
 
-  Median absolute deviation of the scores in each phase, scaled to be
-  comparable with a standard deviation
+  Median absolute deviation of the scores in each condition, scaled to
+  be comparable with a standard deviation
   ([`stats::mad()`](https://rdrr.io/r/stats/mad.html)).
 
 - deviation_A_likely_outlier:
@@ -98,11 +99,11 @@ A tibble with one row per participant and the following columns.
 
 - trend_A, trend_B:
 
-  Slope of the ranked scores on the ranked timepoints within each phase.
-  This equals Spearman's correlation when there are no tied scores.
-  Trends in phase A make differences between phases difficult to
-  interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence
-  intervals.
+  Slope of the ranked scores on the ranked timepoints within phase A and
+  phase B (the first of each, if there are several). This equals
+  Spearman's correlation when there are no tied scores. Trends in phase
+  A make differences between phases difficult to interpret. The
+  `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.
 
 - autocorrelation:
 
@@ -181,6 +182,19 @@ anyway. If participants started phase B at different timepoints, use
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
 to estimate the effect across participants.
 
+## More than two phases
+
+In designs that withdraw and reintroduce the intervention, such as ABAB,
+phases are numbered from the changes in `Condition` over time: A1, B1,
+A2, B2. The results compare all timepoints in condition A with all those
+in condition B. Only the trends are for a single phase, the first of
+each condition. If scores differ between A1 and A2, e.g., because the
+effect did not wear off, this is counted as variation within condition
+A, and makes Hedges' g smaller. Use
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+to see what happened at each change of phase, which is what these
+designs are for.
+
 ## References
 
 Hedges, L. V. (1981). Distribution theory for Glass's estimator of
@@ -205,6 +219,8 @@ Robustness to base rates and other factors. *Psychological Methods,
 
 ## See also
 
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+for designs with more than two phases,
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
 and
 [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)

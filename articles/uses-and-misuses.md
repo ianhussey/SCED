@@ -193,8 +193,7 @@ can answer that. From weakest to strongest:
     alike, so the control group shows what would have happened without
     the intervention.
 
-This package analyses one change from A to B per participant. For a
-multiple baseline study,
+For a multiple baseline study,
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
 and
 [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md)
@@ -204,8 +203,11 @@ See
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 and
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-do not use it, so they only describe such data. The package is not
-suitable for ABAB or ABAC designs.
+do not use it, so they only describe such data. For ABAB designs,
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+shows whether scores follow the intervention. See
+[`vignette("abab")`](https://ianhussey.github.io/sced/articles/abab.md).
+The package is not suitable for ABAC designs.
 
 ## “But I can’t recruit enough people for an RCT”
 

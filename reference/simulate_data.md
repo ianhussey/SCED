@@ -1,8 +1,8 @@
-# Simulate A-B SCED data
+# Simulate SCED data
 
 Simulates normally distributed scores with a standard deviation of 1
-within each phase, and a mean that is `cohens_d` higher in phase B than
-in phase A.
+within each phase, and a mean that is `cohens_d` higher in condition B
+than in condition A.
 
 ## Usage
 
@@ -12,7 +12,8 @@ simulate_data(
   timepoints_a = 15,
   timepoints_b = 15,
   cohens_d = 1.5,
-  autocorrelation = 0
+  autocorrelation = 0,
+  design = "AB"
 )
 ```
 
@@ -24,11 +25,11 @@ simulate_data(
 
 - timepoints_a:
 
-  Number of timepoints in phase A.
+  Number of timepoints in each phase A.
 
 - timepoints_b:
 
-  Number of timepoints in phase B.
+  Number of timepoints in each phase B.
 
 - cohens_d:
 
@@ -40,6 +41,12 @@ simulate_data(
   Correlation between the errors of adjacent timepoints (first order
   autoregressive), between -1 and 1. The default of 0 means that
   timepoints are independent.
+
+- design:
+
+  The order of the phases, starting with A and alternating, e.g.,
+  `"AB"`, `"ABA"`, or `"ABAB"`. The effect is the same in every phase B,
+  and wears off at once.
 
 ## Value
 
@@ -77,4 +84,7 @@ simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, cohens_d = 1
 #> 18         8 -1.16           2 B        
 #> 19         9 -0.94           2 B        
 #> 20        10  2.82           2 B        
+
+# the intervention is withdrawn and reintroduced
+sced_plot(simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, design = "ABAB"))
 ```

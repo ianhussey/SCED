@@ -38,7 +38,9 @@ to plot each participant's data,
 [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 to compare all participants' changes in one plot,
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
-to analyse each participant, and
+to analyse each participant,
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
+to compare consecutive phases in designs such as ABAB, and
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 to combine participants. The included dataset
 [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)

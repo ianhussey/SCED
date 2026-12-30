@@ -15,12 +15,12 @@ Source:
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.8.0). https://github.com/ianhussey/sced
+Designs (Version 0.9.0). https://github.com/ianhussey/sced
 
     @Manual{,
       title = {sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.8.0},
+      note = {R package version 0.9.0},
       url = {https://github.com/ianhussey/sced},
     }

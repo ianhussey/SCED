@@ -22,9 +22,9 @@ sced_multilevel(
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B").
-  Other columns are ignored. Rows with missing values in these columns
-  are removed. See
+  dependent variable), and `Condition` (must contain only "A" and "B",
+  also if there are several phases of each). Other columns are ignored.
+  Rows with missing values in these columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
@@ -100,6 +100,21 @@ introduces these models, and shows how often each gives false positives.
 As with the rest of the package, a difference between phases in a single
 baseline A-B design does not show that the intervention caused it. See
 [`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md).
+
+## More than two phases
+
+In designs such as ABAB, the model estimates one change for each
+participant: the difference between condition A and condition B. It
+assumes that this is the same each time that the intervention is
+introduced, and that scores return to the baseline level each time that
+it is withdrawn. Check this with
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+and
+[`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md).
+Withdrawing the intervention makes it easier to tell its effect from
+that of time, also if all participants change phase at the same
+timepoints, but the intervention is still introduced later than the
+baseline, so include time in the model here too.
 
 ## The prediction interval
 
