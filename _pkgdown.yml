@@ -16,6 +16,7 @@ articles:
   navbar: ~
   contents:
   - uses-and-misuses
+  - multilevel-models
   - analytic-choices
   - pooling-ruscios-a
 
@@ -31,6 +32,11 @@ reference:
   contents:
   - sced_autocorrelation
   - sced_sensitivity
+- title: Multiple baseline designs
+  desc: Models and tests that account for changes over time
+  contents:
+  - sced_multilevel
+  - sced_randomization_test
 - title: Experimental
   desc: Prototypes, which may change or be removed
   contents:

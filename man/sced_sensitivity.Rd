@@ -35,7 +35,7 @@ Recalculates each participant's \emph{p} value and Hedges' g under a range of as
 
 The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The \emph{p} values and intervals are exact if scores are normally distributed and the assumed value is correct. They come from a t test, so at an autocorrelation of 0 they differ somewhat from the permutation \emph{p} value and bootstrapped interval of \code{sced_analysis()}. Measurements are treated as evenly spaced, and trends are not modelled.
 
-For a model that estimates autocorrelation along with trends and the variation between participants, see the \href{https://jepusto.github.io/scdhlm/}{scdhlm} package.
+For a model that estimates autocorrelation along with trends and the variation between participants, see \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }
 \examples{
 sensitivity <- sced_sensitivity(simulated_data)

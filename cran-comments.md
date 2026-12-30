@@ -13,8 +13,8 @@ This is a new submission.
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
-* "Possibly misspelled words in DESCRIPTION". These are spelled correctly: Hartung, Phipson, Pigott, Rothstein, Ruscio,
-  and Smyth are cited authors, and SCEDs is the standard abbreviation of Single Case Experimental Designs.
+* "Possibly misspelled words in DESCRIPTION". These are spelled correctly: Hartung, Kenward, Phipson, Pigott,
+  Rothstein, Ruscio, Smyth, Wampold, and Worsham are cited authors, and SCEDs is the standard abbreviation of Single Case Experimental Designs.
 
 ## Notes
 

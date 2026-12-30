@@ -2,6 +2,9 @@
 
 The first version prepared for CRAN. Results are unchanged.
 
+* New function `sced_multilevel()` fits one multilevel model to all participants. It can include a shared trend, or a shared level for each timepoint, which makes use of the staggered starts of a multiple baseline design. It returns the code of the model, so that you can extend it.
+* New function `sced_randomization_test()` tests for an effect in multiple baseline studies in which participants were randomly assigned to their starts. It needs no assumptions about trends or autocorrelation.
+* New article, [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html), introduces multilevel models to users of the two step analysis.
 * New experimental function `sced_plot_brinley()` draws a modified Brinley plot, which shows every participant's change between phases in one panel, with the mean change and its 95% confidence interval. It can also mark the smallest change that would matter, which side is an improvement, a clinical cutoff, and which participants' changes were significant. `compare = "baseline"` plots the two halves of phase A instead, to check whether scores were already changing before the intervention.
 * `sced_plot()` has a new option, `stepped_phase_change = TRUE`, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.
 * New title and description, which are no longer limited to A-B designs. The functions still analyse A-B designs only.

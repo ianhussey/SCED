@@ -18,7 +18,10 @@ Description: Plots and statistical tests for Single Case Experimental Designs
     with a random effects meta-analysis of Hedges' g that uses the method of
     Knapp and Hartung (2003) <doi:10.1002/sim.1482>. Approximates the power of
     this meta-analysis, based on Valentine, Pigott, and Rothstein (2010)
-    <doi:10.3102/1076998609346961>. A difference between phases shows that
+    <doi:10.3102/1076998609346961>. Analyses multiple baseline designs with a
+    multilevel model that accounts for changes over time, using the method of
+    Kenward and Roger (1997) <doi:10.2307/2533558>, and with the randomization
+    test of Wampold and Worsham (1986). A difference between phases shows that
     scores changed, but not by itself that the intervention caused the change.
 License: MIT + file LICENSE
 URL: https://github.com/ianhussey/sced, https://ianhussey.github.io/sced/
@@ -34,6 +37,7 @@ Imports:
     gtable,
     janitor,
     metafor,
+    nlme,
     scales,
     stats,
     tibble,
@@ -42,7 +46,6 @@ Imports:
     withr
 Suggests:
     knitr,
-    nlme,
     RProbSup,
     rmarkdown,
     testthat (>= 3.0.0),
@@ -53,3 +56,4 @@ Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
+RoxygenNote: 7.3.1
