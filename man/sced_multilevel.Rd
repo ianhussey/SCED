@@ -27,6 +27,7 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 A list with the following elements.
 \describe{
 \item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
+\item{standardized}{Data frame with the standardized mean change and its 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), with one row per \code{denominator}: \code{"total"} and \code{"within"}. \code{sd} is the standard deviation that the change was divided by, in the units of \code{Score}, and \code{sd_df} its approximate degrees of freedom. See the section on the standardized change.}
 \item{participants}{Data frame with each participant's change, both as estimated from their data alone (\code{difference}, the difference between phase means) and as estimated by the model (\code{multilevel}), which is pulled towards the mean across participants. If \code{time} is not \code{"none"}, only the second is adjusted for time.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
@@ -73,15 +74,42 @@ With few participants, this standard deviation is estimated poorly, so treat the
 sometimes estimated as almost zero, and the interval is then too narrow.
 }
 
+\section{The standardized change}{
+
+\code{standardized} divides the mean change by a standard deviation (SD) that the same model estimates, so that it no longer
+depends on the units of \code{Score}. There are two versions, and they answer different questions:
+\itemize{
+\item \code{"total"} divides by the SD of single scores from different people in phase A, i.e., the variation between
+participants and the error combined. \strong{This is the counterpart of Cohen's d in a study that compares groups.} It is
+the design-comparable effect size of Pustejovsky, Hedges, and Shadish (2014).
+\item \code{"within"} divides by the SD of the errors only, i.e., how much one participant's scores vary within a phase. This is
+the counterpart of the Hedges' g that \code{\link[=sced_analysis]{sced_analysis()}} reports for each participant, and is \strong{not} comparable with
+Cohen's d from group studies. It is at least as large as \code{"total"}, and often much larger.
+}
+
+Always report which one you used. Both have Hedges' correction for small samples. Their intervals combine those of
+the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does. The
+article \href{https://ianhussey.github.io/sced/articles/standardized-effects.html}{Standardized effects from the multilevel model}
+explains the choice and reports simulations.
+}
+
 \examples{
 multilevel <- sced_multilevel(simulated_data, time = "calendar")
 multilevel$effect
+multilevel$standardized
 multilevel$participants
 cat(multilevel$code)
 }
 \references{
+Donner, A., & Zou, G. Y. (2012). Closed-form confidence intervals for functions of the normal mean and standard
+deviation. \emph{Statistical Methods in Medical Research, 21}(4), 347-359. \doi{10.1177/0962280210383082}
+
 Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects from restricted maximum likelihood.
 \emph{Biometrics, 53}(3), 983-997. \doi{10.2307/2533558}
+
+Pustejovsky, J. E., Hedges, L. V., & Shadish, W. R. (2014). Design-comparable effect sizes in multiple baseline
+designs: A general modeling framework. \emph{Journal of Educational and Behavioral Statistics, 39}(5), 368-393.
+\doi{10.3102/1076998614547577}
 }
 \seealso{
 \code{\link[=sced_randomization_test]{sced_randomization_test()}} for a test that needs no model of time, if starts were randomly assigned, and

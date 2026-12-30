@@ -34,6 +34,22 @@
 #' With few participants, this standard deviation is estimated poorly, so treat the interval as a rough guide. It is
 #' sometimes estimated as almost zero, and the interval is then too narrow.
 #'
+#' @section The standardized change:
+#' `standardized` divides the mean change by a standard deviation (SD) that the same model estimates, so that it no longer
+#' depends on the units of `Score`. There are two versions, and they answer different questions:
+#'
+#' - `"total"` divides by the SD of single scores from different people in phase A, i.e., the variation between
+#' participants and the error combined. **This is the counterpart of Cohen's d in a study that compares groups.** It is
+#' the design-comparable effect size of Pustejovsky, Hedges, and Shadish (2014).
+#' - `"within"` divides by the SD of the errors only, i.e., how much one participant's scores vary within a phase. This is
+#' the counterpart of the Hedges' g that [sced_analysis()] reports for each participant, and is **not** comparable with
+#' Cohen's d from group studies. It is at least as large as `"total"`, and often much larger.
+#'
+#' Always report which one you used. Both have Hedges' correction for small samples. Their intervals combine those of
+#' the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does. The
+#' article [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html)
+#' explains the choice and reports simulations.
+#'
 #' @inheritParams sced_analysis
 #' @param time `"none"` models only the change between phases. `"linear"` adds a straight trend over `Timepoint`,
 #' shared by all participants. `"calendar"` adds a separate shared level for every timepoint, so that the effect is
@@ -47,6 +63,7 @@
 #' @return A list with the following elements.
 #' \describe{
 #'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
+#'   \item{standardized}{Data frame with the standardized mean change and its 95% confidence interval (`ci_lwr`, `ci_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
 #'   \item{participants}{Data frame with each participant's change, both as estimated from their data alone (`difference`, the difference between phase means) and as estimated by the model (`multilevel`), which is pulled towards the mean across participants. If `time` is not `"none"`, only the second is adjusted for time.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
@@ -55,12 +72,20 @@
 #' @seealso [sced_randomization_test()] for a test that needs no model of time, if starts were randomly assigned, and
 #' [sced_analysis()] and [sced_meta_analysis()] for the two step analysis.
 #' @references
+#' Donner, A., & Zou, G. Y. (2012). Closed-form confidence intervals for functions of the normal mean and standard
+#' deviation. *Statistical Methods in Medical Research, 21*(4), 347-359. \doi{10.1177/0962280210383082}
+#'
 #' Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects from restricted maximum likelihood.
 #' *Biometrics, 53*(3), 983-997. \doi{10.2307/2533558}
+#'
+#' Pustejovsky, J. E., Hedges, L. V., & Shadish, W. R. (2014). Design-comparable effect sizes in multiple baseline
+#' designs: A general modeling framework. *Journal of Educational and Behavioral Statistics, 39*(5), 368-393.
+#' \doi{10.3102/1076998614547577}
 #' @export
 #' @examples
 #' multilevel <- sced_multilevel(simulated_data, time = "calendar")
 #' multilevel$effect
+#' multilevel$standardized
 #' multilevel$participants
 #' cat(multilevel$code)
 sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE) {
@@ -130,6 +155,14 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
                             NA_real_
                           })
 
+  # weights of the variances of the baseline level, of the change, and of the errors
+  standardized <- do.call(rbind, lapply(list(total = c(1, 0, 1), within = c(0, 0, 1)), function(weights) {
+    variance_se <- sqrt(as.numeric(t(weights) %*% small_sample$variance_vcov[1:3, 1:3] %*% weights))
+    standardize_effect(estimate, c(effect$ci_lwr, effect$ci_upr), sum(weights * sds[1:3]^2), variance_se)
+  }))
+  standardized <- cbind(denominator = rownames(standardized), standardized)
+  rownames(standardized) <- NULL
+
   code <- paste0("nlme::lme(", paste(deparse(fixed), collapse = " "), ",\n",
                  "          random = list(Participant = nlme::pdDiag(~ Condition)),\n",
                  if (autocorrelation) "          correlation = nlme::corAR1(form = ~ Timepoint | Participant),\n",
@@ -138,7 +171,8 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 
   if (time_missing) warn_time_not_set(starts)
 
-  list(effect = effect, participants = participants, variation = variation, code = code, model_fit = fit)
+  list(effect = effect, standardized = standardized, participants = participants, variation = variation, code = code,
+       model_fit = fit)
 }
 
 
@@ -242,5 +276,39 @@ kenward_roger <- function(fit, term) {
   position <- match(term, colnames(X))
   gradient <- vapply(P, function(p) (phi %*% p %*% phi)[position, position], numeric(1))
   list(se = sqrt(adjusted[position, position]),
-       df = 2 * phi[position, position]^2 / as.numeric(t(gradient) %*% W %*% gradient))
+       df = 2 * phi[position, position]^2 / as.numeric(t(gradient) %*% W %*% gradient),
+       # of the variances of the baseline level, of the change, and of the errors, and of the autocorrelation
+       variance_vcov = W)
+}
+
+
+# Divide an effect by a standard deviation that is estimated from the same model, with Hedges' correction and a 95%
+# confidence interval.
+#
+# `variance` is the square of the standard deviation, and `variance_se` its standard error, which gives its degrees of
+# freedom (Pustejovsky, Hedges, & Shadish, 2014). `ci` is the interval of the unstandardized effect.
+standardize_effect <- function(estimate, ci, variance, variance_se) {
+  df <- 2 * variance^2 / variance_se^2
+  sd <- sqrt(variance)
+  sd_ci <- sd * sqrt(df / stats::qchisq(c(0.975, 0.025), df))
+  data.frame(estimate = (1 - 3 / (4 * df - 1)) * estimate / sd,
+             ci_lwr = ratio_lower(estimate, ci[1], sd, sd_ci),
+             ci_upr = -ratio_lower(-estimate, -ci[2], sd, sd_ci),
+             sd = sd, sd_df = df)
+}
+
+
+# Lower limit of a ratio, from the intervals of its two parts (MOVER; Donner & Zou, 2012, Statistical Methods in Medical
+# Research). It is above zero exactly when the lower limit of the numerator is, so the interval of a standardized effect
+# always agrees with the p value of the effect.
+#
+# This is the value L at which the lower limit of `estimate - L * sd` is zero.
+ratio_lower <- function(estimate, lower, sd, sd_ci) {
+  sd_limit <- if (lower > 0) sd_ci[2] else sd_ci[1]
+  a <- sd^2 - (sd_limit - sd)^2
+  b <- estimate * sd
+  c <- estimate^2 - (estimate - lower)^2
+  # this form of the solution is also correct if a is zero or negative
+  root <- sqrt(max(b^2 - a * c, 0))
+  if (lower > 0) c / (b + root) else (b - root) / a
 }
