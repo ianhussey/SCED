@@ -12,6 +12,7 @@ test_that("the default model uses analytic variances at the mean effect", {
 })
 
 test_that("the method of version 0.2 is still available", {
+  results <- quick_analysis(simulated_data, interval = "bootstrap")
   meta <- sced_meta_analysis(results, variance = "bootstrap", test = "z")
   expected <- metafor::rma(results$hedges_g, results$hedges_g_se^2)
   expect_equal(as.numeric(meta$model_fit$beta), as.numeric(expected$beta))

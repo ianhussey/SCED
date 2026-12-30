@@ -200,29 +200,95 @@ permutation_p <- function(score, condition, n_permutations) {
 }
 
 
-# Hedges' g with a bootstrapped standard error and BCa interval, for one case
-hedges_g_boot <- function(score, condition, n_boots, participant = "") {
+# Hedges' g for one case, or NA with a warning where it cannot be calculated
+hedges_g_estimate <- function(score, condition, participant = "") {
+
+  # no change at all between any two timepoints
+  if (length(unique(score)) == 1) {
+    return(0)
+  }
 
   a <- score[condition == "A"]
   b <- score[condition == "B"]
   df <- length(score) - 2
-  result <- data.frame(hedges_g = NA_real_, hedges_g_se = NA_real_,
-                       hedges_g_ci_lwr = NA_real_, hedges_g_ci_upr = NA_real_)
-
-  # no change at all between any two timepoints
-  if (length(unique(score)) == 1) {
-    result$hedges_g <- 0
-    return(result)
-  }
-
   sum_of_squares <- sum((a - mean(a))^2) + sum((b - mean(b))^2)
   if (df < 2 || isTRUE(all.equal(sum_of_squares, 0))) {
     warning("Hedges' g cannot be calculated for participant ", participant,
             ", as scores do not vary within phases or there are too few of them.", call. = FALSE)
+    return(NA_real_)
+  }
+
+  hedges_correction(df) * (mean(b) - mean(a)) / sqrt(sum_of_squares / df)
+}
+
+
+# Hedges' g with its large sample standard error and noncentral t interval, for one case
+hedges_g_analytic <- function(score, condition, participant = "") {
+
+  result <- data.frame(hedges_g = hedges_g_estimate(score, condition, participant), hedges_g_se = NA_real_,
+                       hedges_g_ci_lwr = NA_real_, hedges_g_ci_upr = NA_real_)
+  if (is.na(result$hedges_g) || length(unique(score)) == 1) {
     return(result)
   }
 
-  result$hedges_g <- hedges_correction(df) * (mean(b) - mean(a)) / sqrt(sum_of_squares / df)
+  n_a <- sum(condition == "A")
+  n_b <- sum(condition == "B")
+  df <- n_a + n_b - 2
+  scale <- sqrt(1 / n_a + 1 / n_b)
+  limits <- noncentral_t_limits(result$hedges_g / hedges_correction(df) / scale, df) * scale
+
+  result$hedges_g_se <- sqrt(hedges_g_variance(result$hedges_g, n_a, n_b))
+  result$hedges_g_ci_lwr <- limits[1]
+  result$hedges_g_ci_upr <- limits[2]
+  result
+}
+
+
+# Ruscio's A for one case, with an unbiased estimate of its variance (Sen, 1967; Mee, 1990) and Newcombe's (2006)
+# method 5 interval. For the variance, A is kept half a pair away from 0 and 1, so that it is not zero there.
+ruscios_A_analytic <- function(score, condition) {
+
+  a <- score[condition == "A"]
+  b <- score[condition == "B"]
+  n_a <- length(a)
+  n_b <- length(b)
+  wins <- (outer(a, b, "<") + outer(a, b, "<=")) / 2
+  A <- mean(wins)
+
+  se <- NA_real_
+  if (n_a > 1 && n_b > 1) {
+    A_inner <- min(max(A, 0.5 / (n_a * n_b)), 1 - 0.5 / (n_a * n_b))
+    variance <- (A_inner * (1 - A_inner) + n_b * mean((rowMeans(wins) - A)^2) + n_a * mean((colMeans(wins) - A)^2) -
+                   2 * mean((wins - A)^2)) / ((n_a - 1) * (n_b - 1))
+    se <- sqrt(max(variance, 0))
+  }
+
+  limits <- newcombe_limits(A, n_a, n_b)
+  data.frame(ruscios_A = A, ruscios_A_se = se, ruscios_A_ci_lwr = limits[1], ruscios_A_ci_upr = limits[2])
+}
+
+
+# 95% interval for Ruscio's A: the values that the estimate does not differ from, using the variance at each value.
+# The variance is zero at 0 and 1, so these also solve the equation when the estimate is 0 or 1. Searching up to
+# slightly inside them finds the other solution, which is the limit.
+newcombe_limits <- function(A, n_a, n_b) {
+  z <- stats::qnorm(0.975)
+  excess <- function(x) (A - x)^2 - z^2 * ruscios_A_variance(x, n_a, n_b)
+  find <- function(from, to) stats::uniroot(excess, c(from, to), tol = 1e-9)$root
+  edge <- 1e-9
+  c(if (A < edge) 0 else find(0, min(A, 1 - edge)),
+    if (A > 1 - edge) 1 else find(max(A, edge), 1))
+}
+
+
+# Hedges' g with a bootstrapped standard error and BCa interval, for one case
+hedges_g_boot <- function(score, condition, n_boots, participant = "") {
+
+  result <- data.frame(hedges_g = hedges_g_estimate(score, condition, participant), hedges_g_se = NA_real_,
+                       hedges_g_ci_lwr = NA_real_, hedges_g_ci_upr = NA_real_)
+  if (is.na(result$hedges_g) || length(unique(score)) == 1) {
+    return(result)
+  }
 
   fit <- tryCatch(
     suppressWarnings(

@@ -25,7 +25,7 @@
 #' @param results Output of [sced_analysis()].
 #' @param baseline_trend_exclusion_criterion If a number, participants whose baseline trend (`trend_A`) has an absolute value greater than this are excluded. Useful for sensitivity analyses.
 #' @param baseline_variance_exclude_outliers If `TRUE`, participants whose baseline was flagged as unusually variable are excluded. Requires that `sced_analysis()` was run with `assess_deviation_outliers = TRUE`. Useful for sensitivity analyses.
-#' @param variance Which sampling variances to use. `"analytic"` uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. `"bootstrap"` uses the bootstrapped standard errors, as versions before 0.3.0 did, and underestimates large effects when phases are short.
+#' @param variance Which sampling variances to use. `"analytic"` uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. `"bootstrap"` uses the bootstrapped standard errors of `sced_analysis(interval = "bootstrap")`, as versions before 0.3.0 did, and underestimates large effects when phases are short.
 #' @param test How to calculate the confidence interval and *p* value. `"knha"` uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. `"z"` uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.
 #' @param ruscios_A_weights How to weight participants when calculating the mean Ruscio's A. `"equal"` gives every participant the same weight. `"random_effects"` gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.
 #'
@@ -82,6 +82,10 @@ sced_meta_analysis <- function(results,
 
   if (!is.data.frame(results) || !all(c("Participant", "n_A", "n_B", "ruscios_A", "hedges_g", "hedges_g_se") %in% names(results))) {
     stop("`results` must be the output of sced_analysis().", call. = FALSE)
+  }
+  if (variance == "bootstrap" && "interval_method" %in% names(results) && !all(results$interval_method == "bootstrap")) {
+    stop("`variance = \"bootstrap\"` needs bootstrapped standard errors. Run sced_analysis() with `interval = \"bootstrap\"`.",
+         call. = FALSE)
   }
   results <- dplyr::ungroup(results)
 

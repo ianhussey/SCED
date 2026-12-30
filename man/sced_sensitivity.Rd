@@ -23,7 +23,7 @@ sced_sensitivity(
 \value{
 A list with the following elements.
 \describe{
-\item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns \code{Participant}, \code{autocorrelation}, \code{p}, \code{hedges_g}, and its 95\% confidence interval \code{hedges_g_ci_lwr} and \code{hedges_g_ci_upr}. Values are \code{NA} if scores do not vary within phases. A limit is also \code{NA} if the effect is too extreme for it to be calculated.}
+\item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns \code{Participant}, \code{autocorrelation}, \code{p}, \code{hedges_g}, and its 95\% confidence interval \code{hedges_g_ci_lwr} and \code{hedges_g_ci_upr}. Values are \code{NA} if scores do not vary within phases.}
 \item{tipping_points}{A tibble with one row per participant. \code{tipping_point} is the lowest autocorrelation from 0 to .95, in steps of .01, at which the difference is not significant. It is 0 if the difference is not significant even without autocorrelation, and \code{Inf} if it is significant at all of these values.}
 }
 }
@@ -33,7 +33,7 @@ Recalculates each participant's \emph{p} value and Hedges' g under a range of as
 \details{
 \code{\link[=sced_analysis]{sced_analysis()}} assumes that measurements are independent. If they are positively autocorrelated, its \emph{p} values are too small. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare the tipping points with \code{\link[=sced_autocorrelation]{sced_autocorrelation()}}, and with what is plausible for your measure and the time between measurements.
 
-The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The \emph{p} values and intervals are exact if scores are normally distributed and the assumed value is correct. They come from a t test, so at an autocorrelation of 0 they differ somewhat from the permutation \emph{p} value and bootstrapped interval of \code{sced_analysis()}. Measurements are treated as evenly spaced, and trends are not modelled.
+The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The \emph{p} values and intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, the intervals are those of \code{sced_analysis()}, and the \emph{p} values are those of a t test, so they differ somewhat from its permutation \emph{p} values. Measurements are treated as evenly spaced, and trends are not modelled.
 
 For a model that estimates autocorrelation along with trends and the variation between participants, see \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }
