@@ -34,7 +34,7 @@ round(differences, 2)
 mean(differences)
 ```
 
-`sced_multilevel()` estimates the same thing from everyone's scores together. Like the average above, the result is in the units of the scores, and is not standardized. We leave time out for now, with `time = "none"`, and return to it [below](#add-time). If you do not set `time`, there is a warning.
+`sced_multilevel()` estimates the same thing from everyone's scores together. Like the average above, the result is in the units of the scores, and is not standardized. The model also returns [a standardized version](https://ianhussey.github.io/sced/articles/standardized-effects.html), in `model$standardized`. We leave time out for now, with `time = "none"`, and return to it [below](#add-time). If you do not set `time`, there is a warning.
 
 ```{r}
 model <- sced_multilevel(simulated_data, time = "none")
@@ -265,7 +265,7 @@ round(summary(fit)$tTable, 2)
 - [lme4](https://CRAN.R-project.org/package=lme4) is the most widely used package for multilevel models, but cannot model autocorrelation.
 - [glmmTMB](https://CRAN.R-project.org/package=glmmTMB) can, and also fits models for counts and proportions.
 - [brms](https://CRAN.R-project.org/package=brms) fits Bayesian models, which suit small numbers of participants if you have good prior information.
-- [scdhlm](https://jepusto.github.io/scdhlm/) is made for single case designs, and calculates effect sizes that are comparable with those of group designs.
+- [scdhlm](https://jepusto.github.io/scdhlm/) is made for single case designs, and calculates effect sizes that are comparable with those of group designs for a wider range of models than `sced_multilevel()`.
 
 # References
 

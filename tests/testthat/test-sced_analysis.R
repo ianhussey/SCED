@@ -1,7 +1,7 @@
 test_that("the output has the same columns whatever the options", {
   data <- subset(simulated_data, Participant <= 3)
   plain <- quick_analysis(data)
-  all_options <- quick_analysis(data, invert_effect_sizes = TRUE, assess_deviation_outliers = TRUE)
+  all_options <- quick_analysis(data, improvement = "lower", assess_deviation_outliers = TRUE)
   expect_equal(names(plain), names(all_options))
   expect_equal(nrow(plain), 3)
   expect_false(dplyr::is_grouped_df(plain))
@@ -42,13 +42,13 @@ test_that("Ruscio's A is the probability that B is higher than A", {
   b <- c(6, 9, 8, 7, 12, 3)
   expected <- mean(outer(b, a, ">") + outer(b, a, "==") / 2)
   expect_equal(quick_analysis(make_case(a, b))$ruscios_A, expected)
-  expect_equal(quick_analysis(make_case(a, b), invert_effect_sizes = TRUE)$ruscios_A, 1 - expected)
+  expect_equal(quick_analysis(make_case(a, b), improvement = "lower")$ruscios_A, 1 - expected)
 })
 
 test_that("inverting flips every effect size and orders the intervals", {
   data <- subset(simulated_data, Participant <= 2)
   plain <- quick_analysis(data)
-  inverted <- quick_analysis(data, invert_effect_sizes = TRUE)
+  inverted <- quick_analysis(data, improvement = "lower")
   expect_equal(inverted$median_difference, -plain$median_difference)
   expect_equal(inverted$ruscios_A, 1 - plain$ruscios_A)
   expect_equal(inverted$ruscios_A_ci_lwr, 1 - plain$ruscios_A_ci_upr)

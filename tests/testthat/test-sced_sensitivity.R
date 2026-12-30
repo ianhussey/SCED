@@ -29,7 +29,7 @@ test_that("participants have no p values", {
 
 test_that("inverting flips the effect size and its interval only", {
   plain <- sced_sensitivity(case)$results
-  inverted <- sced_sensitivity(case, invert_effect_sizes = TRUE)$results
+  inverted <- sced_sensitivity(case, improvement = "lower")$results
   expect_named(inverted, names(plain))
   expect_equal(inverted$hedges_g, -plain$hedges_g)
   expect_equal(inverted$hedges_g_ci_lwr, -plain$hedges_g_ci_upr)

@@ -12,7 +12,8 @@
 #'
 #' @inheritParams sced_analysis
 #' @param autocorrelation Numeric vector of autocorrelations to assume, each between -1 and 1.
-#' @param invert_effect_sizes If `TRUE`, positive effects mean that scores are lower in phase B.
+#' @param invert_effect_sizes Deprecated. Use `improvement = "lower"` instead of `TRUE`.
+#' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. With `"lower"`, positive effects mean that scores were lower in phase B. With `"higher"` or `NULL`, they mean that scores were higher.
 #' @return A list with the following element.
 #' \describe{
 #'   \item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns `Participant`, `autocorrelation`, `hedges_g`, and its 95% confidence interval `hedges_g_ci_lwr` and `hedges_g_ci_upr`. Values are `NA` if scores do not vary within phases.}
@@ -24,8 +25,10 @@
 #' sensitivity$results
 sced_sensitivity <- function(data,
                              autocorrelation = c(0, 0.2, 0.4, 0.6),
-                             invert_effect_sizes = FALSE) {
+                             invert_effect_sizes = FALSE,
+                             improvement = NULL) {
 
+  invert <- lower_is_improvement(improvement, invert_effect_sizes)
   if (!is.numeric(autocorrelation) || length(autocorrelation) == 0 ||
       anyNA(autocorrelation) || any(abs(autocorrelation) >= 1)) {
     stop("`autocorrelation` must contain numbers between -1 and 1.", call. = FALSE)
@@ -41,7 +44,7 @@ sced_sensitivity <- function(data,
     # this package gives no p values for individual participants, on purpose
     dplyr::select(-p)
 
-  if (invert_effect_sizes) {
+  if (invert) {
     results <- dplyr::mutate(results,
                              hedges_g = -hedges_g,
                              hedges_g_ci = -hedges_g_ci_lwr,

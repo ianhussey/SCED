@@ -4,13 +4,15 @@
 \alias{sced_changes}
 \title{Compare consecutive phases in ABAB and similar designs}
 \usage{
-sced_changes(data, invert_effect_sizes = FALSE)
+sced_changes(data, invert_effect_sizes = FALSE, improvement = NULL)
 }
 \arguments{
 \item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
-\item{invert_effect_sizes}{By default, positive values mean that scores went up from one phase to the next. Set this
-to \code{TRUE} so that they mean that scores went down, if the intervention is expected to decrease scores.}
+\item{invert_effect_sizes}{Deprecated. Use \code{improvement = "lower"} instead of \code{TRUE}.}
+
+\item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. With \code{"lower"}, positive values mean that
+scores went down from one phase to the next. With \code{"higher"} or \code{NULL}, they mean that scores went up.}
 }
 \value{
 A tibble with one row per participant and change, and the following columns. The effect sizes are described in
@@ -29,7 +31,7 @@ Estimates how much each participant's scores changed at every change of phase. I
 from A1 to B1, from B1 to A2, and from A2 to B2.
 }
 \details{
-Each phase is compared with the one before it, and positive values mean that scores went up. If scores follow the
+Each phase is compared with the one before it, and positive values mean that scores went up, unless \code{improvement = "lower"}. If scores follow the
 intervention, the signs should alternate: e.g., up when it starts, down when it is withdrawn, and up when it starts
 again. If they do, it is less plausible that something else that happened at the same time caused the changes. If
 scores do not return towards the baseline when the intervention is withdrawn, then either it did not cause the first

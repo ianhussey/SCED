@@ -109,6 +109,7 @@ test_that("the interval of the standardized change agrees with that of the chang
   # with an SD that is known, only the change is uncertain
   known <- standardize_effect(1, c(0.2, 1.8), variance = 4, variance_se = 1e-4)
   expect_equal(unlist(known[1:3], use.names = FALSE), c(0.5, 0.1, 0.9), tolerance = 1e-3)
+})
 
 test_that("participants' adjusted changes are those of one regression if there is no autocorrelation", {
   data <- as.data.frame(simulated_data)[-c(3, 50, 51), ]
@@ -145,4 +146,19 @@ test_that("a change that cannot be told apart from time is NA", {
   expect_equal(is.na(result$adjusted), 1:6 == 6)
   expect_warning(plot <- sced_plot_brinley(data, time = "calendar"), "participant\\(s\\): 6")
   expect_silent(ggplot2::ggplot_build(plot))
+})
+
+test_that("positive changes are improvements if lower scores are better", {
+  data <- simulated_data
+  plain <- sced_multilevel(data, time = "calendar")
+  lower <- sced_multilevel(data, time = "calendar", improvement = "lower")
+  data$Score <- -data$Score
+  negated <- sced_multilevel(data, time = "calendar")
+  expect_equal(lower$effect, negated$effect, tolerance = 1e-4)
+  expect_equal(lower$participants, negated$participants, tolerance = 1e-4)
+  expect_equal(lower$standardized, negated$standardized, tolerance = 1e-4)
+  expect_equal(lower$variation, plain$variation)
+  expect_equal(invert_multilevel(lower)$effect, plain$effect)
+  expect_equal(c(plain$improvement, lower$improvement), c(NA, "lower"))
+  expect_equal(sced_multilevel(simulated_data, time = "calendar", improvement = "higher")$effect, plain$effect)
 })

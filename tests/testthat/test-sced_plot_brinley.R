@@ -215,3 +215,14 @@ test_that("a model that does not belong to the plot is refused", {
   expect_error(sced_plot_brinley(simulated_data, model = model, pooled = "mean"), "only be used")
   expect_error(sced_plot_brinley(simulated_data, model = model, compare = "baseline"), "only be used")
 })
+
+test_that("a model fitted with a direction of improvement is drawn on the axes of the scores", {
+  model <- sced_multilevel(simulated_data, time = "calendar", improvement = "lower")
+  plot <- sced_plot_brinley(simulated_data, model = model)
+  expected <- sced_plot_brinley(simulated_data, time = "calendar", improvement = "lower")
+  expect_equal(plot$data, expected$data)
+  expect_equal(as.character(layers_with(plot, "GeomText")[[2]]$aes_params$label), c("Deterioration", "Improvement"))
+  positions <- function(plot) lapply(layers_with(plot, "GeomSegment"), function(layer) layer$data)
+  expect_equal(positions(plot), positions(expected))
+  expect_error(sced_plot_brinley(simulated_data, model = model, improvement = "higher"), "was fitted with")
+})

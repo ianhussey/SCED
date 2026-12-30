@@ -1,3 +1,18 @@
+# sced 0.14.0
+
+* `sced_multilevel()` now also returns the mean change as a standardized effect size, with a 95% confidence interval, in the new element `standardized`. It is given in two versions. `"total"` divides by the standard deviation between single scores of different people, and is the counterpart of Cohen's d in a group study. `"within"` divides by the standard deviation of one person's scores, like the Hedges' g of `sced_analysis()`. All other results are unchanged.
+* New article, [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html), explains which one to use, reviews what others have recommended, and compares possible denominators and intervals in simulations.
+
+# sced 0.13.0
+
+The functions now agree on the direction of an improvement, and on how they treat time and baselines. Results are unchanged, except for the text of `sced_meta_analysis()`.
+
+* `sced_analysis()`, `sced_changes()`, `sced_sensitivity()`, and `sced_multilevel()` have a new argument, `improvement`, as `sced_plot_brinley()` already had. With `improvement = "lower"`, positive changes and effect sizes mean that scores went down, so that they are improvements. Previously, `sced_multilevel()` had no such option, and its results could have the opposite sign to those of the other functions.
+* `invert_effect_sizes = TRUE` still works, but is deprecated. It gives a warning to use `improvement = "lower"` instead.
+* `sced_plot_brinley(model = )` uses the `improvement` of the model.
+* `sced_meta_analysis()` now gives a warning that it is not adjusted for time, and the text that it returns says so too. Use `sced_multilevel()` with its `time` argument instead if you can.
+* `sced_meta_analysis()` no longer has the arguments `baseline_trend_exclusion_criterion` and `baseline_variance_exclude_outliers`. Leaving out participants because of their baseline after seeing the data can bias the result, and the multilevel model has no such option. `sced_analysis()` still describes each participant's baseline trend and variability. If you planned an exclusion in advance, remove those participants from your data before the analysis, and report the results with everyone too.
+
 # sced 0.12.0
 
 Each participant's change is now adjusted for time, in the same way as the mean change. The estimates and intervals of the mean change, and the effect sizes of `sced_analysis()`, are unchanged.

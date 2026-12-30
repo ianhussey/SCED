@@ -80,7 +80,7 @@
 #' @param limits An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.
 #' @param model An optional result of [sced_multilevel()] for the same `data`. The plot then draws this model instead of
 #' fitting its own, so that it always matches the results that you report. Its `time` is used, so leave out the `time`
-#' argument. If `NULL`, the model is fitted for the plot, with autocorrelation. It is the same as that of
+#' argument, and so is its `improvement`, if it has one. If `NULL`, the model is fitted for the plot, with autocorrelation. It is the same as that of
 #' `sced_multilevel()` with the same `time`.
 #' @return A ggplot object, which can be modified with ggplot2's functions.
 #' @seealso [sced_plot()] to plot each participant's scores over time, and `vignette("sced")` for a worked example.
@@ -112,6 +112,9 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   pooled <- match.arg(pooled)
   time_missing <- missing(time)
   time <- match.arg(time)
+  if (!is.null(improvement)) {
+    improvement <- match.arg(improvement, c("higher", "lower"))
+  }
   if (!is.null(model)) {
     if (pooled != "multilevel" || compare == "baseline") {
       stop("`model` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
@@ -122,6 +125,15 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
            "that of the model.", call. = FALSE)
     }
     time <- model_time
+    # the plot has raw scores on its axes, so it needs changes in their direction
+    if (!is.na(model$improvement)) {
+      if (!is.null(improvement) && !identical(improvement, model$improvement)) {
+        stop("`improvement` is \"", improvement, "\", but `model` was fitted with `improvement = \"", model$improvement,
+             "\"`.", call. = FALSE)
+      }
+      improvement <- model$improvement
+      if (improvement == "lower") model <- invert_multilevel(model)
+    }
     # sced_multilevel() has already warned if time was not chosen
     time_missing <- FALSE
   }
@@ -129,9 +141,6 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     stop("`time` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
   }
   centre <- switch(summary, median = stats::median, mean = mean)
-  if (!is.null(improvement)) {
-    improvement <- match.arg(improvement, c("higher", "lower"))
-  }
   if (!is.null(important_change) &&
       !(is.numeric(important_change) && length(important_change) == 1 && isTRUE(important_change > 0))) {
     stop("`important_change` must be a single number above zero, or NULL.", call. = FALSE)
@@ -358,7 +367,7 @@ pool_changes <- function(score_A, score_B) {
 # How a result of sced_multilevel() accounts for time, or an error if it is something else
 time_of_model <- function(model) {
   if (!is.list(model) || !inherits(model$model_fit, "lme") || !is.data.frame(model$effect) ||
-      !"adjusted" %in% names(model$participants)) {
+      !"adjusted" %in% names(model$participants) || !is.character(model$improvement)) {
     stop("`model` must be the output of sced_multilevel().", call. = FALSE)
   }
   terms <- attr(stats::terms(model$model_fit), "term.labels")

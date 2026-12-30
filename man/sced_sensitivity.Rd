@@ -7,7 +7,8 @@
 sced_sensitivity(
   data,
   autocorrelation = c(0, 0.2, 0.4, 0.6),
-  invert_effect_sizes = FALSE
+  invert_effect_sizes = FALSE,
+  improvement = NULL
 )
 }
 \arguments{
@@ -15,7 +16,9 @@ sced_sensitivity(
 
 \item{autocorrelation}{Numeric vector of autocorrelations to assume, each between -1 and 1.}
 
-\item{invert_effect_sizes}{If \code{TRUE}, positive effects mean that scores are lower in phase B.}
+\item{invert_effect_sizes}{Deprecated. Use \code{improvement = "lower"} instead of \code{TRUE}.}
+
+\item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. With \code{"lower"}, positive effects mean that scores were lower in phase B. With \code{"higher"} or \code{NULL}, they mean that scores were higher.}
 }
 \value{
 A list with the following element.

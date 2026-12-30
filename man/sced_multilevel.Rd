@@ -7,7 +7,8 @@
 sced_multilevel(
   data,
   time = c("none", "linear", "calendar"),
-  autocorrelation = TRUE
+  autocorrelation = TRUE,
+  improvement = NULL
 )
 }
 \arguments{
@@ -22,6 +23,11 @@ If you leave \code{time} out, \code{"none"} is used, with a warning. Set \code{t
 
 \item{autocorrelation}{If \code{TRUE}, errors of adjacent timepoints are correlated (first order autoregressive). Requires
 whole number timepoints. Gaps between timepoints are taken into account.}
+
+\item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. With \code{"lower"}, positive changes in
+\code{effect} and \code{participants} mean that scores were lower in phase B, so positive changes are always improvements. With
+\code{"higher"} or \code{NULL}, they mean that scores were higher in phase B. This does not affect \code{code} and \code{model_fit}, which
+always use the scores as they are.}
 }
 \value{
 A list with the following elements.
@@ -32,6 +38,7 @@ A list with the following elements.
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
 \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
+\item{improvement}{The value of \code{improvement}, for your records and for \code{\link[=sced_plot_brinley]{sced_plot_brinley()}}, or \code{NA} if it was not set.}
 }
 }
 \description{

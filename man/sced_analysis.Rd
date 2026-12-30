@@ -11,7 +11,8 @@ sced_analysis(
   adjust_probability_ceiling = FALSE,
   assess_deviation_outliers = FALSE,
   seed = 1,
-  interval = c("analytic", "bootstrap")
+  interval = c("analytic", "bootstrap"),
+  improvement = NULL
 )
 }
 \arguments{
@@ -19,7 +20,7 @@ sced_analysis(
 
 \item{n_boots}{Number of bootstrapped resamples. Only used if \code{interval = "bootstrap"}.}
 
-\item{invert_effect_sizes}{By default, positive effects mean that scores are higher in phase B than in phase A. Set this to \code{TRUE} if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to \code{median_difference}, \code{ruscios_A}, and \code{hedges_g}. It does not affect the trends.}
+\item{invert_effect_sizes}{Deprecated. Use \code{improvement = "lower"} instead of \code{TRUE}.}
 
 \item{adjust_probability_ceiling}{Deprecated, and has no effect.}
 
@@ -28,6 +29,8 @@ sced_analysis(
 \item{seed}{Seed for the bootstraps, so that results are reproducible. Only used if \code{interval = "bootstrap"}. Your session's random number generator is left as it was. Use \code{NULL} to use the session's generator.}
 
 \item{interval}{How to calculate the standard errors and 95\% confidence intervals of Ruscio's A and Hedges' g. \code{"analytic"} uses formulas (see Details). \code{"bootstrap"} uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short, and need the bootES package to be installed.}
+
+\item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. With \code{"lower"}, positive effects mean that scores were lower in phase B, so positive effects are always improvements. With \code{"higher"} or \code{NULL}, they mean that scores were higher in phase B. This applies to \code{median_difference}, \code{ruscios_A}, and \code{hedges_g}. It does not affect the trends.}
 }
 \value{
 A tibble with one row per participant and the following columns.
@@ -35,7 +38,7 @@ A tibble with one row per participant and the following columns.
 \item{Participant}{Participant identifier.}
 \item{n_A, n_B}{Number of data points in each condition.}
 \item{deviation_A, deviation_B}{Median absolute deviation of the scores in each condition, scaled to be comparable with a standard deviation (\code{\link[stats:mad]{stats::mad()}}).}
-\item{deviation_A_likely_outlier}{\code{TRUE} if the participant's baseline is unusually variable, or \code{NA} if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of \code{\link[metafor:influence.rma.uni]{metafor::influence.rma.uni()}}. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
+\item{deviation_A_likely_outlier}{\code{TRUE} if the participant's baseline is unusually variable, or \code{NA} if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of \code{\link[metafor:influence.rma.uni]{metafor::influence.rma.uni()}}. Participants are flagged if they are influential and their deviation is above average. It is a description, to be combined with inspection of the plot, and not a reason to exclude participants.}
 \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within phase A and phase B (the first of each, if there are several). This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The \verb{_ci_lwr} and \verb{_ci_upr} columns are 95\% confidence intervals.}
 \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of \code{\link[=sced_autocorrelation]{sced_autocorrelation()}} instead. \code{NA} if scores do not vary within phases.}
 \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}

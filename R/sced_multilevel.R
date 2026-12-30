@@ -76,6 +76,10 @@
 #' If you leave `time` out, `"none"` is used, with a warning. Set `time = "none"` yourself if that is what you want.
 #' @param autocorrelation If `TRUE`, errors of adjacent timepoints are correlated (first order autoregressive). Requires
 #' whole number timepoints. Gaps between timepoints are taken into account.
+#' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. With `"lower"`, positive changes in
+#' `effect` and `participants` mean that scores were lower in phase B, so positive changes are always improvements. With
+#' `"higher"` or `NULL`, they mean that scores were higher in phase B. This does not affect `code` and `model_fit`, which
+#' always use the scores as they are.
 #'
 #' @return A list with the following elements.
 #' \describe{
@@ -85,6 +89,7 @@
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
 #'   \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
+#'   \item{improvement}{The value of `improvement`, for your records and for [sced_plot_brinley()], or `NA` if it was not set.}
 #' }
 #' @seealso [sced_randomization_test()] for a test that needs no model of time, if starts were randomly assigned, and
 #' [sced_analysis()] and [sced_meta_analysis()] for the two step analysis.
@@ -105,8 +110,10 @@
 #' multilevel$standardized
 #' multilevel$participants
 #' cat(multilevel$code)
-sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE) {
+sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE,
+                            improvement = NULL) {
 
+  invert <- lower_is_improvement(improvement)
   time_missing <- missing(time)
   time <- match.arg(time)
   data <- as.data.frame(check_sced_data(data))
@@ -189,8 +196,25 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 
   if (time_missing) warn_time_not_set(starts)
 
-  list(effect = effect, standardized = standardized, participants = participants, variation = variation, code = code,
-       model_fit = fit)
+  result <- list(effect = effect, standardized = standardized, participants = participants, variation = variation,
+                 code = code, model_fit = fit,
+                 improvement = if (is.null(improvement)) NA_character_ else improvement)
+  if (invert) invert_multilevel(result) else result
+}
+
+
+# Change the sign of all changes in a result of sced_multilevel(). Doing it twice gives the original.
+invert_multilevel <- function(result) {
+  invert <- function(x, estimates, lower, upper) {
+    x[estimates] <- -x[estimates]
+    x[c(lower, upper)] <- -x[c(upper, lower)]
+    x
+  }
+  result$effect <- invert(result$effect, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
+  result$standardized <- invert(result$standardized, "estimate", "ci_lwr", "ci_upr")
+  result$participants <- invert(result$participants, c("difference", "adjusted", "multilevel"),
+                                "adjusted_ci_lwr", "adjusted_ci_upr")
+  result
 }
 
 

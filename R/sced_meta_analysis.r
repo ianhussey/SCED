@@ -11,7 +11,12 @@
 #' it was significant in 49 to 67% of studies, although the intervention did nothing. If participants started phase B at
 #' different timepoints, use [sced_multilevel()] with `time = "calendar"` or `time = "linear"` instead, for which this was
 #' about 5%. If they all started at the same timepoint, no analysis can separate the intervention from time, so
-#' interpret the result only as a description of how much scores changed. See `vignette("multilevel-models")`.
+#' interpret the result only as a description of how much scores changed. See `vignette("multilevel-models")`. The function
+#' gives a warning about this each time, and the text that it returns says that the result is not adjusted for time.
+#'
+#' There is no option to exclude participants because of their baseline, as choosing whom to leave out after seeing the
+#' data can bias the result. The baseline trends and variability that [sced_analysis()] returns are descriptions, to help
+#' you interpret the results.
 #'
 #' The model of Hedges' g is fitted by restricted maximum likelihood with [metafor::rma.uni()]. Its defaults were chosen for the
 #' small numbers of participants and data points that are typical of Single Case Experimental Designs. The
@@ -26,15 +31,13 @@
 #' alternatives, with simulations.
 #'
 #' @param results Output of [sced_analysis()].
-#' @param baseline_trend_exclusion_criterion If a number, participants whose baseline trend (`trend_A`) has an absolute value greater than this are excluded. Useful for sensitivity analyses.
-#' @param baseline_variance_exclude_outliers If `TRUE`, participants whose baseline was flagged as unusually variable are excluded. Requires that `sced_analysis()` was run with `assess_deviation_outliers = TRUE`. Useful for sensitivity analyses.
 #' @param variance Which sampling variances to use. `"analytic"` uses the large sample variance of Hedges' g, evaluated at the mean effect size across participants, so that participants' weights depend on their number of data points and not on their effect size. `"bootstrap"` uses the bootstrapped standard errors of `sced_analysis(interval = "bootstrap")`, as versions before 0.3.0 did, and underestimates large effects when phases are short.
 #' @param test How to calculate the confidence interval and *p* value. `"knha"` uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. `"z"` uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.
 #' @param ruscios_A_weights How to weight participants when calculating the mean Ruscio's A. `"equal"` gives every participant the same weight. `"random_effects"` gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.
 #'
 #' @return A list with the following elements.
 #' \describe{
-#'   \item{data}{The rows of `results` that remain after any exclusions.}
+#'   \item{data}{The `results` that were analysed.}
 #'   \item{median_median_difference_unstandardized_effect_size}{Median across participants of the difference in medians between phases.}
 #'   \item{median_ruscios_A}{Median across participants of Ruscio's A.}
 #'   \item{model_fit}{The fitted model, which can be passed to metafor's functions, such as [metafor::forest()].}
@@ -59,8 +62,8 @@
 #' Viechtbauer, W. (2010). Conducting meta-analyses in R with the metafor package. *Journal of Statistical Software, 36*(3), 1-48. \doi{10.18637/jss.v036.i03}
 #' @export
 #' @examples
-#' # fewer resamples than the default, so that the example runs quickly
 #' results <- sced_analysis(data = simulated_data)
+#' # there is a warning that this is not adjusted for time
 #' meta <- sced_meta_analysis(results = results)
 #'
 #' meta$meta_effect_size
@@ -73,8 +76,6 @@
 #'                 addpred = TRUE,
 #'                 header = c("Participant", "Hedges' g [95% CI]"))
 sced_meta_analysis <- function(results,
-                               baseline_trend_exclusion_criterion = NULL,
-                               baseline_variance_exclude_outliers = FALSE,
                                variance = c("analytic", "bootstrap"),
                                test = c("knha", "z"),
                                ruscios_A_weights = c("equal", "random_effects")) {
@@ -91,22 +92,6 @@ sced_meta_analysis <- function(results,
          call. = FALSE)
   }
   results <- dplyr::ungroup(results)
-
-  if (!is.null(baseline_trend_exclusion_criterion)) {
-    if (!is.numeric(baseline_trend_exclusion_criterion) || length(baseline_trend_exclusion_criterion) != 1) {
-      stop("`baseline_trend_exclusion_criterion` must be a single number or NULL.", call. = FALSE)
-    }
-    # participants whose trend could not be calculated cannot be shown to meet the criterion
-    results <- dplyr::filter(results, abs(trend_A) <= baseline_trend_exclusion_criterion)
-  }
-
-  if (isTRUE(baseline_variance_exclude_outliers)) {
-    if (is.null(results[["deviation_A_likely_outlier"]]) || all(is.na(results$deviation_A_likely_outlier))) {
-      stop("Baseline outliers were not assessed. Run sced_analysis() with `assess_deviation_outliers = TRUE`.",
-           call. = FALSE)
-    }
-    results <- dplyr::filter(results, !(deviation_A_likely_outlier %in% TRUE))
-  }
 
   if (sum(!is.na(results$hedges_g)) < 2) {
     stop("At least two participants with a Hedges' g are needed for a meta-analysis.", call. = FALSE)
@@ -139,7 +124,7 @@ sced_meta_analysis <- function(results,
            ", Hedges' g = ", format_number(predictions$pred),
            ", 95% CI [", format_number(predictions$ci.lb), ", ", format_number(predictions$ci.ub), "]",
            ", 95% PI [", format_number(predictions$pi.lb), ", ", format_number(predictions$pi.ub), "]",
-           ", p ", format_pval_better(meta_fit$pval))
+           ", p ", format_pval_better(meta_fit$pval), ", not adjusted for time")
 
   pooled_A <- pool_ruscios_A(results$ruscios_A, results$n_A, results$n_B, weights = ruscios_A_weights)
 
@@ -151,7 +136,8 @@ sced_meta_analysis <- function(results,
            } else {
              paste0(", 95% CI [", format_number(pooled_A$ci.lb), ", ", format_number(pooled_A$ci.ub), "]",
                     ", p ", format_pval_better(pooled_A$pval))
-           })
+           },
+           ", not adjusted for time")
 
   meta_heterogeneity_string <-
     paste0("Heterogeneity tests: Q(df = ", meta_fit$k - 1, ") = ", format_number(meta_fit$QE),
@@ -159,6 +145,10 @@ sced_meta_analysis <- function(results,
            ", tau^2 = ", format_number(meta_fit$tau2),
            ", I^2 = ", format_number(meta_fit$I2),
            ", H^2 = ", format_number(meta_fit$H2))
+
+  warning("This meta-analysis is not adjusted for time, so any change over time, such as natural recovery, is counted as ",
+          "part of the effect. Use sced_multilevel() with its `time` argument instead if you can. ",
+          "See ?sced_meta_analysis.", call. = FALSE)
 
   list(data = results,
        median_median_difference_unstandardized_effect_size = median_median_difference,

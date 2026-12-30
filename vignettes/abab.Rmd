@@ -46,7 +46,7 @@ changes[c("Participant", "change", "median_difference", "ruscios_A", "hedges_g",
   knitr::kable()
 ```
 
-If the intervention works, scores should go up when it starts, down when it is withdrawn, and up again when it starts again. (If it should lower scores, use `invert_effect_sizes = TRUE`.) Look out for two other patterns:
+If the intervention works, scores should go up when it starts, down when it is withdrawn, and up again when it starts again. (If it should lower scores, use `improvement = "lower"`.) Look out for two other patterns:
 
 - **Scores do not return to the baseline when the intervention is withdrawn.** Either the intervention did not cause the first change, or its effect lasts. The data cannot tell you which.
 - **Scores change in the same direction throughout.** This suggests recovery or practice, and not an effect of the intervention.

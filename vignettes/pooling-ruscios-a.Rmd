@@ -9,7 +9,7 @@ vignette: >
 
 `sced_meta_analysis()` combines Ruscio's A across participants by taking the **mean A, with every participant weighted equally, and a *t* interval calculated on the logit scale**. This article explains why, which options were discarded, and how they compared in simulations. The simulations can be reproduced with [`ruscios_A_methods.R`](https://github.com/ianhussey/sced/blob/master/simulations/ruscios_A_methods.R) and [`ruscios_A_weights.R`](https://github.com/ianhussey/sced/blob/master/simulations/ruscios_A_weights.R).
 
-```{r}
+```{r warning=FALSE}
 library(sced)
 
 results <- sced_analysis(simulated_data)
@@ -127,7 +127,7 @@ The simulations used normal data, 4, 6, or 15 participants, and true effects of 
 
 If you expect similar effects and phase lengths differ greatly, choose the weights before looking at the results:
 
-```{r}
+```{r warning=FALSE}
 sced_meta_analysis(results, ruscios_A_weights = "random_effects")$meta_ruscios_A
 ```
 

@@ -79,7 +79,7 @@ results[c("Participant", "median_difference",
 
 For participant 2, for example, the median score was `r round(results$median_difference[2], 2)` points higher in phase B than in phase A. There was a `r round(100 * results$ruscios_A[2])`% chance that a randomly selected score from phase B was higher than one from phase A.
 
-If your intervention is meant to decrease scores, use `sced_analysis(data, invert_effect_sizes = TRUE)`, so that positive effects mean improvement.
+If lower scores are better, use `sced_analysis(data, improvement = "lower")`, so that positive effects mean improvement. `sced_multilevel()` and the plot in the next section have the same option.
 
 **There are no *p* values for individual participants, on purpose.** Please do not calculate them in another way, or count how many participants' intervals exclude zero. Such counts are often used to judge whether an intervention "worked", and this is invalid (`vignette("uses-and-misuses")` explains why). To draw conclusions across participants, [analyse them together](#analyse-all-participants-together).
 
@@ -119,7 +119,7 @@ results[c("Participant", "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "deviati
                              "Baseline median absolute deviation"))
 ```
 
-Intervals on trends are wide when there are few timepoints, so a baseline without a significant trend is not evidence that there was no trend.
+Intervals on trends are wide when there are few timepoints, so a baseline without a clear trend is not evidence that there was no trend. Use these columns to interpret the results, and not to decide whom to leave out after you have seen the data. That can bias the result.
 
 ## Check for autocorrelation
 
@@ -154,6 +154,8 @@ sced_multilevel(simulated_data, time = "calendar")$effect |>
 
 `estimate` is the mean change from phase A to phase B, in the units of the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and `pi_lwr` and `pi_upr` the 95% prediction interval for the change of a new participant. `vignette("multilevel-models")` introduces these models, and explains which `time` option to use.
 
+To compare the change with studies that used other measures, use the standardized change in `$standardized`, and say which denominator you used. `vignette("standardized-effects")` explains the choice.
+
 The modified Brinley plot above fits this same model. To be sure that the plot and the numbers you report agree, save the model and give it to the plot:
 
 ```{r eval=FALSE}
@@ -169,7 +171,7 @@ The fallback is a two-step analysis: `sced_analysis()` for each participant, and
 
 **This does not control for time.** It counts anything that changes scores over time as part of the effect. If participants improve for another reason, such as natural recovery, it will often be significant even though the intervention does nothing. This happened in 49-67% of simulated studies with 6 participants.
 
-`sced_meta_analysis()` fits a random effects meta-analysis to the Hedges' g values, and returns text that reports the results.
+`sced_meta_analysis()` fits a random effects meta-analysis to the Hedges' g values, and returns text that reports the results. It warns you each time that it is not adjusted for time.
 
 ```{r}
 meta <- sced_meta_analysis(results)
@@ -196,25 +198,6 @@ metafor::forest(meta$model_fit,
 ```
 
 The participants' intervals in the forest plot come from the meta-analysis's sampling variances, so they differ somewhat from the intervals that `sced_analysis()` returns.
-
-### Sensitivity analyses
-
-You can check whether the conclusions of the meta-analysis depend on participants with a baseline trend:
-
-```{r}
-sced_meta_analysis(results, baseline_trend_exclusion_criterion = 0.5)$meta_effect_size
-```
-
-Or on participants whose baseline was unusually variable:
-
-```{r}
-results_outliers <- sced_analysis(simulated_data, assess_deviation_outliers = TRUE)
-results_outliers[c("Participant", "deviation_A", "deviation_A_likely_outlier")]
-
-sced_meta_analysis(results_outliers, baseline_variance_exclude_outliers = TRUE)$meta_effect_size
-```
-
-Choose exclusion criteria before looking at the results, and report the analysis with all participants too.
 
 # Plan a study
 
