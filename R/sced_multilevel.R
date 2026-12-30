@@ -24,6 +24,7 @@
 #' estimated by comparing participants who have started the intervention with those who have not. `"calendar"` needs a
 #' concurrent multiple baseline design, i.e., participants measured at the same timepoints who start the intervention
 #' at different ones.
+#' If you leave `time` out, `"none"` is used, with a warning. Set `time = "none"` yourself if that is what you want.
 #' @param autocorrelation If `TRUE`, errors of adjacent timepoints are correlated (first order autoregressive). Requires
 #' whole number timepoints. Gaps between timepoints are taken into account.
 #'
@@ -42,12 +43,13 @@
 #' *Biometrics, 53*(3), 983-997. \doi{10.2307/2533558}
 #' @export
 #' @examples
-#' multilevel <- sced_multilevel(simulated_data)
+#' multilevel <- sced_multilevel(simulated_data, time = "calendar")
 #' multilevel$effect
 #' multilevel$participants
 #' cat(multilevel$code)
 sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE) {
 
+  time_missing <- missing(time)
   time <- match.arg(time)
   data <- as.data.frame(check_sced_data(data))
   data$Participant <- factor(data$Participant)
@@ -111,7 +113,22 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
                  "          data = data,\n",
                  "          control = nlme::lmeControl(opt = \"optim\", maxIter = 200, msMaxIter = 500))\n")
 
+  if (time_missing) warn_time_not_set(starts)
+
   list(effect = effect, participants = participants, variation = variation, code = code, model_fit = fit)
+}
+
+
+# Warn that the user did not choose how to account for time. `starts` are the participants' first timepoints in phase B.
+warn_time_not_set <- function(starts) {
+  problem <- "`time` was not set, so any change over time, such as natural recovery, is counted as part of the effect. "
+  advice <- if (length(unique(starts)) > 1) {
+    "Set `time = \"calendar\"` or `time = \"linear\"` to adjust for it. This matters: see ?sced_multilevel. "
+  } else {
+    paste("All participants started phase B at the same timepoint, so the two cannot be told apart, unless you assume",
+          "that the change over time is a straight line (`time = \"linear\"`). ")
+  }
+  warning(problem, advice, "To leave time out without this warning, set `time = \"none\"`.", call. = FALSE)
 }
 
 

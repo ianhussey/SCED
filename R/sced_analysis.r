@@ -41,7 +41,7 @@
 #'   \item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The `_se` column is its standard error and `_ci_lwr` and `_ci_upr` its 95% confidence interval. Returned as 0 with no interval if all scores are identical, and as `NA` if scores do not vary within either phase but differ between them.}
 #'   \item{interval_method}{The value of `interval`, for your records.}
 #' }
-#' @seealso [sced_plot()] to plot the data, [sced_meta_analysis()] to combine participants, and the article
+#' @seealso [sced_plot()] and [sced_plot_brinley()] to plot the data, [sced_meta_analysis()] to combine participants, and the article
 #' [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for how Ruscio's A is combined.
 #' @references
 #' Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. *Journal of Educational Statistics, 6*(2), 107-128. \doi{10.3102/10769986006002107}

@@ -26,6 +26,7 @@ reference:
   desc: The main workflow, from data to meta-analysis
   contents:
   - sced_plot
+  - sced_plot_brinley
   - sced_analysis
   - sced_meta_analysis
 - title: Autocorrelation
@@ -38,10 +39,6 @@ reference:
   contents:
   - sced_multilevel
   - sced_randomization_test
-- title: Experimental
-  desc: Prototypes, which may change or be removed
-  contents:
-  - sced_plot_brinley
 - title: Effect size
   contents:
   - ruscios_A_boot
