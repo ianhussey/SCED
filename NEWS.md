@@ -7,6 +7,8 @@ This version changes each participant's confidence intervals. Report which versi
 * Effect sizes and the default meta-analysis are unchanged. Permutation *p* values can differ in their last digits.
 * Results have a new column, `interval_method`. `sced_meta_analysis(variance = "bootstrap")` now needs results from `sced_analysis(interval = "bootstrap")`.
 * The interval of Hedges' g is now the same as that of `sced_sensitivity()` for an autocorrelation of 0. `sced_sensitivity()` now also returns intervals for extremely large effects, which were previously `NA`.
+* `sced_multilevel()` now also returns a 95% prediction interval, for the change of a new participant.
+* `sced_plot_brinley()` now draws this prediction interval, and the 95% confidence interval of each participant's change, by default. Use `show_prediction_interval = FALSE` and `show_change_interval = FALSE` to leave them out.
 * New article, [Intervals for effect sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html), reports the simulations and compares the results with those of SingleCaseES. The package's tests now check that the two agree.
 
 # sced 0.7.0
@@ -17,7 +19,7 @@ The first version prepared for CRAN. Results are unchanged.
 * New function `sced_randomization_test()` tests for an effect in multiple baseline studies in which participants were randomly assigned to their starts. It needs no assumptions about trends or autocorrelation.
 * New article, [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html), introduces multilevel models to users of the two step analysis.
 * The documentation now warns that `sced_meta_analysis()` often gives false positives when scores change over time for other reasons, and recommends `sced_multilevel()` when participants started the intervention at different timepoints.
-* New function `sced_plot_brinley()` draws a modified Brinley plot, which shows every participant's change between phases in one panel. The mean change and its 95% confidence interval come from `sced_multilevel()`, and can be adjusted for time. The plot can also show every score, the interval of each participant's change, the smallest change that would matter, which side is an improvement, a clinical cutoff, and which participants' changes were significant. `compare = "baseline"` plots the two halves of phase A instead, to check whether scores were already changing before the intervention.
+* New function `sced_plot_brinley()` draws a modified Brinley plot, which shows every participant's change between phases in one panel. The mean change and its 95% confidence interval come from `sced_multilevel()`, and can be adjusted for time. The plot can also show every score, the smallest change that would matter, which side is an improvement, a clinical cutoff, and which participants' changes were significant. `compare = "baseline"` plots the two halves of phase A instead, to check whether scores were already changing before the intervention.
 * `sced_plot()` has a new option, `stepped_phase_change = TRUE`, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.
 * New title and description, which are no longer limited to A-B designs. The functions still analyse A-B designs only.
 * `citation("sced")` now gives the recommended citation.

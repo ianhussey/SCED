@@ -16,7 +16,8 @@ sced_plot_brinley(
   significance = NULL,
   show_data = FALSE,
   show_MAD_interval = FALSE,
-  show_change_interval = FALSE,
+  show_change_interval = summary == "mean" && !show_MAD_interval,
+  show_prediction_interval = pooled == "multilevel",
   label = TRUE,
   limits = NULL
 )
@@ -60,11 +61,14 @@ to show how much that participant's scores varied within each phase or half. It 
 
 \item{show_change_interval}{If \code{TRUE}, draw the 95\% confidence interval of each participant's change as a vertical line
 through their point, which is read in the same way as the diamond's: it includes zero change if it crosses the
-diagonal. These are Welch \emph{t} intervals of the difference in means, so they need \code{summary = "mean"}. They are not
+diagonal. Shown by default, unless \code{summary = "median"} or \code{show_MAD_interval = TRUE}. These are Welch \emph{t} intervals of the difference in means, so they need \code{summary = "mean"}. They are not
 adjusted for time, and assume that there is no autocorrelation. In simulations with 5 to 10 timepoints in phase A and
 10 to 20 in phase B, they contained the true change in about 95\% of cases without autocorrelation, 90\% with an
 autocorrelation of 0.2, and 81-84\% with 0.4. They can disagree with the permutation tests of \code{significance}.
 Participants with fewer than two timepoints in a phase, or whose scores do not vary, have no line.}
+
+\item{show_prediction_interval}{If \code{TRUE}, draw the 95\% prediction interval of the change as a dashed line. It needs
+\code{pooled = "multilevel"}, and is shown by default whenever that is used.}
 
 \item{label}{If \code{TRUE}, label points with the participant.}
 
@@ -79,10 +83,13 @@ diagonal did not change. Points above it had higher scores in phase B, and point
 }
 \details{
 The diamond is the mean change across participants, and the vertical line through it is its 95\% confidence interval.
-The interval includes zero change if the line crosses the diagonal. By default, the change is estimated with a
-multilevel model, \code{\link[=sced_multilevel]{sced_multilevel()}}. It is in the units of \code{Score}, so it is not the standardized estimate of
-\code{\link[=sced_meta_analysis]{sced_meta_analysis()}}. The diamond is placed above or below the mean of the participants' phase A scores. The caption
-says which estimate is drawn.
+By default, the change is estimated with a multilevel model, \code{\link[=sced_multilevel]{sced_multilevel()}}. It is in the units of \code{Score}, so it is not the standardized estimate of
+\code{\link[=sced_meta_analysis]{sced_meta_analysis()}}. The dashed line is its 95\% prediction interval: where the true change of a new, similar
+participant would be expected to be. It is usually wider than the confidence interval, because people differ. See
+\code{\link[=sced_multilevel]{sced_multilevel()}} for its limits. The grey lines are the 95\% confidence intervals of each participant's own change.
+All of these lines are read in the same way: they include zero change if they cross the diagonal.
+
+The diamond is placed above or below the mean of the participants' phase A scores. The caption says what is drawn.
 
 \strong{If participants started the intervention at different times, set \code{time}.} Without it, anything that changes
 everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the diamond is

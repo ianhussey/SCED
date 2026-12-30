@@ -18,6 +18,15 @@
 #' As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 #' intervention caused it. See `vignette("uses-and-misuses")`.
 #'
+#' @section The prediction interval:
+#' The confidence interval is about the mean change. The prediction interval is about individuals: it is where the true
+#' change of a new participant, from the same population as these, would be expected to be. If it includes zero, some
+#' people may change in the opposite direction to the mean. It uses the estimated standard deviation of the change between
+#' participants, and a *t* distribution with one degree of freedom fewer than the number of participants.
+#'
+#' With few participants, this standard deviation is estimated poorly, so treat the interval as a rough guide. It is
+#' sometimes estimated as almost zero, and the interval is then too narrow.
+#'
 #' @inheritParams sced_analysis
 #' @param time `"none"` models only the change between phases. `"linear"` adds a straight trend over `Timepoint`,
 #' shared by all participants. `"calendar"` adds a separate shared level for every timepoint, so that the effect is
@@ -30,7 +39,7 @@
 #'
 #' @return A list with the following elements.
 #' \describe{
-#'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, and 95% confidence interval.}
+#'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
 #'   \item{participants}{Data frame with each participant's change, both as estimated from their data alone (`difference`, the difference between phase means) and as estimated by the model (`multilevel`), which is pulled towards the mean across participants. If `time` is not `"none"`, only the second is adjusted for time.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
@@ -93,6 +102,12 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
                        p = 2 * stats::pt(-abs(estimate / se), df),
                        ci_lwr = estimate - stats::qt(0.975, df) * se,
                        ci_upr = estimate + stats::qt(0.975, df) * se)
+
+  # the true change of a new participant, as in a random effects meta-analysis
+  sd_change <- suppressWarnings(as.numeric(nlme::VarCorr(fit)["ConditionB", "StdDev"]))
+  pi_margin <- stats::qt(0.975, k - 1) * sqrt(se^2 + sd_change^2)
+  effect$pi_lwr <- estimate - pi_margin
+  effect$pi_upr <- estimate + pi_margin
 
   phase_means <- tapply(data$Score, list(data$Participant, data$Condition), mean)
   participants <- data.frame(Participant = levels(data$Participant),

@@ -104,13 +104,16 @@ test_that("the sides of the baseline check describe the trend", {
 })
 
 test_that("the diamond is the multilevel estimate by default, with the time that was asked for", {
-  # the diamond is the only point layer with that shape, and its interval the only annotated segment
+  # the diamond is the only point layer with that shape, and its two intervals the only annotated segments
   diamond <- function(plot) Filter(function(l) identical(l$aes_params$shape, 23), plot$layers)[[1]]$data
   baseline <- mean(sced_plot_brinley(simulated_data, pooled = "none")$data$score_A)
   for (time in c("none", "linear", "calendar")) {
     plot <- sced_plot_brinley(simulated_data, time = time)
     effect <- sced_multilevel(simulated_data, time = time)$effect
-    interval <- layers_with(plot, "GeomSegment")[[1]]$data
+    lines <- Filter(function(l) "yend" %in% names(l$data), layers_with(plot, "GeomSegment"))
+    prediction <- lines[[1]]$data
+    interval <- lines[[2]]$data
+    expect_equal(c(prediction$y, prediction$yend) - baseline, c(effect$pi_lwr, effect$pi_upr))
     expect_equal(diamond(plot)$y - baseline, effect$estimate)
     expect_equal(c(interval$y, interval$yend) - baseline, c(effect$ci_lwr, effect$ci_upr))
   }
@@ -160,4 +163,13 @@ test_that("change intervals are left out if they cannot be estimated, and refuse
   expect_silent(ggplot2::ggplot_build(plot))
   expect_error(sced_plot_brinley(data, show_change_interval = TRUE, summary = "median"), "difference in means")
   expect_error(sced_plot_brinley(data, show_change_interval = TRUE, show_MAD_interval = TRUE), "only one")
+})
+
+test_that("all intervals are drawn by default, and left out where they do not apply", {
+  segments <- function(...) length(layers_with(sced_plot_brinley(simulated_data, time = "none", ...), "GeomSegment"))
+  expect_equal(segments(), 3)
+  expect_equal(segments(summary = "median"), 2)
+  expect_equal(segments(show_change_interval = FALSE, show_prediction_interval = FALSE), 1)
+  expect_no_match(sced_plot_brinley(simulated_data, pooled = "mean")$labels$caption, "prediction")
+  expect_error(segments(pooled = "mean", show_prediction_interval = TRUE), "multilevel")
 })

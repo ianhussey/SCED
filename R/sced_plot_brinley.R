@@ -4,10 +4,13 @@
 #' diagonal did not change. Points above it had higher scores in phase B, and points below it had lower scores.
 #'
 #' The diamond is the mean change across participants, and the vertical line through it is its 95% confidence interval.
-#' The interval includes zero change if the line crosses the diagonal. By default, the change is estimated with a
-#' multilevel model, [sced_multilevel()]. It is in the units of `Score`, so it is not the standardized estimate of
-#' [sced_meta_analysis()]. The diamond is placed above or below the mean of the participants' phase A scores. The caption
-#' says which estimate is drawn.
+#' By default, the change is estimated with a multilevel model, [sced_multilevel()]. It is in the units of `Score`, so it is not the standardized estimate of
+#' [sced_meta_analysis()]. The dashed line is its 95% prediction interval: where the true change of a new, similar
+#' participant would be expected to be. It is usually wider than the confidence interval, because people differ. See
+#' [sced_multilevel()] for its limits. The grey lines are the 95% confidence intervals of each participant's own change.
+#' All of these lines are read in the same way: they include zero change if they cross the diagonal.
+#'
+#' The diamond is placed above or below the mean of the participants' phase A scores. The caption says what is drawn.
 #'
 #' **If participants started the intervention at different times, set `time`.** Without it, anything that changes
 #' everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the diamond is
@@ -67,9 +70,11 @@
 #' point: phase A scores are spread horizontally, and phase B scores vertically. Best with few participants.
 #' @param show_MAD_interval If `TRUE`, draw a cross on each point that extends one median absolute deviation either side,
 #' to show how much that participant's scores varied within each phase or half. It does not show whether they changed.
+#' @param show_prediction_interval If `TRUE`, draw the 95% prediction interval of the change as a dashed line. It needs
+#' `pooled = "multilevel"`, and is shown by default whenever that is used.
 #' @param show_change_interval If `TRUE`, draw the 95% confidence interval of each participant's change as a vertical line
 #' through their point, which is read in the same way as the diamond's: it includes zero change if it crosses the
-#' diagonal. These are Welch *t* intervals of the difference in means, so they need `summary = "mean"`. They are not
+#' diagonal. Shown by default, unless `summary = "median"` or `show_MAD_interval = TRUE`. These are Welch *t* intervals of the difference in means, so they need `summary = "mean"`. They are not
 #' adjusted for time, and assume that there is no autocorrelation. In simulations with 5 to 10 timepoints in phase A and
 #' 10 to 20 in phase B, they contained the true change in about 95% of cases without autocorrelation, 90% with an
 #' autocorrelation of 0.2, and 81-84% with 0.4. They can disagree with the permutation tests of `significance`.
@@ -92,7 +97,9 @@
 sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("mean", "median"),
                               pooled = c("multilevel", "mean", "none"), time = c("none", "linear", "calendar"),
                               improvement = NULL, important_change = NULL, cutoff = NULL, significance = NULL,
-                              show_data = FALSE, show_MAD_interval = FALSE, show_change_interval = FALSE,
+                              show_data = FALSE, show_MAD_interval = FALSE,
+                              show_change_interval = summary == "mean" && !show_MAD_interval,
+                              show_prediction_interval = pooled == "multilevel",
                               label = TRUE, limits = NULL) {
 
   compare <- match.arg(compare)
@@ -127,6 +134,10 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   if (show_change_interval && show_MAD_interval) {
     stop("Use only one of `show_change_interval` and `show_MAD_interval`, as their lines would be confused.",
          call. = FALSE)
+  }
+
+  if (show_prediction_interval && pooled != "multilevel") {
+    stop("`show_prediction_interval` needs `pooled = \"multilevel\"`.", call. = FALSE)
   }
 
   data <- check_sced_data(data)
@@ -165,6 +176,9 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     mean_change$caption <- sub(", not adjusted for time", "", mean_change$caption)
   }
 
+  # there is none if the mean was used instead of the model
+  show_prediction_interval <- show_prediction_interval && !is.na(mean_change$pi_lwr)
+
   # each score, placed level with its participant's point
   scores <- if (show_data) {
     data |>
@@ -179,7 +193,8 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     margin_B <- if (show_MAD_interval) plot_data$mad_B else if (show_change_interval) plot_data$change_margin else 0
     limits <- range(plot_data$score_A - margin_A, plot_data$score_A + margin_A,
                     plot_data$score_B - margin_B, plot_data$score_B + margin_B,
-                    mean_change$y, mean_change$lwr, mean_change$upr, cutoff, scores$Score, na.rm = TRUE)
+                    mean_change$y, mean_change$lwr, mean_change$upr,
+                    if (show_prediction_interval) c(mean_change$pi_lwr, mean_change$pi_upr), cutoff, scores$Score, na.rm = TRUE)
     limits <- limits + c(-1, 1) * 0.08 * max(diff(limits), 1e-8)
   }
 
@@ -234,6 +249,10 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                                guide = if (is.null(significance)) "none" else "legend")
 
   if (!is.null(mean_change)) {
+    if (show_prediction_interval) {
+      plot <- plot + ggplot2::annotate("segment", x = mean_change$x, xend = mean_change$x, y = mean_change$pi_lwr,
+                                       yend = mean_change$pi_upr, linewidth = 0.7, linetype = "22", colour = "#b06f00")
+    }
     if (!is.na(mean_change$lwr)) {
       plot <- plot + ggplot2::annotate("segment", x = mean_change$x, xend = mean_change$x,
                                        y = mean_change$lwr, yend = mean_change$upr, linewidth = 0.8)
@@ -255,6 +274,9 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   }
 
   caption <- mean_change$caption
+  if (show_prediction_interval) {
+    caption <- paste0(caption, "\nDashed line: 95% prediction interval for a new participant's change")
+  }
   if (show_change_interval) {
     caption <- paste(c(caption, paste0("Grey lines: 95% CI of each participant's change",
                                        if (compare == "phases") ", not adjusted for time")), collapse = "\n")
@@ -293,6 +315,7 @@ pool_changes <- function(score_A, score_B) {
   x <- mean(score_A)
   data.frame(x = x, y = x + mean(change), change = mean(change),
              lwr = x + mean(change) - half_width, upr = x + mean(change) + half_width,
+             pi_lwr = NA_real_, pi_upr = NA_real_,
              caption = "Diamond: mean of the participants' changes, 95% CI, not adjusted for time")
 }
 
@@ -321,6 +344,7 @@ pool_multilevel <- function(data, plot_data, time, warn = FALSE) {
   x <- mean(plot_data$score_A)
   data.frame(x = x, y = x + effect$estimate, change = effect$estimate,
              lwr = x + effect$ci_lwr, upr = x + effect$ci_upr,
+             pi_lwr = x + effect$pi_lwr, pi_upr = x + effect$pi_upr,
              caption = paste0("Diamond: mean change from a multilevel model, 95% CI, ",
                               switch(time, none = "not adjusted for time", linear = "adjusted for a linear trend",
                                      calendar = "adjusted for timepoint")))

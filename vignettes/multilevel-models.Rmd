@@ -46,6 +46,8 @@ two <- function(x) sprintf("%.2f", x)
 
 The estimated mean change is `r two(effect$estimate)`, 95% CI [`r two(effect$ci_lwr)`, `r two(effect$ci_upr)`]. The true value in these simulated data is 1.5.
 
+This interval is about the mean. The 95% prediction interval [`r two(effect$pi_lwr)`, `r two(effect$pi_upr)`] is about individuals: it is where the change of a new, similar participant would be expected to be. With so few participants, it is only a rough guide.
+
 ## What the model assumes
 
 The model says that each score is made up of:
@@ -130,10 +132,10 @@ effects |>
 stopifnot(effects$p[1] < .05, effects$p[2] > .05, effects$p[3] > .05, recovery_meta$model_fit$pval < .05)
 ```
 
-A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so their points are above the diagonal. The diamond is the model's estimate, and once it is adjusted for time, its interval crosses the diagonal.
+A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so their points are above the diagonal. The diamond is the model's estimate, and once it is adjusted for time, its confidence interval (the black line) crosses the diagonal.
 
-```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants are above the diagonal, but the interval of the time-adjusted mean change crosses it."}
-sced_plot_brinley(recovery, time = "calendar")
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants are above the diagonal, but the confidence interval of the time-adjusted mean change crosses it."}
+sced_plot_brinley(recovery, time = "calendar", show_change_interval = FALSE)
 ```
 
 Once time is in the model, there is no longer evidence of an effect. This works because at most timepoints, some participants have started the intervention and others have not. If the intervention matters, those who have started should differ from what time alone would lead you to expect.

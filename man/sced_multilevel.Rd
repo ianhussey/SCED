@@ -26,7 +26,7 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 \value{
 A list with the following elements.
 \describe{
-\item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, and 95\% confidence interval.}
+\item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
 \item{participants}{Data frame with each participant's change, both as estimated from their data alone (\code{difference}, the difference between phase means) and as estimated by the model (\code{multilevel}), which is pulled towards the mean across participants. If \code{time} is not \code{"none"}, only the second is adjusted for time.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
@@ -53,6 +53,17 @@ models, and shows how often each gives false positives.
 As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 intervention caused it. See \code{vignette("uses-and-misuses")}.
 }
+\section{The prediction interval}{
+
+The confidence interval is about the mean change. The prediction interval is about individuals: it is where the true
+change of a new participant, from the same population as these, would be expected to be. If it includes zero, some
+people may change in the opposite direction to the mean. It uses the estimated standard deviation of the change between
+participants, and a \emph{t} distribution with one degree of freedom fewer than the number of participants.
+
+With few participants, this standard deviation is estimated poorly, so treat the interval as a rough guide. It is
+sometimes estimated as almost zero, and the interval is then too narrow.
+}
+
 \examples{
 multilevel <- sced_multilevel(simulated_data, time = "calendar")
 multilevel$effect
