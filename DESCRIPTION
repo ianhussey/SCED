@@ -11,8 +11,8 @@ Description: Plot and analyse data from A-B Single Case Experimental Designs.
     Effects can be combined across participants with a random effects
     meta-analysis.
 License: MIT + file LICENSE
-URL: https://github.com/ianhussey/SCED, https://ianhussey.github.io/SCED/
-BugReports: https://github.com/ianhussey/SCED/issues
+URL: https://github.com/ianhussey/sced, https://ianhussey.github.io/sced/
+BugReports: https://github.com/ianhussey/sced/issues
 Depends:
     R (>= 4.1.0)
 Imports:
