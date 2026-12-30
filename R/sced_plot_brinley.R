@@ -88,6 +88,9 @@
 #' @references
 #' Blampied, N. M. (2017). Analyzing therapeutic change using modified Brinley plots: History, construction, and
 #' interpretation. *Behavior Therapy, 48*(1), 115-127. \doi{10.1016/j.beth.2016.09.002}
+#'
+#' Manolov, R., & Tanious, R. (2022). Assessing consistency in single-case data features using modified Brinley plots.
+#' *Behavior Modification, 46*(3), 581-627. \doi{10.1177/0145445520982969}
 #' @export
 #' @examples
 #' sced_plot_brinley(simulated_data, time = "calendar")
