@@ -8,20 +8,30 @@ home:
 
 navbar:
   structure:
-    left: [intro, articles, reference, news]
+    left: [data, intro, articles, reference, news]
     right: [search, github]
+  components:
+    data:
+      text: Enter your data
+      href: articles/enter-your-data.html
 
 articles:
 - title: Articles
   navbar: ~
   contents:
   - uses-and-misuses
+  - enter-your-data
   - multilevel-models
   - analytic-choices
   - effect-size-intervals
   - pooling-ruscios-a
 
 reference:
+- title: Getting started
+  desc: Get your data into R
+  contents:
+  - sced_template
+  - sced_read
 - title: Analysis
   desc: The main workflow, from data to meta-analysis
   contents:

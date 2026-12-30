@@ -12,3 +12,4 @@
 ^man/figures/logo-large\.png$
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
+^data-raw$
