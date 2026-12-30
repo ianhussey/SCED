@@ -8,3 +8,5 @@
 ^build\.r$
 ^simulations$
 ^LICENSE\.md$
+^man/figures/logo\.R$
+^man/figures/logo-large\.png$

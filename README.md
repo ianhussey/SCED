@@ -1,4 +1,4 @@
-# sced
+# sced <a href="https://ianhussey.github.io/sced/"><img src="man/figures/logo.png" align="right" height="139" alt="sced website" /></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml)
