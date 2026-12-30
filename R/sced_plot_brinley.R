@@ -139,6 +139,11 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                         mean = pool_changes(plot_data$score_A, plot_data$score_B),
                         none = NULL)
 
+  if (compare == "baseline" && pooled != "none") {
+    # `time` does not apply here
+    mean_change$caption <- sub(", not adjusted for time", "", mean_change$caption)
+  }
+
   # each score, placed level with its participant's point
   scores <- if (show_data) {
     data |>
@@ -228,7 +233,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                       vjust = c(1.6, -0.9), size = 3.3, fontface = "italic", colour = "grey30") +
     ggplot2::coord_equal(xlim = limits, ylim = limits, expand = FALSE) +
     ggplot2::labs(x = paste(axes[1], summary), y = paste(axes[2], summary),
-                  caption = if (compare == "phases") mean_change$caption else sub(", not adjusted.*", "", mean_change$caption)) +
+                  caption = mean_change$caption) +
     ggplot2::theme_classic() +
     ggplot2::theme(legend.position = "top")
 }
