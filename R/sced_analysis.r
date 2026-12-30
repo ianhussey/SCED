@@ -8,7 +8,7 @@
 #' @importFrom tibble rownames_to_column
 #' @importFrom bootES bootES
 #' @importFrom coin independence_test
-#' @importFrom purrr pmap
+#' @importFrom purrr map
 #' @importFrom broom tidy
 #' @param data Experiment data. This must contain columns named "Participant", "Timepoint" (integer), "Score" (numeric; your DV), and "Condition" (must include only "A" and "B" as a string or factor). See the included simulated_data dataset for an example using \code{View(simulated_data)}.
 #' @param n_boots number of bootstrapped resamples for Hedges' g and Ruscio's A. N for p value permutation is n_boots*10. 
@@ -144,8 +144,7 @@ sced_analysis <- function(data,
     group_by(Participant) |>
     tidyr::nest() |>
     dplyr::ungroup() |>
-    dplyr::mutate(A_res = purrr::pmap(list(data),
-                                      ruscios_A_boot)) |>
+    dplyr::mutate(A_res = purrr::map(data, ruscios_A_boot, B = n_boots)) |>
     dplyr::select(-data) |>
     tidyr::unnest(A_res) 
 

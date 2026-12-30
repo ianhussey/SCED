@@ -1,7 +1,9 @@
 Package: SCED
 Title: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs
-Version: 0.2.1
-Authors@R: person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre"))
+Version: 0.2.2
+Authors@R: c(
+    person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre")),
+    person("John", "Ruscio", role = c("ctb", "cph"), comment = "ruscios_A_boot() is adapted from his code"))
 Description: Analyse data from AB Single Case Experimental Designs using non-parametric frequentist tests (permutation tests) and effect sizes (the A metric: Ruscio, 2008; comparable to AUC, CLES, Non-overlap of all pairs [NAP], or the probability of superiority).
 Depends: R (>= 3.3.3)
 LazyData: true
@@ -19,7 +21,6 @@ Imports:
     ggplot2,
     janitor,
     scales,
-    RProbSup,
     metafor,
     bootES,
     broom,
@@ -27,6 +28,8 @@ Imports:
     coin,
     simstudy
 Suggests:
+    RProbSup,
+    testthat,
     knitr,
     kableExtra,
     devtools,

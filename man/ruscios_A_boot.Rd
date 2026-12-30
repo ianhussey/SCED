@@ -18,9 +18,9 @@ ruscios_A_boot(
 \arguments{
 \item{data}{data}
 
-\item{variable}{continuous variable}
+\item{variable}{name of the column containing the continuous variable}
 
-\item{group}{dichotomous group}
+\item{group}{name of the column containing the dichotomous group}
 
 \item{value1}{assignment of group 1 (usually B, after intervention)}
 
@@ -31,11 +31,9 @@ ruscios_A_boot(
 \item{Conf.Level}{1 - alpha value (e.g., .95).}
 
 \item{seed}{seed value for reproducability}
-
-\item{adjust_ceiling}{(currently not in use) Should Ruscio's A estimates of 0 and 1 be adjusted so that they can be converted to finite odds ratios? This is done by rescoring a single data point as being was inferior to a single second data point between the conditions. Ie., it uses the best granularity allowed by the data, as more data points will result in a more extreme possible values of A.}
 }
 \value{
-ruscios_A_estimate Ruscio's A.
+ruscios_A Ruscio's A.
 
 ruscios_A_se Standard error of bootstrapped Ruscio's A values.
 
@@ -45,7 +43,12 @@ ruscios_A_ci_upr Upper 95\% bootstrapped confidence interval via the BCA method
 }
 \description{
 This function bootstraps confidence intervals for Ruscio's A effect size (2008).
-Code adapted from adapted from John Ruscio's original implementation of his metric: https://ruscio.pages.tcnj.edu/quantitative-methods-program-code/
+Code adapted from John Ruscio's original implementation of his metric: https://ruscio.pages.tcnj.edu/quantitative-methods-program-code/
+}
+\details{
+The estimate is the probability that a randomly chosen score from \code{value1} is larger than a randomly chosen score from \code{value2} (ties count as half). The default is therefore P(B > A).
+
+Given the same group order, seed, and number of resamples, results match \code{RProbSup::A()}. The exception is where \code{RProbSup::A()} (version 3.0) fails to set the upper interval limit and returns pi. The BCa interval is not symmetric with respect to group order when resampled values tie with the observed estimate, so swapping \code{value1} and \code{value2} does not necessarily give exactly 1 minus the original interval.
 }
 \examples{
 \dontrun{

@@ -67,6 +67,10 @@ Rough *a priori* power analysis for SCED's between subjects meta analysis based 
 
 ## Changelog
 
+- 0.2.2
+	- Fixed the direction of Ruscio's A in `sced_analysis()` and `ruscios_A_boot()`. Version 0.2 introduced a bug that reported P(A > B) rather than the documented P(B > A). Results from versions 0.2 and 0.2.1 should be re-run. If you set `invert_effect_sizes = TRUE` only to work around this, remove it. Hedges' *g* was not affected.
+	- Confidence intervals on Ruscio's A now match `RProbSup::A()` when phase B is entered as its first group, and can no longer fall outside 0 to 1.
+	- `n_boots` is now also used for Ruscio's A, and the `variable` and `group` arguments of `ruscios_A_boot()` now work.
 - 0.2
 	- Removed meta-analysis of Ruscio's A effect size. There are too many ways for this to go wrong, and too many compromises to be made (e.g., linear probability model has prediction problems, zero-one-inflated Beta regression is overly complex and probably requires a switch to Bayesian, logit transformations have problems with values at 0 or 1 or with no variance, etc). 
 	- Removed the adjust_ceiling options from sced_analysis, as this was an attempted solution to the problem of 0 or 1 values of Ruscio's A.
