@@ -130,6 +130,12 @@ effects |>
 stopifnot(effects$p[1] < .05, effects$p[2] > .05, effects$p[3] > .05, recovery_meta$model_fit$pval < .05)
 ```
 
+A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so their points are above the diagonal. The diamond is the model's estimate, and once it is adjusted for time, its interval crosses the diagonal.
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants are above the diagonal, but the interval of the time-adjusted mean change crosses it."}
+sced_plot_brinley(recovery, time = "calendar")
+```
+
 Once time is in the model, there is no longer evidence of an effect. This works because at most timepoints, some participants have started the intervention and others have not. If the intervention matters, those who have started should differ from what time alone would lead you to expect.
 
 This is why the starts must differ. If everyone starts at the same timepoint, nothing in the data can tell the effect of the intervention from that of time. `time = "calendar"` then gives an error, and `time = "linear"` relies entirely on the trend being straight.

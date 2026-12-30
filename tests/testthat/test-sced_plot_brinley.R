@@ -6,11 +6,11 @@ layers_with <- function(plot, geom) {
   Filter(function(layer) inherits(layer$geom, geom), plot$layers)
 }
 
-test_that("each participant is one point, at their phase medians", {
-  plot <- sced_plot_brinley(three_cases)
+test_that("each participant is one point, at their phase means", {
+  plot <- sced_plot_brinley(three_cases, summary = "median", pooled = "none")
   expect_equal(plot$data$score_A, c(2, 2, 5))
   expect_equal(plot$data$score_B, c(5, 1, 9))
-  expect_equal(sced_plot_brinley(three_cases, summary = "mean")$data$score_A, c(2, 3, 5))
+  expect_equal(sced_plot_brinley(three_cases, pooled = "none")$data$score_A, c(2, 3, 5))
 })
 
 test_that("the pooled change and its interval match a t test", {
@@ -24,16 +24,16 @@ test_that("the pooled change and its interval match a t test", {
 
 test_that("one participant has a pooled point but no interval", {
   expect_true(is.na(pool_changes(1, 2)$lwr))
-  expect_silent(ggplot2::ggplot_build(sced_plot_brinley(make_case(1:3, 4:6))))
+  expect_silent(ggplot2::ggplot_build(sced_plot_brinley(make_case(1:3, 4:6), pooled = "mean")))
 })
 
 test_that("participants without any variation can be plotted", {
-  expect_silent(ggplot2::ggplot_build(sced_plot_brinley(make_case(c(1, 1, 1), c(1, 1, 1)))))
+  expect_silent(ggplot2::ggplot_build(sced_plot_brinley(make_case(c(1, 1, 1), c(1, 1, 1)), pooled = "mean")))
 })
 
 test_that("sides are named as improvement only when the direction is given", {
   sides <- function(...) {
-    layers <- layers_with(sced_plot_brinley(three_cases, label = FALSE, ...), "GeomText")
+    layers <- layers_with(sced_plot_brinley(three_cases, label = FALSE, pooled = "none", ...), "GeomText")
     as.character(layers[[1]]$aes_params$label)
   }
   expect_equal(sides(), c("Higher in phase B", "Lower in phase B"))
@@ -43,45 +43,45 @@ test_that("sides are named as improvement only when the direction is given", {
 })
 
 test_that("important change is drawn either side of the diagonal, and shaded if the direction is given", {
-  plot <- sced_plot_brinley(three_cases, important_change = 2)
+  plot <- sced_plot_brinley(three_cases, pooled = "none", important_change = 2)
   expect_equal(layers_with(plot, "GeomAbline")[[1]]$data$intercept, c(-2, 2))
   expect_length(layers_with(plot, "GeomPolygon"), 0)
-  shaded <- sced_plot_brinley(three_cases, important_change = 2, improvement = "lower")
+  shaded <- sced_plot_brinley(three_cases, pooled = "none", important_change = 2, improvement = "lower")
   expect_length(layers_with(shaded, "GeomPolygon"), 2)
   # blue, for improvement, is below the diagonal
   expect_equal(layers_with(shaded, "GeomPolygon")[[2]]$aes_params$fill, "#2a78d6")
-  expect_error(sced_plot_brinley(three_cases, important_change = -1), "above zero")
-  expect_error(sced_plot_brinley(three_cases, important_change = c(1, 2)), "single number")
+  expect_error(sced_plot_brinley(three_cases, pooled = "none", important_change = -1), "above zero")
+  expect_error(sced_plot_brinley(three_cases, pooled = "none", important_change = c(1, 2)), "single number")
 })
 
 test_that("significance is matched by participant, and NA counts as not significant", {
   results <- data.frame(Participant = c("z", "y", "x"), p = c(.01, NA, .2))
-  expect_equal(sced_plot_brinley(three_cases, significance = results)$data$significant, c(FALSE, FALSE, TRUE))
-  expect_error(sced_plot_brinley(three_cases, significance = results[1:2, ]), "same participants")
-  expect_error(sced_plot_brinley(three_cases, significance = TRUE), "sced_analysis")
+  expect_equal(sced_plot_brinley(three_cases, pooled = "none", significance = results)$data$significant, c(FALSE, FALSE, TRUE))
+  expect_error(sced_plot_brinley(three_cases, pooled = "none", significance = results[1:2, ]), "same participants")
+  expect_error(sced_plot_brinley(three_cases, pooled = "none", significance = TRUE), "sced_analysis")
 })
 
 test_that("both axes have the same limits, which can be set", {
   ranges <- function(plot) ggplot2::ggplot_build(plot)$layout$panel_params[[1]]
-  automatic <- ranges(sced_plot_brinley(three_cases, cutoff = 30))
+  automatic <- ranges(sced_plot_brinley(three_cases, pooled = "none", cutoff = 30))
   expect_equal(automatic$x.range, automatic$y.range)
   expect_gt(automatic$x.range[2], 30)
-  expect_equal(ranges(sced_plot_brinley(three_cases, limits = c(0, 20)))$x.range, c(0, 20))
-  expect_error(sced_plot_brinley(three_cases, limits = c(5, 1)), "increasing")
+  expect_equal(ranges(sced_plot_brinley(three_cases, pooled = "none", limits = c(0, 20)))$x.range, c(0, 20))
+  expect_error(sced_plot_brinley(three_cases, pooled = "none", limits = c(5, 1)), "increasing")
 })
 
 test_that("it builds silently with every option", {
   results <- data.frame(Participant = unique(simulated_data$Participant), p = .01)
   expect_silent(ggplot2::ggplot_build(
-    sced_plot_brinley(simulated_data, show_MAD_interval = TRUE, cutoff = 1, improvement = "higher",
+    sced_plot_brinley(simulated_data, show_MAD_interval = TRUE, show_data = TRUE, cutoff = 1, improvement = "higher",
                       important_change = 1, significance = results, summary = "mean")))
-  expect_silent(ggplot2::ggplot_build(sced_plot_brinley(simulated_data, pooled = FALSE, label = FALSE)))
+  expect_silent(ggplot2::ggplot_build(sced_plot_brinley(simulated_data, pooled = "none", label = FALSE)))
 })
 
 test_that("the baseline check compares the halves of phase A, with an odd timepoint in the second", {
   data <- rbind(make_case(c(1, 3, 10, 20), c(99, 99), "even"), make_case(c(1, 3, 5, 7, 30), c(99, 99), "odd"))
   # row order should not matter, only Timepoint
-  plot <- sced_plot_brinley(data[nrow(data):1, ], compare = "baseline")
+  plot <- sced_plot_brinley(data[nrow(data):1, ], compare = "baseline", summary = "median", pooled = "mean")
   expect_equal(plot$data$Participant, c("even", "odd"))
   expect_equal(plot$data$score_A, c(2, 2))
   expect_equal(plot$data$score_B, c(15, 7))
@@ -91,14 +91,46 @@ test_that("the baseline check compares the halves of phase A, with an odd timepo
 
 test_that("baselines that cannot be split are reported", {
   short <- make_case(1, c(2, 3), "short")
-  expect_warning(plot <- sced_plot_brinley(rbind(short, three_cases), compare = "baseline"), "left out: short")
+  expect_warning(plot <- sced_plot_brinley(rbind(short, three_cases), compare = "baseline", pooled = "mean"), "left out: short")
   expect_equal(plot$data$Participant, c("x", "y", "z"))
   expect_error(sced_plot_brinley(short, compare = "baseline"), "cannot be split")
   expect_error(sced_plot_brinley(three_cases, compare = "baseline", significance = data.frame()), "between phases")
 })
 
 test_that("the sides of the baseline check describe the trend", {
-  plot <- sced_plot_brinley(three_cases, compare = "baseline", label = FALSE)
+  plot <- sced_plot_brinley(three_cases, compare = "baseline", pooled = "none", label = FALSE)
   expect_equal(as.character(layers_with(plot, "GeomText")[[1]]$aes_params$label),
                c("Rising baseline", "Falling baseline"))
+})
+
+test_that("the diamond is the multilevel estimate by default, with the time that was asked for", {
+  # the diamond is the only point layer with that shape, and its interval the only annotated segment
+  diamond <- function(plot) Filter(function(l) identical(l$aes_params$shape, 23), plot$layers)[[1]]$data
+  baseline <- mean(sced_plot_brinley(simulated_data, pooled = "none")$data$score_A)
+  for (time in c("none", "linear", "calendar")) {
+    plot <- sced_plot_brinley(simulated_data, time = time)
+    effect <- sced_multilevel(simulated_data, time = time)$effect
+    interval <- layers_with(plot, "GeomSegment")[[1]]$data
+    expect_equal(diamond(plot)$y - baseline, effect$estimate)
+    expect_equal(c(interval$y, interval$yend) - baseline, c(effect$ci_lwr, effect$ci_upr))
+  }
+  expect_match(plot$labels$caption, "adjusted for timepoint")
+})
+
+test_that("the mean replaces a multilevel model that cannot be fitted, but not one with time", {
+  two <- rbind(make_case(1:3, 4:6, "x"), make_case(c(2, 2, 5), c(1, 1, 1), "y"))
+  expect_warning(plot <- sced_plot_brinley(two), "three participants.*instead")
+  expect_match(plot$labels$caption, "mean of the participants' changes")
+  expect_error(sced_plot_brinley(two, time = "linear"), "three participants")
+  expect_error(sced_plot_brinley(two, pooled = "mean", time = "linear"), "only be used")
+  expect_error(sced_plot_brinley(simulated_data, compare = "baseline", time = "linear"), "only be used")
+})
+
+test_that("every score is drawn level with its participant's point", {
+  plot <- sced_plot_brinley(three_cases, pooled = "none", show_data = TRUE)
+  scores <- layers_with(plot, "GeomPoint")[[1]]$data
+  z <- scores[scores$Participant == "z", ]
+  expect_equal(z$score_A, c(4, 5, 6, 5, 5, 5))
+  expect_equal(z$score_B, c(9, 9, 9, 8, 9, 10))
+  expect_equal(nrow(scores), nrow(three_cases))
 })

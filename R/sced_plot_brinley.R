@@ -3,12 +3,16 @@
 #' Plots every participant's phase B score against their phase A score, one point per participant. Points on the solid
 #' diagonal did not change. Points above it had higher scores in phase B, and points below it had lower scores.
 #'
-#' The diamond is the mean of the participants' changes, giving each participant equal weight. It is placed at the
-#' participants' mean phase A score. The vertical line through it is the 95% confidence interval of the mean change, from
-#' a one-sample *t* test of the participants' changes. The interval includes zero change if the line crosses the
-#' diagonal. It is in the units of `Score`, so it is not the standardized estimate of [sced_meta_analysis()].
-#' It does not account for changes over time that would have happened anyway. If participants started the intervention at
-#' different times, estimate the effect with [sced_multilevel()].
+#' The diamond is the mean change across participants, and the vertical line through it is its 95% confidence interval.
+#' The interval includes zero change if the line crosses the diagonal. By default, the change is estimated with a
+#' multilevel model, [sced_multilevel()]. It is in the units of `Score`, so it is not the standardized estimate of
+#' [sced_meta_analysis()]. The diamond is placed above or below the mean of the participants' phase A scores. The caption
+#' says which estimate is drawn.
+#'
+#' **If participants started the intervention at different times, set `time`.** Without it, anything that changes
+#' everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the diamond is
+#' adjusted for time but the participants' points are not, so the diamond can lie away from the middle of the points.
+#' That gap is the part of the change that the model attributes to time.
 #'
 #' `important_change` and `significance` answer different questions. The first asks whether a change is large enough to
 #' matter, and is one distance from the diagonal for everyone, so it is drawn as lines. The second asks whether a
@@ -41,8 +45,13 @@
 #' @inheritParams sced_analysis
 #' @param compare Plot phase B against phase A (`"phases"`), or the second half of phase A against the first half
 #' (`"baseline"`). See the section on checking the baseline.
-#' @param summary Use the `"median"` or `"mean"` of each phase, or of each half of phase A.
-#' @param pooled If `TRUE`, draw the mean change as a diamond with its 95% confidence interval.
+#' @param summary Use the `"mean"` or `"median"` of each phase, or of each half of phase A. This affects the participants'
+#' points. The multilevel model always estimates a difference in means.
+#' @param pooled How to estimate the mean change that is drawn as a diamond. `"multilevel"` uses [sced_multilevel()],
+#' which is recommended. It needs at least three participants. If the model cannot be fitted, `"mean"` is used instead,
+#' with a warning. `"mean"` is the mean of the participants' changes, with a *t* interval, and `"none"` draws no diamond.
+#' @param time How the multilevel model accounts for time: `"none"`, `"linear"`, or `"calendar"`. See
+#' [sced_multilevel()] for how to choose. Decide before you look at the results.
 #' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. If given, the sides of the diagonal are
 #' labelled as improvement and deterioration. If `NULL`, they are labelled only as higher and lower.
 #' @param important_change An optional number: the smallest change, in the units of `Score`, that would matter in
@@ -53,6 +62,8 @@
 #' whose permutation test had *p* < .05, and hollow for the others. These tests assume that there is no autocorrelation.
 #' They compare the phases, so this cannot be used with `compare = "baseline"`. Do not count the filled points to
 #' judge whether there was a change overall, as this is vote counting. Use the diamond and its interval.
+#' @param show_data If `TRUE`, draw every score in a lighter colour. Each participant's scores form a cross through their
+#' point: phase A scores are spread horizontally, and phase B scores vertically. Best with few participants.
 #' @param show_MAD_interval If `TRUE`, draw a cross on each point that extends one median absolute deviation either side,
 #' to show how much that participant's scores varied within each phase or half. It does not show whether they changed.
 #' @param label If `TRUE`, label points with the participant.
@@ -70,12 +81,18 @@
 #'
 #' # were scores already changing during the baseline?
 #' sced_plot_brinley(simulated_data, compare = "baseline")
-sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("median", "mean"), pooled = TRUE,
+sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("mean", "median"),
+                              pooled = c("multilevel", "mean", "none"), time = c("none", "linear", "calendar"),
                               improvement = NULL, important_change = NULL, cutoff = NULL, significance = NULL,
-                              show_MAD_interval = FALSE, label = TRUE, limits = NULL) {
+                              show_data = FALSE, show_MAD_interval = FALSE, label = TRUE, limits = NULL) {
 
   compare <- match.arg(compare)
   summary <- match.arg(summary)
+  pooled <- match.arg(pooled)
+  time <- match.arg(time)
+  if (time != "none" && (pooled != "multilevel" || compare == "baseline")) {
+    stop("`time` can only be used with `pooled = \"multilevel\"` and `compare = \"phases\"`.", call. = FALSE)
+  }
   centre <- switch(summary, median = stats::median, mean = mean)
   if (!is.null(improvement)) {
     improvement <- match.arg(improvement, c("higher", "lower"))
@@ -117,7 +134,18 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     plot_data$significant <- !is.na(p_values) & p_values < .05
   }
 
-  mean_change <- if (pooled) pool_changes(plot_data$score_A, plot_data$score_B)
+  mean_change <- switch(pooled,
+                        multilevel = pool_multilevel(data, plot_data, time),
+                        mean = pool_changes(plot_data$score_A, plot_data$score_B),
+                        none = NULL)
+
+  # each score, placed level with its participant's point
+  scores <- if (show_data) {
+    data |>
+      dplyr::left_join(plot_data, by = "Participant") |>
+      dplyr::mutate(score_A = ifelse(Condition == "A", Score, score_A),
+                    score_B = ifelse(Condition == "B", Score, score_B))
+  }
 
   if (is.null(limits)) {
     # the same limits on both axes, so that the diagonal is at 45 degrees
@@ -125,7 +153,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     margin_B <- if (show_MAD_interval) plot_data$mad_B else 0
     limits <- range(plot_data$score_A - margin_A, plot_data$score_A + margin_A,
                     plot_data$score_B - margin_B, plot_data$score_B + margin_B,
-                    mean_change$y, mean_change$lwr, mean_change$upr, cutoff, na.rm = TRUE)
+                    mean_change$y, mean_change$lwr, mean_change$upr, cutoff, scores$Score, na.rm = TRUE)
     limits <- limits + c(-1, 1) * 0.08 * max(diff(limits), 1e-8)
   }
 
@@ -162,13 +190,17 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                             colour = "grey60")
   }
 
+  if (show_data) {
+    plot <- plot + ggplot2::geom_point(data = scores, colour = "grey30", alpha = 0.3, size = 1.1)
+  }
+
   plot <- plot +
     ggplot2::geom_point(ggplot2::aes(fill = significant), shape = 21, size = 2.2) +
     ggplot2::scale_fill_manual(values = c(`TRUE` = "black", `FALSE` = "white"),
                                breaks = c(TRUE, FALSE), labels = c("p < .05", "p \u2265 .05"), name = NULL,
                                guide = if (is.null(significance)) "none" else "legend")
 
-  if (pooled) {
+  if (!is.null(mean_change)) {
     if (!is.na(mean_change$lwr)) {
       plot <- plot + ggplot2::annotate("segment", x = mean_change$x, xend = mean_change$x,
                                        y = mean_change$lwr, yend = mean_change$upr, linewidth = 0.8)
@@ -195,7 +227,8 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     ggplot2::annotate("text", x = c(-Inf, Inf), y = c(Inf, -Inf), label = sides, hjust = c(-0.1, 1.1),
                       vjust = c(1.6, -0.9), size = 3.3, fontface = "italic", colour = "grey30") +
     ggplot2::coord_equal(xlim = limits, ylim = limits, expand = FALSE) +
-    ggplot2::labs(x = paste(axes[1], summary), y = paste(axes[2], summary)) +
+    ggplot2::labs(x = paste(axes[1], summary), y = paste(axes[2], summary),
+                  caption = if (compare == "phases") mean_change$caption else sub(", not adjusted.*", "", mean_change$caption)) +
     ggplot2::theme_classic() +
     ggplot2::theme(legend.position = "top")
 }
@@ -209,7 +242,33 @@ pool_changes <- function(score_A, score_B) {
   half_width <- if (k > 1) stats::qt(0.975, k - 1) * stats::sd(change) / sqrt(k) else NA_real_
   x <- mean(score_A)
   data.frame(x = x, y = x + mean(change), change = mean(change),
-             lwr = x + mean(change) - half_width, upr = x + mean(change) + half_width)
+             lwr = x + mean(change) - half_width, upr = x + mean(change) + half_width,
+             caption = "Diamond: mean of the participants' changes, 95% CI")
+}
+
+
+# The multilevel model's mean change, as a position on the plot. A model that
+# includes time has no single baseline level, so the change is always drawn from
+# the participants' mean score in phase A.
+pool_multilevel <- function(data, plot_data, time) {
+
+  effect <- tryCatch(sced_multilevel(data, time = time)$effect, error = function(e) conditionMessage(e))
+  if (is.data.frame(effect) && !all(is.finite(c(effect$estimate, effect$ci_lwr, effect$ci_upr)))) {
+    effect <- "The multilevel model gave no confidence interval."
+  }
+  if (!is.data.frame(effect)) {
+    # the mean is not adjusted for time, so it cannot stand in for a model that is
+    if (time != "none") stop(effect, call. = FALSE)
+    warning(effect, " The diamond is the mean of the participants' changes instead.", call. = FALSE)
+    return(pool_changes(plot_data$score_A, plot_data$score_B))
+  }
+
+  x <- mean(plot_data$score_A)
+  data.frame(x = x, y = x + effect$estimate, change = effect$estimate,
+             lwr = x + effect$ci_lwr, upr = x + effect$ci_upr,
+             caption = paste0("Diamond: mean change from a multilevel model, 95% CI, ",
+                              switch(time, none = "not adjusted for time", linear = "adjusted for a linear trend",
+                                     calendar = "adjusted for timepoint")))
 }
 
 
