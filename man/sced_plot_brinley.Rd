@@ -23,7 +23,7 @@ sced_plot_brinley(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{compare}{Plot phase B against phase A (\code{"phases"}), or the second half of phase A against the first half
 (\code{"baseline"}). See the section on checking the baseline.}

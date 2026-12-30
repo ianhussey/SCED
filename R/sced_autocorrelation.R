@@ -9,7 +9,7 @@
 #' @inheritParams sced_analysis
 #' @return A tibble with one row and the following columns.
 #' \describe{
-#'   \item{participants}{Number of participants that contributed to the estimate. Those whose scores do not vary within phases, or who have fewer than three timepoints in both phases, cannot contribute.}
+#'   \item{participants}{Number of participants that contributed to the estimate. Those whose scores do not vary within phases, or who have fewer than three timepoints in every phase, cannot contribute.}
 #'   \item{autocorrelation}{The estimate, which is limited to the range from -.95 to .95.}
 #'   \item{autocorrelation_ci_lwr, autocorrelation_ci_upr}{95% confidence interval, from a jackknife over participants. `NA` if there are fewer than three participants.}
 #' }

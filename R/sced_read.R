@@ -109,10 +109,12 @@ sced_read <- function(file, sheet = 1) {
   unknown <- !data$Condition %in% c("A", "B")
   if (any(unknown)) {
     stop("Condition must be A or B, but is something else in ", describe_rows(rows[unknown]), ": ",
-         paste0("\"", utils::head(unique(data$Condition[unknown]), 5), "\"", collapse = ", "), ".", call. = FALSE)
+         paste0("\"", utils::head(unique(data$Condition[unknown]), 5), "\"", collapse = ", "), ". ",
+         "If there were several phases of each, as in an ABAB design, still use only A and B.", call. = FALSE)
   }
 
-  data <- tibble::as_tibble(check_sced_data(data))
+  data <- tibble::as_tibble(check_sced_data(data)) |>
+    dplyr::select(-Phase)
   message("Read ", nrow(data), " scores from ", length(unique(data$Participant)), " participant(s).")
   data
 }

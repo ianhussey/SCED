@@ -15,7 +15,7 @@ sced_analysis(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{n_boots}{The permutation test uses \code{10 * n_boots} permutations. With \code{interval = "bootstrap"}, this is also the number of bootstrapped resamples.}
 
@@ -33,10 +33,10 @@ sced_analysis(
 A tibble with one row per participant and the following columns.
 \describe{
 \item{Participant}{Participant identifier.}
-\item{n_A, n_B}{Number of data points in each phase.}
-\item{deviation_A, deviation_B}{Median absolute deviation of the scores in each phase, scaled to be comparable with a standard deviation (\code{\link[stats:mad]{stats::mad()}}).}
+\item{n_A, n_B}{Number of data points in each condition.}
+\item{deviation_A, deviation_B}{Median absolute deviation of the scores in each condition, scaled to be comparable with a standard deviation (\code{\link[stats:mad]{stats::mad()}}).}
 \item{deviation_A_likely_outlier}{\code{TRUE} if the participant's baseline is unusually variable, or \code{NA} if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of \code{\link[metafor:influence.rma.uni]{metafor::influence.rma.uni()}}. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
-\item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within each phase. This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The \verb{_ci_lwr} and \verb{_ci_upr} columns are 95\% confidence intervals.}
+\item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within phase A and phase B (the first of each, if there are several). This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The \verb{_ci_lwr} and \verb{_ci_upr} columns are 95\% confidence intervals.}
 \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of \code{\link[=sced_autocorrelation]{sced_autocorrelation()}} instead. \code{NA} if scores do not vary within phases.}
 \item{p}{Two-sided \emph{p} value from a Monte Carlo permutation test of the difference in mean scores between phases. \code{NA} if all scores are identical.}
 \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
@@ -46,8 +46,8 @@ A tibble with one row per participant and the following columns.
 }
 }
 \description{
-Calculates a permutation test, effect sizes, and descriptive statistics for each participant in an A-B
-Single Case Experimental Design.
+Calculates a permutation test, effect sizes, and descriptive statistics for each participant in a
+Single Case Experimental Design with two conditions, such as A-B or ABAB.
 }
 \details{
 All inferential statistics assume that the data points within a phase are independent of one another. Repeated
@@ -66,6 +66,15 @@ The results describe how much each participant's scores changed, and not why. Th
 time that would have happened anyway. If participants started phase B at different timepoints, use \code{\link[=sced_multilevel]{sced_multilevel()}}
 to estimate the effect across participants.
 }
+\section{More than two phases}{
+
+In designs that withdraw and reintroduce the intervention, such as ABAB, phases are numbered from the changes in
+\code{Condition} over time: A1, B1, A2, B2. The results compare all timepoints in condition A with all those in condition B.
+Only the trends are for a single phase, the first of each condition. If scores differ between A1 and A2, e.g., because
+the effect did not wear off, this is counted as variation within condition A, and makes Hedges' g smaller.
+Use \code{\link[=sced_changes]{sced_changes()}} to see what happened at each change of phase, which is what these designs are for.
+}
+
 \examples{
 # fewer resamples than the default, so that the example runs quickly
 results <- sced_analysis(data = simulated_data, n_boots = 200)
@@ -81,6 +90,6 @@ Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \
 Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
 }
 \seealso{
-\code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to plot the data, \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
+\code{\link[=sced_changes]{sced_changes()}} for designs with more than two phases, \code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to plot the data, \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
 \href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} for how Ruscio's A is combined.
 }

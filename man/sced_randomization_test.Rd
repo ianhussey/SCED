@@ -12,7 +12,7 @@ sced_randomization_test(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{alternative}{The direction of the effect that is tested: \code{"two.sided"}, \code{"greater"} if scores should be higher
 in phase B, or \code{"less"} if they should be lower. Choose this before looking at the data.}
@@ -49,6 +49,8 @@ autocorrelation affect every assignment, so they do not produce false positives.
 \strong{The test is only valid if participants were randomly assigned to starts.} It is not valid if, e.g., each participant
 started once their baseline looked stable, or once a therapist became available. It cannot be used if all participants
 started at the same timepoint. It does not rule out other reactions to starting an intervention, such as expectations.
+
+It is only for designs in which each participant changes once from phase A to phase B, and not for, e.g., ABAB.
 
 With few participants there are few possible assignments, which limits how small \emph{p} can be. With different starts for
 everyone, there are 6 for 3 participants, 24 for 4, and 120 for 5.

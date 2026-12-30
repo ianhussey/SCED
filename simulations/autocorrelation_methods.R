@@ -16,7 +16,7 @@ simulate_study <- function(i, n, true) {
   null <- simulate_data(6, n, n, cohens_d = 0, autocorrelation = true)
   pooled <- sced_autocorrelation(null)
   first <- null[null$Participant == 1, ]
-  individual <- estimate_autocorrelation(list(first))
+  individual <- sced_autocorrelation(first)$autocorrelation
   with_effect <- first$Score + effect * (first$Condition == "B")
 
   # results for one participant, given an assumed autocorrelation

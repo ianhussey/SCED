@@ -1,7 +1,7 @@
 #' Analyse each participant's data
 #'
-#' Calculates a permutation test, effect sizes, and descriptive statistics for each participant in an A-B
-#' Single Case Experimental Design.
+#' Calculates a permutation test, effect sizes, and descriptive statistics for each participant in a
+#' Single Case Experimental Design with two conditions, such as A-B or ABAB.
 #'
 #' All inferential statistics assume that the data points within a phase are independent of one another. Repeated
 #' measurements of one person are often autocorrelated. Positive autocorrelation makes *p* values too small and
@@ -19,7 +19,14 @@
 #' time that would have happened anyway. If participants started phase B at different timepoints, use [sced_multilevel()]
 #' to estimate the effect across participants.
 #'
-#' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
+#' @section More than two phases:
+#' In designs that withdraw and reintroduce the intervention, such as ABAB, phases are numbered from the changes in
+#' `Condition` over time: A1, B1, A2, B2. The results compare all timepoints in condition A with all those in condition B.
+#' Only the trends are for a single phase, the first of each condition. If scores differ between A1 and A2, e.g., because
+#' the effect did not wear off, this is counted as variation within condition A, and makes Hedges' g smaller.
+#' Use [sced_changes()] to see what happened at each change of phase, which is what these designs are for.
+#'
+#' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
 #' @param n_boots The permutation test uses `10 * n_boots` permutations. With `interval = "bootstrap"`, this is also the number of bootstrapped resamples.
 #' @param invert_effect_sizes By default, positive effects mean that scores are higher in phase B than in phase A. Set this to `TRUE` if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to `median_difference`, `ruscios_A`, and `hedges_g`. It does not affect the trends.
 #' @param adjust_probability_ceiling Deprecated, and has no effect.
@@ -30,10 +37,10 @@
 #' @return A tibble with one row per participant and the following columns.
 #' \describe{
 #'   \item{Participant}{Participant identifier.}
-#'   \item{n_A, n_B}{Number of data points in each phase.}
-#'   \item{deviation_A, deviation_B}{Median absolute deviation of the scores in each phase, scaled to be comparable with a standard deviation ([stats::mad()]).}
+#'   \item{n_A, n_B}{Number of data points in each condition.}
+#'   \item{deviation_A, deviation_B}{Median absolute deviation of the scores in each condition, scaled to be comparable with a standard deviation ([stats::mad()]).}
 #'   \item{deviation_A_likely_outlier}{`TRUE` if the participant's baseline is unusually variable, or `NA` if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of [metafor::influence.rma.uni()]. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
-#'   \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within each phase. This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.}
+#'   \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within phase A and phase B (the first of each, if there are several). This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.}
 #'   \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of [sced_autocorrelation()] instead. `NA` if scores do not vary within phases.}
 #'   \item{p}{Two-sided *p* value from a Monte Carlo permutation test of the difference in mean scores between phases. `NA` if all scores are identical.}
 #'   \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
@@ -41,7 +48,7 @@
 #'   \item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The `_se` column is its standard error and `_ci_lwr` and `_ci_upr` its 95% confidence interval. Returned as 0 with no interval if all scores are identical, and as `NA` if scores do not vary within either phase but differ between them.}
 #'   \item{interval_method}{The value of `interval`, for your records.}
 #' }
-#' @seealso [sced_plot()] and [sced_plot_brinley()] to plot the data, [sced_meta_analysis()] to combine participants, and the article
+#' @seealso [sced_changes()] for designs with more than two phases, [sced_plot()] and [sced_plot_brinley()] to plot the data, [sced_meta_analysis()] to combine participants, and the article
 #' [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for how Ruscio's A is combined.
 #' @references
 #' Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. *Journal of Educational Statistics, 6*(2), 107-128. \doi{10.3102/10769986006002107}
@@ -79,7 +86,7 @@ sced_analysis <- function(data,
                      deviation_A = stats::mad(Score[Condition == "A"]),
                      deviation_B = stats::mad(Score[Condition == "B"]),
                      deviation_A_likely_outlier = NA,
-                     autocorrelation = estimate_autocorrelation(list(data.frame(Score, Condition))),
+                     autocorrelation = estimate_autocorrelation(list(data.frame(Score, Phase))),
                      median_difference = stats::median(Score[Condition == "B"]) -
                        stats::median(Score[Condition == "A"]),
                      .groups = "drop")
@@ -89,7 +96,9 @@ sced_analysis <- function(data,
       flag_deviation_outliers(descriptives$deviation_A, descriptives$n_A)
   }
 
+  # of the first phase of each condition, as a trend cannot run through separate phases
   trends <- data |>
+    dplyr::filter(Phase %in% c("A1", "B1")) |>
     dplyr::group_by(Participant, Condition) |>
     dplyr::group_modify(~ rank_trend(.x$Score, .x$Timepoint)) |>
     dplyr::ungroup() |>

@@ -356,10 +356,11 @@ pool_multilevel <- function(data, plot_data, time, warn = FALSE) {
 # of check_sced_data(), so it is sorted by timepoint.
 split_baseline <- function(data) {
   baseline <- data |>
-    dplyr::filter(Condition == "A") |>
+    dplyr::filter(Phase == "A1") |>
     dplyr::group_by(Participant) |>
     dplyr::mutate(n_A = dplyr::n(),
-                  Condition = ifelse(dplyr::row_number() <= n_A / 2, "A", "B")) |>
+                  Condition = ifelse(dplyr::row_number() <= n_A / 2, "A", "B"),
+                  Phase = paste0(Condition, 1)) |>
     dplyr::ungroup()
 
   too_short <- unique(baseline$Participant[baseline$n_A < 2])

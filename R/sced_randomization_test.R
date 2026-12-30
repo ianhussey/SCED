@@ -13,6 +13,8 @@
 #' started once their baseline looked stable, or once a therapist became available. It cannot be used if all participants
 #' started at the same timepoint. It does not rule out other reactions to starting an intervention, such as expectations.
 #'
+#' It is only for designs in which each participant changes once from phase A to phase B, and not for, e.g., ABAB.
+#'
 #' With few participants there are few possible assignments, which limits how small *p* can be. With different starts for
 #' everyone, there are 6 for 3 participants, 24 for 4, and 120 for 5.
 #'
@@ -56,7 +58,7 @@ sced_randomization_test <- function(data, alternative = c("two.sided", "greater"
 
   if (any(vapply(cases, function(x) max(x$Timepoint[x$Condition == "A"]) >= min(x$Timepoint[x$Condition == "B"]),
                  logical(1)))) {
-    stop("The randomization test is only for designs with one change from phase A to phase B.", call. = FALSE)
+    stop("The randomization test is only for designs with one change from phase A to phase B, and not, e.g., for ABAB.", call. = FALSE)
   }
   unique_starts <- sort(unique(starts))
   if (length(unique_starts) < 2) {

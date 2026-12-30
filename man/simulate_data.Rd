@@ -2,34 +2,40 @@
 % Please edit documentation in R/simulate_data.r
 \name{simulate_data}
 \alias{simulate_data}
-\title{Simulate A-B SCED data}
+\title{Simulate SCED data}
 \usage{
 simulate_data(
   participants = 10,
   timepoints_a = 15,
   timepoints_b = 15,
   cohens_d = 1.5,
-  autocorrelation = 0
+  autocorrelation = 0,
+  design = "AB"
 )
 }
 \arguments{
 \item{participants}{Number of participants.}
 
-\item{timepoints_a}{Number of timepoints in phase A.}
+\item{timepoints_a}{Number of timepoints in each phase A.}
 
-\item{timepoints_b}{Number of timepoints in phase B.}
+\item{timepoints_b}{Number of timepoints in each phase B.}
 
 \item{cohens_d}{The true effect size, which is the same for all participants. The default of 1.5 corresponds to a Ruscio's A of about .86.}
 
 \item{autocorrelation}{Correlation between the errors of adjacent timepoints (first order autoregressive), between -1 and 1. The default of 0 means that timepoints are independent.}
+
+\item{design}{The order of the phases, starting with A and alternating, e.g., \code{"AB"}, \code{"ABA"}, or \code{"ABAB"}. The effect is the same in every phase B, and wears off at once.}
 }
 \value{
 A tibble with the columns \code{Timepoint}, \code{Score}, \code{Participant}, and \code{Condition}, in the format required by \code{\link[=sced_analysis]{sced_analysis()}} and \code{\link[=sced_plot]{sced_plot()}}.
 }
 \description{
-Simulates normally distributed scores with a standard deviation of 1 within each phase, and a mean that is \code{cohens_d} higher in phase B than in phase A.
+Simulates normally distributed scores with a standard deviation of 1 within each phase, and a mean that is \code{cohens_d} higher in condition B than in condition A.
 }
 \examples{
 set.seed(42)
 simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, cohens_d = 1.5)
+
+# the intervention is withdrawn and reintroduced
+sced_plot(simulate_data(participants = 2, timepoints_a = 5, timepoints_b = 5, design = "ABAB"))
 }

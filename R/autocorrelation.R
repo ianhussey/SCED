@@ -1,5 +1,5 @@
 # Internal helpers for autocorrelation. All assume a first order autoregressive
-# process that runs through both phases, and evenly spaced measurements.
+# process that runs through all phases, and evenly spaced measurements.
 
 # Correlation matrix of n consecutive measurements
 ar1_matrix <- function(n, autocorrelation) {
@@ -8,10 +8,11 @@ ar1_matrix <- function(n, autocorrelation) {
 
 
 # Sums of squares and of lagged products of the deviations from each phase's mean
-lagged_products <- function(score, condition) {
-  deviations <- score - stats::ave(score, condition)
+# `phase` must differ between phases of the same condition, e.g., A1 and A2.
+lagged_products <- function(score, phase) {
+  deviations <- score - stats::ave(score, phase)
   n <- length(score)
-  same_phase <- condition[-1] == condition[-n]
+  same_phase <- phase[-1] == phase[-n]
   c(lagged = sum((deviations[-1] * deviations[-n])[same_phase]),
     squares = sum(deviations^2))
 }
@@ -23,9 +24,9 @@ lagged_products <- function(score, condition) {
 #
 # The sample autocorrelation is a ratio of quadratic forms in normal variables,
 # whose expectation is a one dimensional integral (Sawa, 1978, Journal of Econometrics).
-expected_autocorrelation <- function(condition) {
-  n <- length(condition)
-  same_phase <- outer(condition, condition, "==")
+expected_autocorrelation <- function(phase) {
+  n <- length(phase)
+  same_phase <- outer(phase, phase, "==")
   centring <- diag(n) - same_phase / rowSums(same_phase)
   adjacent <- abs(row(centring) - col(centring)) == 1 & same_phase
   lagged <- centring %*% (0.5 * adjacent) %*% centring
@@ -45,7 +46,7 @@ expected_autocorrelation <- function(condition) {
   function(autocorrelation) {
     root <- chol(ar1_matrix(n, autocorrelation))
     squares <- eigen(root %*% centring %*% t(root), symmetric = TRUE)
-    keep <- seq_len(n - length(unique(condition)))
+    keep <- seq_len(n - length(unique(phase)))
     values <- squares$values[keep]
     vectors <- squares$vectors[, keep, drop = FALSE]
     numerator <- colSums(vectors * (root %*% lagged %*% t(root) %*% vectors))
@@ -58,11 +59,11 @@ expected_autocorrelation <- function(condition) {
 
 # The same function, interpolated from a grid. Many participants and jackknife
 # samples share a design, so each design's curve is kept for the session.
-expected_autocorrelation_curve <- function(condition, limit) {
-  key <- paste(c(limit, condition), collapse = "")
+expected_autocorrelation_curve <- function(phase, limit) {
+  key <- paste(c(limit, phase), collapse = "")
   if (is.null(expected_curves[[key]])) {
     grid <- seq(-limit, limit, length.out = 39)
-    expected <- vapply(grid, expected_autocorrelation(condition), numeric(1))
+    expected <- vapply(grid, expected_autocorrelation(phase), numeric(1))
     expected_curves[[key]] <- stats::splinefun(grid, expected, method = "natural")
   }
   expected_curves[[key]]
@@ -73,23 +74,23 @@ expected_curves <- new.env(parent = emptyenv())
 
 # Autocorrelation at which the expected lag-1 autocorrelation of the deviations
 # equals the observed one. With several participants, they are weighted by their
-# residual degrees of freedom. `cases` is a list of data frames.
+# residual degrees of freedom. `cases` is a list of data frames with the columns Score and Phase.
 estimate_autocorrelation <- function(cases, limit = 0.95) {
 
-  observed <- vapply(cases, function(x) lagged_products(x$Score, x$Condition), numeric(2))
+  observed <- vapply(cases, function(x) lagged_products(x$Score, x$Phase), numeric(2))
   usable <- observed["squares", ] > 1e-12 &
-    vapply(cases, function(x) max(table(x$Condition)) >= 3, logical(1))
+    vapply(cases, function(x) max(table(x$Phase)) >= 3, logical(1))
   if (!any(usable)) {
     return(NA_real_)
   }
   cases <- cases[usable]
-  weights <- vapply(cases, nrow, numeric(1)) - 2
+  weights <- vapply(cases, function(x) nrow(x) - length(unique(x$Phase)), numeric(1))
   r <- observed["lagged", usable] / observed["squares", usable]
 
   # participants with the same design have the same expected values
-  designs <- vapply(cases, function(x) paste(x$Condition, collapse = ""), character(1))
+  designs <- vapply(cases, function(x) paste(x$Phase, collapse = ""), character(1))
   first <- match(unique(designs), designs)
-  expected <- lapply(cases[first], function(x) expected_autocorrelation_curve(x$Condition, limit))
+  expected <- lapply(cases[first], function(x) expected_autocorrelation_curve(x$Phase, limit))
   design_weights <- as.numeric(tapply(weights, factor(designs, unique(designs)), sum))
 
   difference <- function(autocorrelation) {
