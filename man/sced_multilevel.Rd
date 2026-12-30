@@ -33,7 +33,7 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 A list with the following elements.
 \describe{
 \item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
-\item{standardized}{Data frame with the standardized mean change and its 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), with one row per \code{denominator}: \code{"total"} and \code{"within"}. \code{sd} is the standard deviation that the change was divided by, in the units of \code{Score}, and \code{sd_df} its approximate degrees of freedom. See the section on the standardized change.}
+\item{standardized}{Data frame with the standardized mean change, its 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and its 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}), with one row per \code{denominator}: \code{"total"} and \code{"within"}. \code{sd} is the standard deviation that the change was divided by, in the units of \code{Score}, and \code{sd_df} its approximate degrees of freedom. See the section on the standardized change.}
 \item{participants}{Data frame with each participant's means and change, in the units of \code{Score}. \code{mean_A} and \code{mean_B} are the means of their scores in each condition. \code{adjusted_mean_B} is \code{mean_A} plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. \code{difference} is \code{mean_B} minus \code{mean_A}, which is not adjusted for time. \code{adjusted} is their own change with its 95\% confidence interval (\code{adjusted_ci_lwr}, \code{adjusted_ci_upr}), adjusted for time as set by \code{time}, and for autocorrelation. It is \code{NA} if the design cannot separate it from time. \code{standardized} is the same change divided by the standard deviation of the errors, with its 95\% confidence interval (\code{standardized_ci_lwr}, \code{standardized_ci_upr}). \code{multilevel} is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
@@ -97,7 +97,9 @@ Cohen's d from group studies. It is at least as large as \code{"total"}, and oft
 }
 
 Always report which one you used. Both have Hedges' correction for small samples. Their intervals combine those of
-the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does. The
+the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does.
+The prediction interval is calculated in the same way from that of the change. It is where the true change of a new
+participant, divided by the same SD, would be expected to be, and is as rough with few participants. The
 article \href{https://ianhussey.github.io/sced/articles/standardized-effects.html}{Standardized effects from the multilevel model}
 explains the choice and reports simulations.
 }

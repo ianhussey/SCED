@@ -88,11 +88,13 @@ time_question <- function(data) {
   }
 }
 
+# Enough decimals for the size of a standard error
+decimals <- function(se) if (is.finite(se) && se > 0) min(max(2, 1 - floor(log10(se))), 6) else 2
+
 # Numbers with enough decimals for the size of their standard error. The minus sign is a plain hyphen, because
 # tables lose other signs on computers that do not use UTF-8.
 format_change <- function(x, se) {
-  digits <- if (is.finite(se) && se > 0) min(max(2, 1 - floor(log10(se))), 6) else 2
-  sub("^-(0\\.?0*)$", "\\1", formatC(x, digits = digits, format = "f"))
+  sub("^-(0\\.?0*)$", "\\1", formatC(x, digits = decimals(se), format = "f"))
 }
 
 # How the results of sced_multilevel() account for time
@@ -136,8 +138,10 @@ mean_change_table <- function(effect) {
 # `standardized` is from sced_multilevel(). Only the version that is the counterpart of Cohen's d is shown
 standardized_table <- function(standardized) {
   total <- standardized[standardized$denominator == "total", ]
-  data.frame(`Design-comparable d` = total$estimate, `95% CI, lower` = total$ci_lwr, `95% CI, upper` = total$ci_upr,
-             `Standard deviation used` = total$sd, check.names = FALSE)
+  data.frame(`Design-comparable d` = total$estimate,
+             `Design-comparable d 95% CI, lower` = total$ci_lwr, `Design-comparable d 95% CI, upper` = total$ci_upr,
+             `Design-comparable d 95% prediction interval, lower` = total$pi_lwr,
+             `Design-comparable d 95% prediction interval, upper` = total$pi_upr, check.names = FALSE)
 }
 
 # `participants` is from sced_multilevel()
@@ -159,11 +163,15 @@ effect_size_table <- function(results) {
              check.names = FALSE)
 }
 
-# `variation` is from sced_multilevel()
-variation_table <- function(variation) {
+# `variation` and `standardized` are from sced_multilevel()
+variation_table <- function(variation, standardized) {
   data.frame(Variation = c("Between participants, in their baseline (SD)", "Between participants, in their change (SD)",
-                           "Within participants, between timepoints (SD)", "Autocorrelation"),
-             Estimate = unlist(variation[c("sd_baseline", "sd_change", "sd_error", "autocorrelation")], use.names = FALSE))
+                           "Within participants, between timepoints (SD)", "Between single scores of different people (SD)",
+                           "Autocorrelation"),
+             Estimate = c(variation$sd_baseline, variation$sd_change, variation$sd_error,
+                          standardized$sd[standardized$denominator == "total"], variation$autocorrelation),
+             `Used to calculate` = c("", "", "Within-person standardized change", "Design-comparable d", ""),
+             check.names = FALSE)
 }
 
 # Numbers as text, with each pair of lower and upper limits in one column. Changes have as many decimals as `se` calls
@@ -178,7 +186,7 @@ show_table <- function(table, se = 1) {
     if (grepl(", upper$", column)) next
     if (grepl(", lower$", column)) {
       upper <- table[[sub("lower$", "upper", column)]]
-      digits_from <- if (grepl("^(Ruscio|Hedges|Within-person)", column)) 1 else se
+      digits_from <- if (grepl("^(Ruscio|Hedges|Within-person|Design)", column)) 1 else se
       column <- sub(", lower$", "", column)
       x <- ifelse(is.finite(x) & is.finite(upper), paste0("[", number(x, digits_from), ", ", number(upper, digits_from), "]"),
                   "NA")
@@ -187,11 +195,28 @@ show_table <- function(table, se = 1) {
     } else if (column == "df") {
       x <- number(x, 1)
     } else if (is.numeric(x) && column != "Participants") {
-      x <- number(x, if (grepl("^(Estimated |Standard error|Standard deviation|Difference)", column)) se else 1)
+      x <- number(x, if (grepl("^(Estimated |Standard error|Difference)", column)) se else 1)
     }
     shown[[column]] <- as.character(x)
   }
   as.data.frame(shown, check.names = FALSE, optional = TRUE)
+}
+
+# A table with two header rows. `shown` is from show_table(). `headers` has the columns under each heading, in order, and a
+# heading without columns, i.e., NULL, spans both rows.
+two_header_table <- function(shown, headers) {
+  tags <- htmltools::tags
+  single <- vapply(headers, is.null, logical(1))
+  stopifnot(sum(pmax(lengths(headers), 1)) == ncol(shown))
+  first <- Map(function(heading, columns) {
+    if (is.null(columns)) return(tags$th(heading, rowspan = 2, scope = "col"))
+    tags$th(heading, colspan = length(columns), scope = "colgroup", class = "heading")
+  }, names(headers), headers)
+  second <- lapply(unlist(headers[!single], use.names = FALSE), tags$th, scope = "col")
+  rows <- lapply(seq_len(nrow(shown)), function(i) tags$tr(lapply(unname(as.list(shown[i, ])), tags$td)))
+  tags$div(class = "table-responsive two-headers", tags$table(
+    class = paste("table", if (nrow(shown) > 1) "table-striped"),
+    tags$thead(tags$tr(unname(first)), tags$tr(second)), tags$tbody(rows)))
 }
 
 # What someone needs to know to report or repeat the results
@@ -208,7 +233,8 @@ about_table <- function(source, time = NULL, unadjusted = FALSE) {
              },
              "Design-comparable d" = if (!is.null(time)) {
                paste("The mean change divided by the standard deviation between single scores of different people. Akin to",
-                     "Cohen's d in a group study")
+                     "Cohen's d in a group study. See Pustejovsky, Hedges, and Shadish (2014),",
+                     "https://doi.org/10.3102/1076998614547577")
              },
              "Effect sizes" = if (unadjusted) {
                "Each participant's data alone, not adjusted for changes over time. In R: sced_analysis(data)"
@@ -217,4 +243,95 @@ about_table <- function(source, time = NULL, unadjusted = FALSE) {
              "Limits" = "These results do not by themselves show that the intervention caused the change",
              "sced version" = as.character(utils::packageVersion("sced")))
   data.frame(Item = names(about), Description = unname(about))
+}
+
+# Save tables as .csv files in one .zip file. The files are named after the tables, e.g., "each_person.csv".
+save_zip <- function(tables, file) {
+  folder <- tempfile("tables")
+  dir.create(folder)
+  on.exit(unlink(folder, recursive = TRUE))
+  for (name in names(tables)) save_csv(tables[[name]], file.path(folder, paste0(csv_name(name), ".csv")))
+  zip::zip(file, list.files(folder), root = folder)
+}
+csv_name <- function(name) gsub(" ", "_", tolower(name))
+save_csv <- function(table, file) utils::write.csv(table, file, row.names = FALSE, na = "", fileEncoding = "UTF-8")
+
+# A Quarto document with the code for the same results. `settings` has the choices made in the app:
+#   file, sheet    what to read, or `file = NULL` for the example data
+#   time           how the model accounts for time, or NULL if the model cannot be used
+#   level, spread, stepped, x_label, y_label, height     for sced_plot(), with the height in pixels
+#   improvement, important, labels, scores, baseline     for sced_plot_brinley(), with NULL for what was not set
+#   unadjusted     whether to include the results of sced_analysis()
+#   digits         decimals of the tables
+qmd_code <- function(settings) {
+  # code of a call, without the arguments that are NULL
+  call_text <- function(name, ...) {
+    arguments <- list(...)
+    arguments <- arguments[!vapply(arguments, is.null, logical(1))]
+    values <- vapply(arguments, function(x) if (inherits(x, "name")) as.character(x) else deparse(x), character(1))
+    named <- if (is.null(names(values))) "" else ifelse(names(values) == "", "", paste0(names(values), " = "))
+    paste0(name, "(", paste0(named, values, collapse = ", "), ")")
+  }
+  chunk <- function(..., options = character()) {
+    c("```{r}", if (length(options) > 0) paste("#|", options), ..., "```", "")
+  }
+  only_if <- function(value, set = value) if (isTRUE(value)) set
+  data <- as.name("data")
+  model <- if (!is.null(settings$time)) as.name("model")
+  digits <- settings$digits
+
+  level <- if (settings$level != "model") settings$level else if (is.null(model)) "mean"
+  plot <- call_text("sced_plot", data, model = if (is.null(level)) model, level = level,
+                    show_MAD_interval = only_if(settings$level == "median" && settings$spread),
+                    stepped_phase_change = only_if(settings$stepped))
+  brinley <- call_text("sced_plot_brinley", data, compare = only_if(settings$baseline, "baseline"),
+                       model = if (!settings$baseline) model, pooled = if (is.null(model)) "none",
+                       improvement = settings$improvement, important_change = settings$important,
+                       show_data = only_if(settings$scores), label = if (!settings$labels) FALSE)
+
+  c("---", "title: \"Results from the sced app\"", "format:", "  html:", "    embed-resources: true", "---", "",
+    paste0("Made with version ", utils::packageVersion("sced"), " of the sced package. To install it, use ",
+           "`remotes::install_github(\"ianhussey/sced\")`."), "",
+    if (!is.null(settings$file)) c("Save this document in the same folder as your data file, and then render it.", ""),
+    "# Data", "",
+    chunk("library(sced)", "",
+          paste("data <-", if (is.null(settings$file)) "simulated_data" else {
+            call_text("sced_read", settings$file, sheet = settings$sheet)
+          })),
+    if (!is.null(model)) {
+      c("# Model", "", paste0("One multilevel model, ", describe_adjustment(settings$time), "."), "",
+        chunk(paste("model <-", call_text("sced_multilevel", data, time = settings$time)), "cat(model$code)"))
+    },
+    "# Each person", "",
+    chunk(paste(plot, "+"), paste0("  ", call_text("ggplot2::labs", x = settings$x_label, y = settings$y_label)),
+          options = c("fig-width: 7", paste("fig-height:", round(settings$height / 96, 1)))),
+    if (!is.null(model)) {
+      c("The change, and the within-person standardized change (`standardized`):", "",
+        chunk("columns <- c(\"Participant\", \"adjusted\", \"adjusted_ci_lwr\", \"adjusted_ci_upr\",",
+              "             \"standardized\", \"standardized_ci_lwr\", \"standardized_ci_upr\")",
+              paste0("knitr::kable(round_df(model$participants[columns], ", digits, "))")))
+    },
+    if (settings$unadjusted) {
+      c("Effect sizes that are not adjusted for time:", "",
+        chunk("effect_sizes <- sced_analysis(data)",
+              "columns <- c(\"Participant\", \"median_difference\", \"ruscios_A\", \"ruscios_A_ci_lwr\", \"ruscios_A_ci_upr\",",
+              "             \"hedges_g\", \"hedges_g_ci_lwr\", \"hedges_g_ci_upr\")",
+              paste0("knitr::kable(round_df(effect_sizes[columns], ", digits, "))")))
+    },
+    "# Everyone together", "",
+    chunk(brinley, options = c("fig-width: 6", "fig-height: 6.3")),
+    if (!is.null(model)) {
+      c("The mean change, with its 95% confidence interval (`ci`) and prediction interval (`pi`):", "",
+        chunk("effect <- model$effect", "effect$p <- sub(\"^= \", \"\", format_pval_better(effect$p))",
+              paste0("knitr::kable(round_df(effect, ", digits, "))")),
+        paste("Design-comparable d, which is akin to Cohen's d in a group study",
+              "([Pustejovsky, Hedges, and Shadish, 2014](https://doi.org/10.3102/1076998614547577)):"), "",
+        chunk("d <- model$standardized[model$standardized$denominator == \"total\", ]",
+              paste0("knitr::kable(round_df(d, ", digits, "), row.names = FALSE)")),
+        "How much participants varied:", "",
+        chunk(paste0("knitr::kable(round_df(model$variation, ", digits, "))")),
+        "These results do not by themselves show that the intervention caused the change.", "")
+    },
+    "# Software", "",
+    chunk("sessionInfo()"))
 }

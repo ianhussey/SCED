@@ -10,7 +10,10 @@ plot_height <- function(data) max(360, 130 + 130 * length(unique(data$Participan
 
 ui <- page_navbar(
   # keeps each interval on one line
-  header = tags$style(".shiny-html-output td { white-space: nowrap; }"),
+  header = tags$style(".shiny-html-output td { white-space: nowrap; }
+                       .two-headers table { width: auto; margin-bottom: 0.5rem; }
+                       .two-headers th { vertical-align: bottom; }
+                       .two-headers th.heading { border-bottom-width: 1px; padding-right: 1.5rem; }"),
   title = "sced",
   id = "screen",
   theme = bs_theme(version = 5),
@@ -53,7 +56,12 @@ ui <- page_navbar(
     layout_sidebar(
       sidebar = sidebar(
         width = 320,
-        downloadButton("save_tables", "Download tables (Excel)"),
+        conditionalPanel("output.has_tables", downloadButton("save_tables", "Download all tables (CSV)", class = "w-100")),
+        conditionalPanel(
+          "output.has_results",
+          downloadButton("save_qmd", "Download R code (Quarto)", class = "w-100"),
+          p(class = "text-muted small mt-2", "The code reproduces these results from your data file.")
+        ),
         radioButtons("improvement", "Which scores are an improvement?",
                      c("Do not mark" = "unset", "Higher scores" = "higher", "Lower scores" = "lower")),
         numericInput("important", "Smallest change that matters, in points (optional)", NA, min = 0),
@@ -162,7 +170,8 @@ server <- function(input, output, session) {
     file <- req(input$file)
     # a new file can arrive before the choice of its sheet is updated
     sheet <- if (isTRUE(input$sheet %in% sheets())) input$sheet else if ("Data" %in% sheets()) "Data" else 1
-    use_data(c(collect(sced::sced_read(file$datapath, sheet = sheet)), source = file$name))
+    use_data(c(collect(sced::sced_read(file$datapath, sheet = sheet)), source = file$name,
+               read = list(list(file = file$name, sheet = if (length(sheets()) > 1) sheet))))
   })
 
   observeEvent(input$example, {
@@ -246,6 +255,15 @@ server <- function(input, output, session) {
   # there is nothing to ask if the model cannot be used, or before there is data
   output$can_model <- reactive(!is.null(loaded()$value) && is.null(model_problem(loaded()$value)))
   output$has_data <- reactive(!is.null(loaded()$value))
+  # the results depend on the question about time, if the model can be used
+  has_results <- reactive({
+    data <- loaded()$value
+    !is.null(data) && (!is.null(model_problem(data)) || isTRUE(input$time %in% time_question(data)$choices))
+  })
+  output$has_results <- reactive(has_results())
+  output$has_tables <- reactive(has_results() && length(tables()) > 1)
+  outputOptions(output, "has_results", suspendWhenHidden = FALSE)
+  outputOptions(output, "has_tables", suspendWhenHidden = FALSE)
   outputOptions(output, "can_model", suspendWhenHidden = FALSE)
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
 
@@ -266,12 +284,21 @@ server <- function(input, output, session) {
         p(strong(text[1])),
         lapply(text[-1], p),
         p("This does not by itself show that the intervention caused the change. See", misuses, "of these designs."),
-        renderTable(show_table(mean_change_table(model()$value$effect), model()$value$effect$se)),
-        renderTable(show_table(standardized_table(model()$value$standardized))),
+        two_header_table(
+          cbind(show_table(mean_change_table(model()$value$effect), model()$value$effect$se)[-1],
+                show_table(standardized_table(model()$value$standardized))),
+          list(`Estimated mean change` = c("Estimate", "SE", "df", "p", "95% CI", "95% PI"),
+               `Design-comparable d` = c("Estimate", "95% CI", "95% PI"))),
+        p(class = "text-muted small", paste0("From ", model()$value$effect$k, " participants. SE is the standard error, CI the ",
+          "confidence interval of the mean, and PI the prediction interval for the change of a new, similar participant.")),
         p(class = "text-muted small", "Design-comparable d is the mean change divided by the standard deviation between",
-          "single scores of different people. It is akin to Cohen's d in a group study."),
+          "single scores of different people. It is akin to Cohen's d in a group study. See",
+          a("Pustejovsky, Hedges, and Shadish (2014)", href = "https://doi.org/10.3102/1076998614547577", target = "_blank"),
+          "and", a("how sced calculates it", href = paste0(website, "articles/standardized-effects.html"),
+                   target = "_blank", .noWS = "after"), "."),
         h5("How much participants varied"),
-        renderTable(show_table(variation_table(model()$value$variation)), striped = TRUE)
+        renderTable(show_table(variation_table(model()$value$variation, model()$value$standardized)), striped = TRUE),
+        p(downloadButton("save_mean_change", "Mean change (CSV)"), downloadButton("save_variation", "Variation (CSV)"))
       ))
     )
   })
@@ -318,7 +345,10 @@ server <- function(input, output, session) {
       h4("Each person's change"),
       p(paste0("The multilevel model's estimate of how much each person's mean changed from A to B, ",
                describe_adjustment(input$time), ". Positive changes mean that scores were higher in B.")),
-      renderTable(show_table(table, model()$value$effect$se), striped = TRUE),
+      two_header_table(show_table(table, model()$value$effect$se),
+                       list(Participant = NULL, `Estimated change` = c("Estimate", "95% CI"),
+                            `Within-person standardized change` = c("Estimate", "95% CI"))),
+      p(downloadButton("save_each_person", "Download table (CSV)")),
       p(class = "text-muted", "The within-person standardized change is the change divided by the standard deviation of one",
         "person's scores. It is not comparable with Cohen's d, or with the design-comparable d of the mean change."),
       p("Do not count how many people changed to judge whether there was a change overall. Use the mean change for that."),
@@ -336,7 +366,10 @@ server <- function(input, output, session) {
       h4("Effect sizes, not adjusted for time"),
       p("These describe each person's data alone. They count any change over time as part of the difference between A and B,",
         "so they can disagree with the results of the model."),
-      renderTable(show_table(effect_size_table(result$value)), striped = TRUE),
+      two_header_table(show_table(effect_size_table(result$value)),
+                       list(Participant = NULL, `Difference in medians` = NULL, `Ruscio's A` = c("Estimate", "95% CI"),
+                            `Hedges' g` = c("Estimate", "95% CI"))),
+      p(downloadButton("save_effect_sizes", "Download table (CSV)")),
       p(class = "text-muted", "Ruscio's A is the probability that a random score from B is higher than one from A, and 0.5",
         "means no difference. Hedges' g is the difference in means, in standard deviations of that person's scores."),
       lapply(result$notes, note)
@@ -350,14 +383,30 @@ server <- function(input, output, session) {
     result <- list(
       `Each person` = if (!is.null(fit)) person_change_table(fit$participants),
       `Effect sizes` = if (isTRUE(input$unadjusted) && !is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
-      `Mean change` = if (!is.null(fit)) mean_change_table(fit$effect),
-      `Design-comparable d` = if (!is.null(fit)) standardized_table(fit$standardized),
-      Variation = if (!is.null(fit)) variation_table(fit$variation),
+      `Mean change` = if (!is.null(fit)) cbind(mean_change_table(fit$effect), standardized_table(fit$standardized)),
+      Variation = if (!is.null(fit)) variation_table(fit$variation, fit$standardized),
       About = about_table(loaded()$source, if (!is.null(fit)) input$time, isTRUE(input$unadjusted)))
     result[!vapply(result, is.null, logical(1))]
   })
-  output$save_tables <- downloadHandler("sced_results.xlsx", function(file) {
-    writexl::write_xlsx(tables(), file)
+  output$save_tables <- downloadHandler("sced_tables.zip", function(file) save_zip(tables(), file), "application/zip")
+  save_table <- function(name) {
+    downloadHandler(paste0(csv_name(name), ".csv"), function(file) save_csv(tables()[[name]], file), "text/csv")
+  }
+  output$save_each_person <- save_table("Each person")
+  output$save_effect_sizes <- save_table("Effect sizes")
+  output$save_mean_change <- save_table("Mean change")
+  output$save_variation <- save_table("Variation")
+
+  output$save_qmd <- downloadHandler("sced_results.qmd", function(file) {
+    fit <- if (is.null(model_problem(data()))) model()$value
+    settings <- list(
+      time = if (!is.null(fit)) input$time, level = input$level, spread = input$spread, stepped = input$stepped,
+      x_label = input$x_label, y_label = input$y_label, height = plot_height(data()),
+      improvement = if (input$improvement != "unset") input$improvement,
+      important = if (isTRUE(is.finite(input$important))) input$important,
+      labels = input$labels, scores = input$scores, baseline = input$baseline, unadjusted = isTRUE(input$unadjusted),
+      digits = if (is.null(fit)) 2 else decimals(fit$effect$se))
+    writeLines(enc2utf8(qmd_code(c(loaded()$read, settings))), file, useBytes = TRUE)
   })
 
   output$save_brinley <- downloadHandler("brinley_plot.png", function(file) {

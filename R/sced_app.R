@@ -12,12 +12,13 @@
 #' [sced_plot_brinley()]. All of these come from one multilevel model, fitted with [sced_multilevel()]. The effect sizes of
 #' [sced_analysis()], which are not adjusted for time, are left out unless you ask for them.
 #'
-#' Plots can be downloaded as images, and all tables of results as one Excel file.
+#' Plots can be downloaded as images, and tables of results as .csv files. You can also download a Quarto document
+#' with the R code for the same results.
 #'
 #' The app runs on your computer, and your data is not sent anywhere. Press Escape or the stop button in R to close it.
 #'
-#' The app needs the shiny, bslib, and writexl packages, which are not installed with sced:
-#' `install.packages(c("shiny", "bslib", "writexl"))`.
+#' The app needs the shiny, bslib, and zip packages, which are not installed with sced:
+#' `install.packages(c("shiny", "bslib", "zip"))`.
 #'
 #' @return A Shiny app object, which opens the app when it is printed.
 #' @seealso `vignette("sced")` for the same steps in R code.
@@ -25,7 +26,7 @@
 #' @examplesIf interactive()
 #' sced_app()
 sced_app <- function() {
-  needed <- c("shiny", "bslib", "writexl")
+  needed <- c("shiny", "bslib", "zip")
   absent <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
   if (length(absent) > 0) {
     stop("The app needs more packages. Install them with install.packages(c(",

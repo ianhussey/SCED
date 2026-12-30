@@ -24,12 +24,13 @@ to handle changes over time, because this can change the conclusion.
 \code{\link[=sced_analysis]{sced_analysis()}}, which are not adjusted for time, are left out unless you ask for them.
 }
 
-Plots can be downloaded as images, and all tables of results as one Excel file.
+Plots can be downloaded as images, and tables of results as .csv files. You can also download a Quarto document
+with the R code for the same results.
 
 The app runs on your computer, and your data is not sent anywhere. Press Escape or the stop button in R to close it.
 
-The app needs the shiny, bslib, and writexl packages, which are not installed with sced:
-\code{install.packages(c("shiny", "bslib", "writexl"))}.
+The app needs the shiny, bslib, and zip packages, which are not installed with sced:
+\code{install.packages(c("shiny", "bslib", "zip"))}.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

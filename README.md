@@ -10,7 +10,7 @@ sced is an R package to plot, analyse, and meta-analyse data from Single Case Ex
 
 <img src="man/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B" />
 
-*Example data from six simulated participants, plotted with `sced_plot()`. Dotted lines mark the start of the intervention. Blue lines are each participant's mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change. Dashed lines are the phase B means without the adjustment.*
+*Example data from six simulated participants, plotted with `sced_plot()`. Dotted lines mark the start of the intervention. Blue lines are each participant's mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change.*
 
 ## Installation
 
@@ -42,7 +42,7 @@ my_data <- sced_read("my_data.xlsx")
 If you would rather not write code, open the app. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots and tables. It runs on your computer, and your data is not sent anywhere.
 
 ```r
-install.packages(c("shiny", "bslib", "writexl"))
+install.packages(c("shiny", "bslib", "zip"))
 
 sced_app()
 ```
@@ -65,7 +65,7 @@ Plot each participant, as above:
 sced_plot(simulated_data, model = multilevel)
 ```
 
-Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The filled points and grey lines are each participant's own change and its interval. Hollow points are their phase B means without the adjustment for time:
+Compare all participants in one modified Brinley plot. Each point is a participant, and points on the diagonal did not change. The diamond is the mean change and its 95% confidence interval. The dashed line is the 95% prediction interval, for the change of a new participant. The points and grey lines are each participant's own change and its interval, also adjusted for time:
 
 ```r
 sced_plot_brinley(simulated_data, model = multilevel, important_change = 1)

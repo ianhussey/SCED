@@ -57,8 +57,9 @@ interval of the change. The phase A mean continues through phase B as a thin lin
 interval includes no change.
 
 If the model includes time, the line in phase B is not in the middle of that phase's scores when scores change over
-time for everyone. The dashed grey line is the mean of the scores as they were. The gap between the two is what the
-model attributes to time.
+time for everyone. The gap
+between the line and the scores is what the model attributes to time. To draw the means of the scores as they were,
+without the model, use \code{level = "mean"}.
 
 Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 \code{effect} from \code{\link[=sced_multilevel]{sced_multilevel()}}.

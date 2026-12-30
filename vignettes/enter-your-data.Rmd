@@ -66,7 +66,7 @@ You do not have to use the template. `sced_read()` loads any Excel or .csv file 
 You can also load the file, plot it, and analyse it without writing any more code. This opens an app on your computer:
 
 ```{r eval=FALSE}
-install.packages(c("shiny", "bslib", "writexl"))
+install.packages(c("shiny", "bslib", "zip"))
 
 sced_app()
 ```

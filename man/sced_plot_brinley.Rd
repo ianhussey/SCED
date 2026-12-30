@@ -96,8 +96,8 @@ The diamond is placed above or below the mean of the participants' phase A score
 \strong{If participants started the intervention at different times, set \code{time}.} Without it, anything that changes
 everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the
 diamond and the participants' points are both adjusted for time. Each point is drawn at the participant's phase A mean
-plus their adjusted change, which is \code{adjusted} in the \code{participants} of \code{\link[=sced_multilevel]{sced_multilevel()}}. Hollow points show the
-means of phase B as they were. The gap between the two is what the model attributes to time.
+plus their adjusted change, which is \code{adjusted} in the \code{participants} of \code{\link[=sced_multilevel]{sced_multilevel()}}. To draw the
+means of phase B as they were, use \code{time = "none"}.
 
 Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 is vote counting. Use the diamond and its interval. See the section on \emph{p} values in \code{\link[=sced_analysis]{sced_analysis()}}.

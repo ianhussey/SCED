@@ -134,9 +134,15 @@ effects |>
 stopifnot(effects$p[1] < .05, effects$p[2] > .05, effects$p[3] > .05, recovery_meta$model_fit$pval < .05)
 ```
 
-A modified Brinley plot shows the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so the hollow points, which show their means as they were, are above the diagonal. The filled points and the diamond are adjusted for time. They are scattered around the diagonal, and all of the intervals cross it.
+Modified Brinley plots show the difference. Each point is a participant, and points on the diagonal did not change. The participants' scores did rise, so without an adjustment for time, the points are above the diagonal:
 
-```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All participants' unadjusted means are above the diagonal, but their time-adjusted changes are scattered around it, and all intervals cross it."}
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot, not adjusted for time. All participants and the mean change are above the diagonal."}
+sced_plot_brinley(recovery, time = "none")
+```
+
+Adjusted for time, the points are scattered around the diagonal, and all of the intervals cross it:
+
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. The participants' time-adjusted changes are scattered around the diagonal, and all intervals cross it."}
 sced_plot_brinley(recovery, time = "calendar")
 ```
 
@@ -154,7 +160,7 @@ Decide before you look at the results. Adding time makes intervals wider, becaus
 
 # One participant's change
 
-The filled points in the plot above are in the model's `participants`, with their 95% intervals:
+The black points in the plot above are in the model's `participants`, with their 95% intervals:
 
 ```{r}
 sced_multilevel(recovery, time = "calendar")$participants[c("Participant", "difference", "adjusted", "adjusted_ci_lwr",

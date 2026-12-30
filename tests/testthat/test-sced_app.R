@@ -1,6 +1,6 @@
 skip_if_not_installed("shiny", "1.7.4")
 skip_if_not_installed("bslib", "0.6.0")
-skip_if_not_installed("writexl")
+skip_if_not_installed("zip")
 
 app <- system.file("app", package = "sced")
 helpers <- new.env()
@@ -159,21 +159,25 @@ test_that("tables have the results of the package's functions", {
 test_that("tables can be downloaded, and unadjusted effect sizes are left out unless asked for", {
   shiny::testServer(app, {
     session$setInputs(file = upload(staggered()), unadjusted = FALSE)
-    expect_equal(readxl::excel_sheets(output$save_tables), "About")
+    expect_false(has_results())
 
     session$setInputs(time = "calendar")
-    sheets <- c("Each person", "Mean change", "Design-comparable d", "Variation", "About")
-    expect_equal(readxl::excel_sheets(output$save_tables), sheets)
-    saved <- readxl::read_excel(output$save_tables, sheet = "Mean change")
+    expect_true(has_results())
+    files <- zip::zip_list(output$save_tables)$filename
+    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "about.csv"))
+    saved <- read.csv(output$save_mean_change, check.names = FALSE)
     expect_equal(saved[["Estimated mean change"]], model()$value$effect$estimate)
-    saved <- readxl::read_excel(output$save_tables, sheet = "Design-comparable d")
     expect_equal(saved[["Design-comparable d"]], model()$value$standardized$estimate[1])
-    expect_match(output$person_change$html, "multilevel model")
+    expect_equal(read.csv(output$save_each_person, check.names = FALSE)[["Estimated change"]],
+                 model()$value$participants$adjusted)
+    expect_equal(read.csv(output$save_variation)$Estimate[4], model()$value$standardized$sd[1])
+    expect_match(output$person_change$html, "colspan=\"2\"")
+    expect_match(output$result$html, "10.3102/1076998614547577", fixed = TRUE)
     expect_error(output$effect_sizes)
 
     session$setInputs(unadjusted = TRUE)
     expect_match(output$effect_sizes$html, "not adjusted for time")
-    expect_true("Effect sizes" %in% readxl::excel_sheets(output$save_tables))
+    expect_true("effect_sizes.csv" %in% zip::zip_list(output$save_tables)$filename)
     expect_equal(effect_sizes()$value$hedges_g, sced_analysis(data())$hedges_g)
   })
   expect_match(helpers$about_table("x", "calendar")$Description[2], "adjusted for changes at each timepoint")
@@ -189,5 +193,49 @@ test_that("the sheet called Data is read, unless another is chosen", {
     expect_equal(nrow(data()), 16)
     session$setInputs(example = 1)
     expect_equal(nrow(data()), nrow(simulated_data))
+  })
+})
+
+# run the code of a Quarto document, from the folder of the data file, and return what it made
+run_qmd <- function(qmd, folder = tempdir()) {
+  lines <- readLines(qmd)
+  inside <- cumsum(grepl("^```", lines)) %% 2 == 1 & !grepl("^```", lines)
+  results <- new.env(parent = globalenv())
+  old <- setwd(folder)
+  on.exit(setwd(old))
+  results$drawn <- list()
+  for (code in parse(text = lines[inside])) {
+    utils::capture.output(value <- eval(code, results))
+    if (inherits(value, "ggplot")) results$drawn <- c(results$drawn, list(value))
+  }
+  results
+}
+
+test_that("the downloaded R code reproduces the results", {
+  skip_if_not_installed("knitr")
+  shiny::testServer(app, {
+    session$setInputs(level = "model", spread = FALSE, stepped = TRUE, x_label = "Week", y_label = "A \"quoted\" label",
+                      improvement = "higher", important = 0.5, labels = FALSE, scores = TRUE, baseline = FALSE,
+                      unadjusted = TRUE, file = upload(staggered()), time = "linear")
+    file.copy(input$file$datapath, file.path(tempdir(), input$file$name), overwrite = TRUE)
+    results <- run_qmd(output$save_qmd)
+    expect_equal(results$model$effect, model()$value$effect)
+    expect_equal(results$effect_sizes, effect_sizes()$value)
+    expect_equal(results$drawn[[1]]$labels, sced_plot_now()$labels)
+    expect_equal(results$drawn[[2]]$labels, brinley()$value$labels)
+    expect_equal(results$drawn[[2]]$data, brinley()$value$data)
+
+    session$setInputs(example = 1, time = "calendar", baseline = TRUE, level = "median", spread = TRUE)
+    results <- run_qmd(output$save_qmd)
+    expect_equal(results$model$effect, model()$value$effect)
+    expect_equal(results$drawn[[2]]$labels, brinley()$value$labels)
+
+    # without the model
+    two <- subset(as.data.frame(staggered()), Participant %in% unique(Participant)[1:2])
+    session$setInputs(file = upload(two), baseline = FALSE, level = "model")
+    file.copy(input$file$datapath, file.path(tempdir(), input$file$name), overwrite = TRUE)
+    results <- suppressWarnings(run_qmd(output$save_qmd))
+    expect_null(results$model)
+    expect_equal(results$drawn[[1]]$labels, sced_plot_now()$labels)
   })
 })
