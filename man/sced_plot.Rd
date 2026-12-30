@@ -28,6 +28,3 @@ sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
 # one line through all panels, for multiple baseline designs
 sced_plot(data = simulated_data, stepped_phase_change = TRUE)
 }
-\seealso{
-The \href{https://CRAN.R-project.org/package=ggsced}{ggsced} package, for plots in the style of behaviour analysis journals and for designs with more than two phases.
-}

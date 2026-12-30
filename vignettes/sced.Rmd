@@ -51,8 +51,6 @@ If the intervention started at different times for different participants, as in
 sced_plot(simulated_data, stepped_phase_change = TRUE)
 ```
 
-For plots in the style of behaviour analysis journals, or designs with more than two phases, see the [ggsced](https://CRAN.R-project.org/package=ggsced) package.
-
 # Analyse each participant
 
 ```{r}
