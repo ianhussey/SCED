@@ -1,3 +1,8 @@
+# sced (development version)
+
+* `sced_plot()` has a new option, `stepped_phase_change = TRUE`, which joins the phase change lines of neighbouring panels into one stepped line. This is a common way to show the staggered starts of a multiple baseline design. The default plot is unchanged.
+* The documentation now points to the [ggsced](https://CRAN.R-project.org/package=ggsced) package for plots in the style of behaviour analysis journals.
+
 # sced 0.6.0
 
 * `sced_meta_analysis()` now also pools Ruscio's A. It returns the mean A across participants, with a 95% confidence interval that stays between 0 and 1 and a *p* value, in `meta_analysed_ruscios_A` and as text in `meta_ruscios_A`. The results for Hedges' g are unchanged. Participants have equal weights by default. Use `ruscios_A_weights = "random_effects"` to weight by the number of data points and the variation between participants.
