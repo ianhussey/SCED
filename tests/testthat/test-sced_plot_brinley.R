@@ -137,12 +137,12 @@ test_that("there is one warning if time was not chosen, and only if it matters",
   expect_silent(sced_plot_brinley(simulated_data, compare = "baseline"))
 })
 
-test_that("the interval of each participant's change matches a Welch t test", {
-  plot <- sced_plot_brinley(simulated_data, show_change_interval = TRUE, time = "none")
+test_that("the interval of each participant's change matches a Welch t test without the model", {
+  plot <- sced_plot_brinley(simulated_data, pooled = "mean")
   one <- simulated_data[simulated_data$Participant == 1, ]
   interval <- t.test(one$Score[one$Condition == "B"], one$Score[one$Condition == "A"])$conf.int
   point <- plot$data[plot$data$Participant == 1, ]
-  expect_equal(point$score_B + c(-1, 1) * point$change_margin - point$score_A, as.numeric(interval))
+  expect_equal(c(point$change_lwr, point$change_upr) - point$score_A, as.numeric(interval))
   expect_match(plot$labels$caption, "Grey lines")
   expect_silent(ggplot2::ggplot_build(plot))
 })
@@ -150,7 +150,7 @@ test_that("the interval of each participant's change matches a Welch t test", {
 test_that("change intervals are left out if they cannot be estimated, and refused if they would mislead", {
   data <- rbind(three_cases, make_case(1, 4:6, "short"), make_case(c(1, 1), c(2, 2), "constant"))
   plot <- sced_plot_brinley(data, show_change_interval = TRUE, pooled = "none")
-  expect_equal(sort(plot$data$Participant[is.na(plot$data$change_margin)]), c("constant", "short"))
+  expect_equal(sort(plot$data$Participant[is.na(plot$data$change_lwr)]), c("constant", "short"))
   expect_silent(ggplot2::ggplot_build(plot))
   expect_error(sced_plot_brinley(data, show_change_interval = TRUE, summary = "median"), "difference in means")
   expect_error(sced_plot_brinley(data, show_change_interval = TRUE, show_MAD_interval = TRUE), "only one")
@@ -163,4 +163,27 @@ test_that("all intervals are drawn by default, and left out where they do not ap
   expect_equal(segments(show_change_interval = FALSE, show_prediction_interval = FALSE), 1)
   expect_no_match(sced_plot_brinley(simulated_data, pooled = "mean")$labels$caption, "prediction")
   expect_error(segments(pooled = "mean", show_prediction_interval = TRUE), "multilevel")
+})
+
+test_that("with the multilevel model, participants are drawn at their adjusted changes", {
+  plot <- sced_plot_brinley(simulated_data, time = "calendar")
+  changes <- sced_multilevel(simulated_data, time = "calendar")$participants
+  expect_equal(plot$data$score_B - plot$data$score_A, changes$adjusted)
+  expect_equal(plot$data$change_lwr - plot$data$score_A, changes$adjusted_ci_lwr)
+  expect_equal(plot$data$change_upr - plot$data$score_A, changes$adjusted_ci_upr)
+  expect_equal(plot$data$unadjusted_B - plot$data$score_A, changes$difference)
+  expect_match(plot$labels$caption, "Hollow points")
+  expect_match(plot$labels$y, "adjusted for time")
+  # there is nothing to compare if time is left out
+  expect_true(all(is.na(sced_plot_brinley(simulated_data, time = "none")$data$unadjusted_B)))
+})
+
+test_that("points are the phases as they were where the model's changes do not apply", {
+  for (plot in list(sced_plot_brinley(simulated_data, time = "calendar", summary = "median"),
+                    sced_plot_brinley(simulated_data, time = "calendar", show_MAD_interval = TRUE))) {
+    expect_true(all(is.na(plot$data$unadjusted_B)))
+    expect_match(plot$labels$caption, "Points: phase me.*not adjusted for time")
+  }
+  expect_equal(plot$data$score_B - plot$data$score_A,
+               sced_multilevel(simulated_data, time = "none")$participants$difference)
 })

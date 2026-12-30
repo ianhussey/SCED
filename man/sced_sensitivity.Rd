@@ -7,8 +7,7 @@
 sced_sensitivity(
   data,
   autocorrelation = c(0, 0.2, 0.4, 0.6),
-  invert_effect_sizes = FALSE,
-  alpha = 0.05
+  invert_effect_sizes = FALSE
 )
 }
 \arguments{
@@ -17,33 +16,29 @@ sced_sensitivity(
 \item{autocorrelation}{Numeric vector of autocorrelations to assume, each between -1 and 1.}
 
 \item{invert_effect_sizes}{If \code{TRUE}, positive effects mean that scores are lower in phase B.}
-
-\item{alpha}{Two-sided significance level used for the tipping points.}
 }
 \value{
-A list with the following elements.
+A list with the following element.
 \describe{
-\item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns \code{Participant}, \code{autocorrelation}, \code{p}, \code{hedges_g}, and its 95\% confidence interval \code{hedges_g_ci_lwr} and \code{hedges_g_ci_upr}. Values are \code{NA} if scores do not vary within phases.}
-\item{tipping_points}{A tibble with one row per participant. \code{tipping_point} is the lowest autocorrelation from 0 to .95, in steps of .01, at which the difference is not significant. It is 0 if the difference is not significant even without autocorrelation, and \code{Inf} if it is significant at all of these values.}
+\item{results}{A tibble with one row per participant per assumed autocorrelation, and the columns \code{Participant}, \code{autocorrelation}, \code{hedges_g}, and its 95\% confidence interval \code{hedges_g_ci_lwr} and \code{hedges_g_ci_upr}. Values are \code{NA} if scores do not vary within phases.}
 }
 }
 \description{
-Recalculates each participant's \emph{p} value and Hedges' g under a range of assumed autocorrelations, and finds how strong autocorrelation would have to be for the difference between phases to no longer be significant.
+Recalculates each participant's Hedges' g and its interval under a range of assumed autocorrelations.
 }
 \details{
-\code{\link[=sced_analysis]{sced_analysis()}} assumes that measurements are independent. If they are positively autocorrelated, its intervals are too narrow. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare the tipping points with \code{\link[=sced_autocorrelation]{sced_autocorrelation()}}, and with what is plausible for your measure and the time between measurements.
+\code{\link[=sced_analysis]{sced_analysis()}} assumes that measurements are independent. If they are positively autocorrelated, its intervals are too narrow. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare these values with the estimate of \code{\link[=sced_autocorrelation]{sced_autocorrelation()}}, and with what is plausible for your measure and the time between measurements.
 
-The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The \emph{p} values and intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, the intervals are those of \code{sced_analysis()}, and the \emph{p} values are those of a t test. Measurements are treated as evenly spaced, and trends are not modelled.
+The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, they are those of \code{sced_analysis()}. Measurements are treated as evenly spaced, and trends are not modelled.
 
-\strong{Use the \emph{p} values and tipping points only to judge how robust each participant's result is.} Do not count how many participants are significant to judge whether scores changed overall. This is vote counting, and it is invalid. See the section on \emph{p} values in \code{\link[=sced_analysis]{sced_analysis()}}.
+Do not count how many participants' intervals exclude zero to judge whether scores changed overall. This is vote counting, and it is invalid. See the section on \emph{p} values in \code{\link[=sced_analysis]{sced_analysis()}}.
 
 For a model that estimates autocorrelation along with trends and the variation between participants, see \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }
 \examples{
 sensitivity <- sced_sensitivity(simulated_data)
-sensitivity$tipping_points
 sensitivity$results
 }
 \seealso{
-\code{vignette("analytic-choices")} for the effect of autocorrelation on false positives.
+\code{vignette("analytic-choices")} for the effect of autocorrelation on intervals.
 }

@@ -1,3 +1,11 @@
+# sced 0.12.0
+
+Each participant's change is now adjusted for time, in the same way as the mean change. The estimates and intervals of the mean change, and the effect sizes of `sced_analysis()`, are unchanged.
+
+* `sced_plot_brinley()` now draws each participant's point and interval from the multilevel model, adjusted for time and autocorrelation. Previously, only the diamond was adjusted for time, so it could disagree with the participants. Hollow points show the phase B means without the adjustment. Points and intervals are not adjusted with `summary = "median"`, `show_MAD_interval = TRUE`, or `compare = "baseline"`, or if `pooled` is not `"multilevel"`.
+* `sced_multilevel()` returns these changes and their 95% intervals in `participants`, as `adjusted`, `adjusted_ci_lwr`, and `adjusted_ci_upr`. In simulations where scores changed over time, they contained the true change in 94-97% of cases, and the previous intervals of the plot in 58-70%. They are not pulled towards the mean, unlike the existing column `multilevel`. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html#one-participants-change).
+* `sced_sensitivity()` no longer returns *p* values and tipping points, or has the `alpha` argument, for the same reason that `sced_analysis()` no longer returns *p* values. It still returns Hedges' g and its interval for each assumed autocorrelation, in `results`.
+
 # sced 0.11.0
 
 `sced_analysis()` no longer returns *p* values for individual participants. Effect sizes, their default intervals, and the results of `sced_multilevel()` and `sced_meta_analysis()` are unchanged.

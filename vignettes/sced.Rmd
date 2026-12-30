@@ -85,22 +85,20 @@ If your intervention is meant to decrease scores, use `sced_analysis(data, inver
 
 # Compare participants in one plot
 
-A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. An interval includes no change if it crosses the diagonal.
+A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, estimated with a multilevel model, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. Hollow points are the phase B means before the adjustment for time that is explained below. An interval includes no change if it crosses the diagonal.
 
-The participants' own intervals assume that there is no autocorrelation, and are too narrow if there is.
-
-```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal."}
+```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal. The intervals of participants 1 and 4 cross it."}
 sced_plot_brinley(simulated_data, time = "calendar")
 ```
 
 You can add what you know about the outcome. Here, higher scores are better, and we suppose that changes of less than 1 point are too small to matter. Choose this amount before you see the results.
 
-```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. All points are in the improvement area."}
+```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four filled points are in the improvement area, and two are between the lines."}
 sced_plot_brinley(simulated_data, time = "calendar", improvement = "higher",
                   important_change = 1)
 ```
 
-The participants started the intervention at different times, so `time = "calendar"` adjusts the diamond for changes over time that they share. Without it, natural recovery would count as part of the change. The function warns you if you do not choose. See `vignette("multilevel-models")` for why this matters and how to choose.
+The participants started the intervention at different times, so `time = "calendar"` adjusts the diamond, and each participant's change, for changes over time that they share. Without it, natural recovery would count as part of the change. The function warns you if you do not choose. See `vignette("multilevel-models")` for why this matters and how to choose.
 
 The plot says "improvement" and not "benefit" because it cannot show that the intervention caused the change. It also hides time, so check whether scores were already changing during the baseline. This compares the two halves of phase A:
 
@@ -125,7 +123,7 @@ Intervals on trends are wide when there are few timepoints, so a baseline withou
 
 ## Check for autocorrelation
 
-The intervals above assume that measurements are independent of one another. Measurements of one person are often positively autocorrelated, i.e., more similar the closer together they are, which makes these intervals too narrow.
+The intervals of `sced_analysis()` assume that measurements are independent of one another. Measurements of one person are often positively autocorrelated, i.e., more similar the closer together they are, which makes these intervals too narrow. The multilevel model in the plot above estimates autocorrelation and accounts for it.
 
 `sced_autocorrelation()` estimates this, pooled across participants. An estimate of 0 means that adjacent measurements are no more similar than others in the same phase.
 
@@ -133,24 +131,17 @@ The intervals above assume that measurements are independent of one another. Mea
 sced_autocorrelation(simulated_data)
 ```
 
-Even the pooled estimate is often imprecise. `sced_sensitivity()` therefore shows how strong autocorrelation would have to be for each participant's result to no longer be significant.
+Even the pooled estimate is often imprecise. `sced_sensitivity()` therefore shows each participant's Hedges' g and its interval under several assumed autocorrelations:
 
 ```{r}
 sensitivity <- sced_sensitivity(simulated_data)
-sensitivity$tipping_points
-```
 
-```{r include=FALSE}
-tipping_points <- sensitivity$tipping_points$tipping_point
-```
-
-Participant 1's result would no longer be significant if autocorrelation were `r tipping_points[1]` or higher, so it is less robust than participant 6's, for whom this is `r tipping_points[6]`. Use this only to judge how robust each result is, and not to count significant results. The *p* values, effect sizes and intervals under each assumption are in `sensitivity$results`:
-
-```{r}
 subset(sensitivity$results, Participant == 1) |>
   round_df(2) |>
-  knitr::kable(col.names = c("Participant", "Autocorrelation", "p", "Hedges' g", "Lower", "Upper"))
+  knitr::kable(col.names = c("Participant", "Autocorrelation", "Hedges' g", "Lower", "Upper"))
 ```
+
+The stronger the autocorrelation, the less certain participant 1's effect size is. Use this to judge how precisely an effect is known, and not to count the intervals that exclude zero.
 
 # Analyse all participants together
 

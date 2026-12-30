@@ -34,6 +34,23 @@
 #' With few participants, this standard deviation is estimated poorly, so treat the interval as a rough guide. It is
 #' sometimes estimated as almost zero, and the interval is then too narrow.
 #'
+#' @section Each participant's change:
+#' There are two estimates of each participant's change, besides the raw difference between their phase means.
+#'
+#' `adjusted` is their own change, with an interval. It comes from the same kind of model, but each participant's level
+#' and change are estimated separately, instead of being pulled towards the mean. The change over time, the variability
+#' of the errors, and the autocorrelation are still assumed to be the same for everyone. Use this one to describe a
+#' participant. It is what [sced_plot_brinley()] draws. In simulations with 3 to 10 participants and 20 timepoints, the
+#' intervals contained the true change in 94-97% of cases. They are too narrow for participants whose scores are much
+#' more variable than the others' (88-89%), and too wide for those whose scores are much less variable.
+#'
+#' `multilevel` is pulled towards the mean. It is closer to the truth on average, but further from it for someone who
+#' differs from the others. In simulations where one of 10 participants did not change, an interval around this
+#' estimate wrongly excluded zero for that participant about half of the time, so none is given.
+#'
+#' Neither has a *p* value, on purpose. Do not count the participants whose intervals exclude zero to judge whether there
+#' was a change overall. Use `effect`, which is about all of them.
+#'
 #' @inheritParams sced_analysis
 #' @param time `"none"` models only the change between phases. `"linear"` adds a straight trend over `Timepoint`,
 #' shared by all participants. `"calendar"` adds a separate shared level for every timepoint, so that the effect is
@@ -47,7 +64,7 @@
 #' @return A list with the following elements.
 #' \describe{
 #'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
-#'   \item{participants}{Data frame with each participant's change, both as estimated from their data alone (`difference`, the difference between phase means) and as estimated by the model (`multilevel`), which is pulled towards the mean across participants. If `time` is not `"none"`, only the second is adjusted for time.}
+#'   \item{participants}{Data frame with each participant's change, in the units of `Score`. `difference` is the difference between their phase means. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
 #'   \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
@@ -120,6 +137,7 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   phase_means <- tapply(data$Score, list(data$Participant, data$Condition), mean)
   participants <- data.frame(Participant = levels(data$Participant),
                              difference = unname(phase_means[, "B"] - phase_means[, "A"]),
+                             own_changes(data, time, autocorrelation),
                              multilevel = estimate + nlme::ranef(fit)[levels(data$Participant), "ConditionB"])
 
   sds <- suppressWarnings(as.numeric(nlme::VarCorr(fit)[, "StdDev"]))
@@ -139,6 +157,106 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   if (time_missing) warn_time_not_set(starts)
 
   list(effect = effect, participants = participants, variation = variation, code = code, model_fit = fit)
+}
+
+
+# Each participant's own change, with a 95% interval: generalized least squares with a separate level and change for
+# each participant. The effect of time, the error variance, and the autocorrelation are shared. Standard errors and
+# degrees of freedom use the method of Kenward and Roger (1997), as in kenward_roger().
+#
+# `data` must be sorted by timepoint within participants, with `Participant` as a factor.
+own_changes <- function(data, time, autocorrelation) {
+
+  k <- nlevels(data$Participant)
+  id <- as.integer(data$Participant)
+  level <- outer(id, seq_len(k), "==") * 1
+  X <- cbind(level * (data$Condition == "B"), level,
+             switch(time,
+                    linear = data$Timepoint - mean(data$Timepoint),
+                    calendar = stats::model.matrix(~ factor(Timepoint), data)[, -1]))
+
+  result <- data.frame(adjusted = rep(NA_real_, k), adjusted_ci_lwr = NA_real_, adjusted_ci_upr = NA_real_)
+
+  # leave out columns that others already determine, and changes that cannot be told apart from time
+  decomposed <- qr(X)
+  estimable <- rep(TRUE, k)
+  if (decomposed$rank < ncol(X)) {
+    singular <- svd(X)
+    null_space <- singular$v[, singular$d < 1e-8 * singular$d[1], drop = FALSE]
+    estimable <- rowSums(abs(null_space[seq_len(k), , drop = FALSE])) < 1e-6
+  }
+  kept <- sort(decomposed$pivot[seq_len(decomposed$rank)])
+  X <- X[, kept, drop = FALSE]
+  position <- match(seq_len(k), kept)
+  estimable <- estimable & !is.na(position)
+  df_residual <- nrow(X) - ncol(X)
+  if (df_residual < 1 || !any(estimable)) return(result)
+
+  # transform to independent errors, given the autocorrelation
+  gap <- c(Inf, diff(data$Timepoint))
+  gap[!duplicated(id)] <- Inf
+  fit_given <- function(rho) {
+    carried <- ifelse(is.finite(gap), rho^gap, 0)
+    scale <- sqrt(1 - carried^2)
+    whiten <- function(m) (m - carried * rbind(0, m[-nrow(m), , drop = FALSE])) / scale
+    x <- whiten(X)
+    y <- whiten(matrix(data$Score))
+    x_qr <- qr(x, tol = 1e-12)
+    list(x = x, qr = x_qr, coefficients = qr.coef(x_qr, y),
+         sigma2 = sum(qr.resid(x_qr, y)^2) / df_residual, log_scale = sum(log(scale)))
+  }
+  # restricted log likelihood
+  profile <- function(rho) {
+    fit <- fit_given(rho)
+    -df_residual / 2 * log(fit$sigma2) - fit$log_scale - sum(log(abs(diag(fit$qr$qr))))
+  }
+
+  # scores that do not vary within phases have no error to estimate
+  if (fit_given(0)$sigma2 < 1e-12 * max(stats::var(data$Score), 1e-300)) return(result)
+  autocorrelated <- autocorrelation && df_residual > 1 && any(gap == 1)
+  rho <- if (autocorrelated) stats::optimize(profile, c(-0.95, 0.95), maximum = TRUE, tol = 1e-5)$maximum else 0
+
+  fit <- fit_given(rho)
+  unscaled <- chol2inv(qr.R(fit$qr))
+  variance <- fit$sigma2 * diag(unscaled)
+  df <- rep(df_residual, length(variance))
+
+  if (autocorrelated) {
+    # derivative of the errors' covariance matrix with respect to the autocorrelation, after the transformation
+    slopes <- lapply(split(seq_len(nrow(X)), id), function(rows) {
+      lag <- abs(outer(data$Timepoint[rows], data$Timepoint[rows], "-"))
+      inverse <- solve(t(chol(rho^lag)))
+      inverse %*% ifelse(lag >= 1, lag * rho^pmax(lag - 1, 0), 0) %*% t(inverse)
+    })
+    q <- qr.Q(fit$qr)
+    multiply <- function(m) {
+      for (i in seq_along(slopes)) m[id == i, ] <- slopes[[i]] %*% m[id == i, , drop = FALSE]
+      m
+    }
+    slope_q <- multiply(q)
+    slope_x <- multiply(fit$x)
+    inner <- crossprod(q, slope_q)
+
+    # expected information of the error variance and the autocorrelation
+    trace_1 <- sum(vapply(slopes, function(m) sum(diag(m)), numeric(1))) - sum(diag(inner))
+    trace_2 <- sum(vapply(slopes, function(m) sum(m^2), numeric(1))) - 2 * sum(slope_q^2) + sum(inner^2)
+    information <- matrix(c(df_residual / fit$sigma2^2, trace_1 / fit$sigma2, trace_1 / fit$sigma2, trace_2), 2) / 2
+    W <- solve(information, tol = 0)
+
+    gradient <- rbind(diag(unscaled),
+                      fit$sigma2 * diag(unscaled %*% crossprod(fit$x, slope_x) %*% unscaled))
+    df <- 2 * variance^2 / colSums(gradient * (W %*% gradient))
+    # the uncertainty that comes from having to estimate the autocorrelation
+    spread <- crossprod(slope_x) - crossprod(crossprod(q, slope_x))
+    variance <- variance + 2 * W[2, 2] * fit$sigma2 * diag(unscaled %*% spread %*% unscaled)
+  }
+
+  chosen <- position[estimable]
+  margin <- stats::qt(0.975, pmax(df[chosen], 1)) * sqrt(variance[chosen])
+  result$adjusted[estimable] <- fit$coefficients[chosen]
+  result$adjusted_ci_lwr[estimable] <- fit$coefficients[chosen] - margin
+  result$adjusted_ci_upr[estimable] <- fit$coefficients[chosen] + margin
+  result
 }
 
 

@@ -35,11 +35,15 @@ reference:
   - sced_template
   - sced_read
 - title: Analysis
-  desc: The main workflow, from data to meta-analysis
+  desc: The main workflow
   contents:
   - sced_plot
   - sced_plot_brinley
+  - sced_multilevel
   - sced_analysis
+- title: Two step analysis
+  desc: The fallback if a multilevel model cannot be used. It does not control for time.
+  contents:
   - sced_meta_analysis
 - title: Autocorrelation
   desc: Check how much results depend on the assumption of independence
@@ -47,9 +51,8 @@ reference:
   - sced_autocorrelation
   - sced_sensitivity
 - title: Multiple baseline designs
-  desc: Models and tests that account for changes over time
+  desc: A test that accounts for changes over time without a model
   contents:
-  - sced_multilevel
   - sced_randomization_test
 - title: More than two phases
   desc: Designs that withdraw the intervention, such as ABAB
