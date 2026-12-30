@@ -72,15 +72,19 @@ If the intervention started at different times for different participants, as in
 sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
 ```
 
-The same numbers as a table:
+The same numbers as a table, with standardized changes:
 
 ```{r}
 multilevel$participants[c("Participant", "mean_A", "adjusted_mean_B",
-                          "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr")] |>
+                          "adjusted", "adjusted_ci_lwr", "adjusted_ci_upr",
+                          "standardized", "standardized_ci_lwr", "standardized_ci_upr")] |>
   round_df(2) |>
   knitr::kable(col.names = c("Participant", "Phase A mean", "Phase B mean, adjusted for time",
-                             "Change, adjusted for time", "Lower", "Upper"))
+                             "Change, adjusted for time", "Lower", "Upper",
+                             "Standardized change, adjusted for time", "Lower", "Upper"))
 ```
+
+The change is in the units of the scores. The standardized change is the same change divided by how much one participant's scores vary within a phase, as estimated by the model. In these data that is `r round(multilevel$variation$sd_error, 2)`, so the two are almost the same. It is on the scale of Hedges' g for single cases, and should not be compared with Cohen's d from group studies.
 
 **There are no *p* values for individual participants, on purpose.** Please do not calculate them in another way, or count how many participants' intervals exclude zero. Such counts are often used to judge whether an intervention "worked", and this is invalid (`vignette("uses-and-misuses")` explains why). To draw conclusions across participants, use the mean change across participants, below.
 
@@ -93,7 +97,14 @@ multilevel$effect |>
 
 `estimate` is the mean change from phase A to phase B, in the units of the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and `pi_lwr` and `pi_upr` the 95% prediction interval for the change of a new participant. Use this to summarize the change across participants, or to generalize beyond them.
 
-To compare the change with studies that used other measures, use the standardized change in `multilevel$standardized`, and say which denominator you used. `vignette("standardized-effects")` explains the choice.
+To compare the change with studies that used other measures, use the standardized mean change from the same model:
+
+```{r}
+multilevel$standardized |>
+  round_df(2)
+```
+
+There are two versions, so say which one you report. `"total"` divides by how much scores vary between and within people, and can be compared with Cohen's d from group studies. `"within"` divides by how much one participant's scores vary, as in the table of participants above. They are the same here because these simulated participants do not differ in their baseline level, but in real data `"total"` is often much smaller. `vignette("standardized-effects")` explains the choice.
 
 # Compare participants in one plot
 

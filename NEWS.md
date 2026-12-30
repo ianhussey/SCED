@@ -1,3 +1,8 @@
+# sced 0.17.0
+
+* The `participants` of `sced_multilevel()` now include each participant's standardized change with its 95% confidence interval (`standardized`, `standardized_ci_lwr`, `standardized_ci_upr`). It is their time-adjusted change divided by the within-participant standard deviation from the same model, so it is the model's counterpart of Hedges' g.
+* The README and `vignette("sced")` now show the multilevel model's results both in the units of the scores and standardized, for the mean change and for each participant.
+
 # sced 0.16.0
 
 * `sced_multilevel()` now also returns the mean change as a standardized effect size, with a 95% confidence interval, in the new element `standardized`. It is given in two versions. `"total"` divides by the standard deviation between single scores of different people, and is the counterpart of Cohen's d in a group study, and close to d_rm and d_av. `"within"` divides by the standard deviation of one person's scores, like the Hedges' g of `sced_analysis()`. All other results are unchanged.

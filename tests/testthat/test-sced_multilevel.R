@@ -5,7 +5,8 @@ test_that("the mean change is recovered, in the units of Score", {
   result <- sced_multilevel(data, time = "none")
   expect_equal(result$effect$estimate, 20, tolerance = 0.1)
   expect_named(result$participants, c("Participant", "mean_A", "mean_B", "adjusted_mean_B", "difference", "adjusted",
-                                      "adjusted_ci_lwr", "adjusted_ci_upr", "multilevel"))
+                                      "adjusted_ci_lwr", "adjusted_ci_upr", "standardized", "standardized_ci_lwr",
+                                      "standardized_ci_upr", "multilevel"))
 })
 
 test_that("without autocorrelation and with balanced data, the estimate is the mean difference", {
@@ -145,6 +146,7 @@ test_that("a change that cannot be told apart from time is NA", {
   data$Timepoint[data$Participant == 6] <- data$Timepoint[data$Participant == 6] + 100
   result <- sced_multilevel(data, time = "calendar")$participants
   expect_equal(is.na(result$adjusted), 1:6 == 6)
+  expect_equal(is.na(result$standardized), 1:6 == 6)
   expect_warning(plot <- sced_plot_brinley(data, time = "calendar"), "participant\\(s\\): 6")
   expect_silent(ggplot2::ggplot_build(plot))
 })
@@ -165,4 +167,14 @@ test_that("positive changes are improvements if lower scores are better", {
   expect_equal(invert_multilevel(lower)$effect, plain$effect)
   expect_equal(c(plain$improvement, lower$improvement), c(NA, "lower"))
   expect_equal(sced_multilevel(simulated_data, time = "calendar", improvement = "higher")$effect, plain$effect)
+})
+
+test_that("participants' standardized changes use the same SD as the mean change", {
+  result <- sced_multilevel(simulated_data, time = "calendar")
+  own <- result$participants
+  within <- result$standardized[result$standardized$denominator == "within", ]
+  expect_equal(own$standardized / own$adjusted, rep(within$estimate / result$effect$estimate, 6))
+  # intervals agree with those of the unstandardized change about zero
+  expect_equal(own$standardized_ci_lwr > 0, own$adjusted_ci_lwr > 0)
+  expect_true(all(own$standardized_ci_lwr < own$standardized & own$standardized < own$standardized_ci_upr))
 })
