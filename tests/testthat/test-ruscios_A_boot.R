@@ -1,4 +1,4 @@
-# scores from a bug report, also in temp/studyawSCEDAB.csv
+# scores from a bug report
 reported <- data.frame(
   Participant = "W",
   Condition = rep(c("A", "B"), c(6, 12)),
