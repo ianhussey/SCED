@@ -52,10 +52,9 @@ intervals too narrow; see \code{vignette("analytic-choices")} for how large this
 to check how strong autocorrelation would have to be to change each participant's result.
 }
 \examples{
-\donttest{
-results <- sced_analysis(data = simulated_data)
+# fewer resamples than the default, so that the example runs quickly
+results <- sced_analysis(data = simulated_data, n_boots = 200)
 round_df(results, 2)
-}
 }
 \references{
 Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \emph{Statistical Applications in Genetics and Molecular Biology, 9}(1). \doi{10.2202/1544-6115.1585}
@@ -63,8 +62,6 @@ Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. \
 Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. \emph{Psychological Methods, 13}(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
 }
 \seealso{
-\code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
+\code{\link[=sced_plot]{sced_plot()}} to plot the data, \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants, and the article
 \href{https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html}{Pooling Ruscio's A} for how Ruscio's A is combined.
-
-\code{\link[=sced_plot]{sced_plot()}} to plot the data and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine participants.
 }

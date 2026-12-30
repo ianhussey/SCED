@@ -10,3 +10,5 @@
 ^LICENSE\.md$
 ^man/figures/logo\.R$
 ^man/figures/logo-large\.png$
+^cran-comments\.md$
+^CRAN-SUBMISSION$

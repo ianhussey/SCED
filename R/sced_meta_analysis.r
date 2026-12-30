@@ -49,8 +49,8 @@
 #' Viechtbauer, W. (2010). Conducting meta-analyses in R with the metafor package. *Journal of Statistical Software, 36*(3), 1-48. \doi{10.18637/jss.v036.i03}
 #' @export
 #' @examples
-#' \donttest{
-#' results <- sced_analysis(data = simulated_data)
+#' # fewer resamples than the default, so that the example runs quickly
+#' results <- sced_analysis(data = simulated_data, n_boots = 200)
 #' meta <- sced_meta_analysis(results = results)
 #'
 #' meta$meta_effect_size
@@ -62,7 +62,6 @@
 #'                 xlab = "Hedges' g",
 #'                 addpred = TRUE,
 #'                 header = c("Participant", "Hedges' g [95% CI]"))
-#' }
 sced_meta_analysis <- function(results,
                                baseline_trend_exclusion_criterion = NULL,
                                baseline_variance_exclude_outliers = FALSE,

@@ -1,3 +1,12 @@
+# sced 0.6.1
+
+Preparation for submission to CRAN. Results are unchanged.
+
+* New title and description, which cover what the package does and what A-B designs cannot show.
+* The license is now in the format that CRAN requires. It is still the MIT license.
+* The package now uses withr to restore your session's random number generator.
+* The examples of `sced_analysis()` and `sced_meta_analysis()` use fewer resamples, so that they run quickly.
+
 # sced 0.6.0
 
 * `sced_meta_analysis()` now also pools Ruscio's A. It returns the mean A across participants, with a 95% confidence interval that stays between 0 and 1 and a *p* value, in `meta_analysed_ruscios_A` and as text in `meta_ruscios_A`. The results for Hedges' g are unchanged. Participants have equal weights by default. Use `ruscios_A_weights = "random_effects"` to weight by the number of data points and the variation between participants.
