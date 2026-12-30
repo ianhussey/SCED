@@ -31,12 +31,14 @@ library(sced)
 set.seed(42)
 abab <- simulate_data(participants = 4, timepoints_a = 8, timepoints_b = 8, design = "ABAB")
 
-sced_plot(abab)
+sced_plot(abab, time = "linear")
 ```
+
+The blue lines are from the [multilevel model](#analyse-all-participants) below, which estimates one change for each participant and adjusts it for a linear trend over time. The shaded area is its 95% confidence interval.
 
 # Look at each change
 
-`sced_changes()` compares each phase with the one before it. Positive values mean that scores went up.
+`sced_changes()` compares each phase with the one before it. It is not adjusted for time. Positive values mean that scores went up.
 
 ```{r}
 changes <- sced_changes(abab)
@@ -55,7 +57,7 @@ Each phase is short, so the intervals are wide. Judge the pattern across all cha
 
 # Analyse each participant
 
-`sced_analysis()` compares all timepoints in condition A with all those in condition B.
+`sced_analysis()` compares all timepoints in condition A with all those in condition B. It is not adjusted for time either.
 
 ```{r}
 results <- sced_analysis(abab)

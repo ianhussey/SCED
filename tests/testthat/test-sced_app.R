@@ -67,7 +67,7 @@ test_that("the result is described in words", {
   effect <- data.frame(k = 6, estimate = -1.234, se = 0.3, df = 5, p = 0.012, ci_lwr = -2, ci_upr = -0.4, pi_lwr = -3,
                        pi_upr = 0.5)
   text <- helpers$describe_effect(effect, "linear")
-  expect_match(text[1], "was \u22121.23 points, 95% CI [\u22122.00, \u22120.40]", fixed = TRUE)
+  expect_match(text[1], "was -1.23 points, 95% CI [-2.00, -0.40]", fixed = TRUE)
   expect_match(text[2], "lower in B than in A. This is adjusted for a straight trend", fixed = TRUE)
   effect$ci_upr <- 0.1
   expect_match(helpers$describe_effect(effect, "none")[2], "includes no change")
@@ -82,11 +82,12 @@ test_that("the app fits the chosen model, and plots it", {
   shiny::testServer(app, {
     expect_error(data(), "Load your data")
 
-    session$setInputs(file = upload(staggered()), spread = FALSE, stepped = TRUE, x_label = "Week", y_label = "Mood",
+    session$setInputs(file = upload(staggered()), level = "model", spread = FALSE, stepped = TRUE, x_label = "Week", y_label = "Mood",
                       improvement = "unset", important = NA, labels = TRUE, scores = FALSE, baseline = FALSE)
     expect_equal(nrow(data()), 45)
     expect_equal(sced_plot_now()$labels$y, "Mood")
-    expect_match(output$result$html, "Answer the first question")
+    expect_null(sced_plot_now()$labels$caption)
+    expect_match(output$result$html, "answer the question")
     expect_error(brinley())
 
     session$setInputs(time = "calendar")
@@ -95,6 +96,9 @@ test_that("the app fits the chosen model, and plots it", {
     expect_match(output$result$html, helpers$format_change(expected$effect$estimate, expected$effect$se), fixed = TRUE)
     expect_s3_class(brinley()$value, "ggplot")
     expect_no_match(output$result$html, "Not adjusted for time")
+    expect_match(sced_plot_now()$labels$caption, "multilevel model, adjusted for")
+    session$setInputs(level = "median", spread = TRUE)
+    expect_match(sced_plot_now()$labels$caption, "medians, not adjusted")
 
     session$setInputs(time = "none", improvement = "lower", important = 1)
     expect_match(output$result$html, "Not adjusted for time")
@@ -109,7 +113,7 @@ test_that("the app fits the chosen model, and plots it", {
 
 test_that("the app explains data that do not fit", {
   shiny::testServer(app, {
-    session$setInputs(spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset", important = NA,
+    session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset", important = NA,
                       labels = TRUE, scores = FALSE, baseline = FALSE)
 
     wrong <- transform(as.data.frame(staggered()), Score = "x")
@@ -120,6 +124,7 @@ test_that("the app explains data that do not fit", {
     data <- as.data.frame(staggered())
     session$setInputs(file = upload(data[data$Participant != data$Participant[1], ]))
     expect_match(output$result$html, "at least three participants")
+    expect_match(sced_plot_now()$labels$caption, "phase means, not adjusted")
     expect_s3_class(brinley()$value, "ggplot")
 
     # an answer that the new data does not allow is not used
@@ -143,14 +148,16 @@ test_that("tables have the results of the package's functions", {
 
   shown <- helpers$show_table(data.frame(Participant = c("a", "b"), Change = c(-1.234, NA), `95% CI, lower` = c(-2, NA),
                                          `95% CI, upper` = c(-0.5, NA), check.names = FALSE), se = 0.3)
-  expect_equal(shown$Change, c("\u22121.23", "\u2013"))
-  expect_equal(shown[["95% CI"]], c("[\u22122.00, \u22120.50]", "\u2013"))
+  expect_equal(shown$Change, c("-1.23", "NA"))
+  # some computers lose other characters in tables, and with them the sign
+  expect_true(all(utf8ToInt(paste(unlist(shown), collapse = "")) < 128))
+  expect_equal(shown[["95% CI"]], c("[-2.00, -0.50]", "NA"))
 })
 
 test_that("tables can be downloaded, with or without the model", {
   shiny::testServer(app, {
     session$setInputs(file = upload(staggered()))
-    expect_match(output$person_change$html, "First say how to handle time")
+    expect_match(output$person_change$html, "answer the question")
     expect_equal(readxl::excel_sheets(output$save_tables), c("Effect sizes", "About"))
 
     session$setInputs(time = "calendar")

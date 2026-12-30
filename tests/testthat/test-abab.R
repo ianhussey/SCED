@@ -61,7 +61,7 @@ test_that("unusual orders of phases are reported", {
 })
 
 test_that("ABAB plots have one line per change and a label per phase", {
-  plot <- sced_plot(abab, stepped_phase_change = TRUE)
+  plot <- sced_plot(abab, level = "median", stepped_phase_change = TRUE)
   layers <- ggplot2::ggplot_build(plot)$data
   expect_true(any(vapply(layers, function(x) identical(x$xintercept[1:3], c(3.5, 6.5, 9.5)), logical(1))))
   expect_true(any(vapply(layers, function(x) identical(as.character(x$label), rep(c("A", "A", "B", "B"), 2)), logical(1))))
@@ -83,6 +83,6 @@ test_that("simulate_data() can simulate other designs", {
 test_that("ABAB plots look as intended", {
   skip_if_not_installed("vdiffr")
   skip_if_not_installed("ggplot2", "4.0.0")
-  vdiffr::expect_doppelganger("ABAB", sced_plot(abab))
-  vdiffr::expect_doppelganger("ABAB with stepped phase changes", sced_plot(abab, stepped_phase_change = TRUE))
+  vdiffr::expect_doppelganger("ABAB", sced_plot(abab, level = "median"))
+  vdiffr::expect_doppelganger("ABAB with stepped phase changes", sced_plot(abab, level = "median", stepped_phase_change = TRUE))
 })

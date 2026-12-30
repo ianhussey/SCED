@@ -56,11 +56,11 @@ starts_differ <- function(data) {
 # Why the multilevel model cannot be used, or NULL if it can
 model_problem <- function(data) {
   if (length(unique(data$Participant)) < 3) {
-    "The multilevel model needs at least three participants, so no mean change is shown."
+    "The multilevel model needs at least three participants, so its results are not shown."
   } else if (any(data$Timepoint != round(data$Timepoint))) {
-    "The multilevel model needs timepoints that are whole numbers, such as 1, 2, 3, so no mean change is shown."
+    "The multilevel model needs timepoints that are whole numbers, such as 1, 2, 3, so its results are not shown."
   } else if (anyDuplicated(data[c("Participant", "Timepoint")]) > 0) {
-    "The multilevel model needs each participant's timepoints to be different, so no mean change is shown."
+    "The multilevel model needs each participant's timepoints to be different, so its results are not shown."
   }
 }
 
@@ -88,10 +88,11 @@ time_question <- function(data) {
   }
 }
 
-# Numbers with enough decimals for the size of their standard error, and a true minus sign
+# Numbers with enough decimals for the size of their standard error. The minus sign is a plain hyphen, because
+# tables lose other signs on computers that do not use UTF-8.
 format_change <- function(x, se) {
   digits <- if (is.finite(se) && se > 0) min(max(2, 1 - floor(log10(se))), 6) else 2
-  sub("^-", "\u2212", sub("^-(0\\.?0*)$", "\\1", formatC(x, digits = digits, format = "f")))
+  sub("^-(0\\.?0*)$", "\\1", formatC(x, digits = digits, format = "f"))
 }
 
 # How the results of sced_multilevel() account for time
@@ -133,7 +134,8 @@ mean_change_table <- function(effect) {
 
 # `participants` is from sced_multilevel()
 person_change_table <- function(participants) {
-  data.frame(Participant = participants$Participant, Change = participants$adjusted,
+  data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
+             `Mean in B, from the model` = participants$adjusted_mean_B, Change = participants$adjusted,
              `95% CI, lower` = participants$adjusted_ci_lwr, `95% CI, upper` = participants$adjusted_ci_upr,
              check.names = FALSE)
 }
@@ -159,7 +161,7 @@ variation_table <- function(variation) {
 # for, and other numbers have two.
 show_table <- function(table, se = 1) {
   number <- function(x, se) {
-    ifelse(is.finite(x), vapply(x, function(value) format_change(value, se), character(1)), "\u2013")
+    ifelse(is.finite(x), vapply(x, function(value) format_change(value, se), character(1)), "NA")
   }
   shown <- list()
   for (column in names(table)) {
@@ -170,13 +172,13 @@ show_table <- function(table, se = 1) {
       digits_from <- if (grepl("^(Ruscio|Hedges)", column)) 1 else se
       column <- sub(", lower$", "", column)
       x <- ifelse(is.finite(x) & is.finite(upper), paste0("[", number(x, digits_from), ", ", number(upper, digits_from), "]"),
-                  "\u2013")
+                  "NA")
     } else if (column == "p") {
       x <- sub("^= ", "", sced::format_pval_better(x))
     } else if (column == "df") {
       x <- number(x, 1)
     } else if (is.numeric(x) && column != "Participants") {
-      x <- number(x, if (column %in% c("Change", "Standard error", "Difference in medians")) se else 1)
+      x <- number(x, if (grepl("^(Mean|Change|Standard|Difference)", column)) se else 1)
     }
     shown[[column]] <- as.character(x)
   }

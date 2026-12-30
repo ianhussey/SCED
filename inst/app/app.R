@@ -6,7 +6,7 @@ website <- "https://ianhussey.github.io/sced/"
 misuses <- a("uses and misuses", href = paste0(website, "articles/uses-and-misuses.html"), target = "_blank")
 
 note <- function(..., type = "info") div(class = paste0("alert alert-", type), role = "status", ...)
-plot_height <- function(data) max(300, 60 + 130 * length(unique(data$Participant)))
+plot_height <- function(data) max(360, 130 + 130 * length(unique(data$Participant)))
 
 ui <- page_navbar(
   title = "sced",
@@ -29,7 +29,20 @@ ui <- page_navbar(
         uiOutput("privacy"),
         p(a("How to fill in the template", href = paste0(website, "articles/enter-your-data.html"), target = "_blank"))
       ),
-      div(uiOutput("data_status"), tableOutput("data_summary"), uiOutput("data_next"))
+      div(
+        uiOutput("data_status"),
+        tableOutput("data_summary"),
+        conditionalPanel(
+          "output.can_model",
+          h4("One question about your study"),
+          uiOutput("time_help"),
+          radioButtons("time", "Was everyone measured over the same period?", choices = c(Loading = "none"),
+                       selected = character(0), width = "100%"),
+          p(class = "text-muted", "All plots and tables use your answer. It can change the results, so the app does not",
+            "choose for you.")
+        ),
+        uiOutput("data_next")
+      )
     )
   ),
 
@@ -38,15 +51,17 @@ ui <- page_navbar(
     layout_sidebar(
       sidebar = sidebar(
         width = 300,
+        radioButtons("level", "Show each phase's", c("Mean, from the multilevel model" = "model", "Median and trend" = "median",
+                                                     "Scores only" = "none")),
+        conditionalPanel("input.level == 'median'",
+                         checkboxInput("spread", "Shade the spread around each median", FALSE)),
         checkboxInput("stepped", "Join the phase changes into one stepped line", FALSE),
-        checkboxInput("spread", "Shade the spread around each median", FALSE),
         textInput("x_label", "Label of the horizontal axis", "Timepoint"),
         textInput("y_label", "Label of the vertical axis", "Score"),
         downloadButton("save_plot", "Download plot")
       ),
-      plotOutput("plot", height = "auto"),
-      p(class = "text-muted", "Dotted lines mark the changes of phase. Dashed lines are the median of each phase, and",
-        "straight solid lines are the trend within each phase.")
+      uiOutput("plot_notes"),
+      plotOutput("plot", height = "auto")
     )
   ),
 
@@ -55,12 +70,6 @@ ui <- page_navbar(
     layout_sidebar(
       sidebar = sidebar(
         width = 320,
-        uiOutput("time_help"),
-        conditionalPanel(
-          "output.can_model",
-          radioButtons("time", "Was everyone measured over the same period?", choices = c(Loading = "none"),
-                       selected = character(0))
-        ),
         radioButtons("improvement", "Which scores are an improvement?",
                      c("Do not mark" = "unset", "Higher scores" = "higher", "Lower scores" = "lower")),
         numericInput("important", "Smallest change that matters, in points (optional)", NA, min = 0),
@@ -166,16 +175,28 @@ server <- function(input, output, session) {
 
   output$data_next <- renderUI({
     req(loaded()$value)
-    tagList(p("Check that this is what you expect."), actionButton("to_plot", "Next: plot", class = "btn-primary"))
+    tagList(p("Check that the table is what you expect."), actionButton("to_plot", "Next: plot", class = "btn-primary"))
   })
   observeEvent(input$to_plot, nav_select("screen", "plot"))
 
   # Plot ----------------------------------------------------------------------------------------------------------------
 
   sced_plot_now <- reactive({
-    suppressWarnings(sced::sced_plot(data(), show_MAD_interval = input$spread, stepped_phase_change = input$stepped)) +
-      ggplot2::labs(x = input$x_label, y = input$y_label)
+    options <- list(data(), stepped_phase_change = input$stepped)
+    if (input$level != "model") {
+      options$level <- input$level
+      options$show_MAD_interval <- input$level == "median" && input$spread
+    } else if (!is.null(model_problem(data()))) {
+      options$level <- "mean"
+    } else if (is.null(input$time) || is.null(model()$value)) {
+      options$level <- "none"
+    } else {
+      options$model <- model()$value
+    }
+    collect(do.call(sced::sced_plot, options))$value + ggplot2::labs(x = input$x_label, y = input$y_label)
   })
+
+  output$plot_notes <- renderUI(if (input$level == "model") model_note())
 
   output$plot <- renderPlot(sced_plot_now(), res = 96, height = function() {
     if (is.null(loaded()$value)) 100 else plot_height(loaded()$value)
@@ -187,6 +208,20 @@ server <- function(input, output, session) {
   })
 
   # Mean change ---------------------------------------------------------------------------------------------------------
+
+  # why there are no results of the model, or NULL if there are
+  model_note <- reactive({
+    problem <- model_problem(data())
+    if (!is.null(problem)) {
+      note(problem, type = "warning")
+    } else if (is.null(input$time)) {
+      note("To see the results of the model, answer the question about your study ", tags$a("on the data screen",
+           href = "#", onclick = "Shiny.setInputValue('to_question', Math.random()); return false;"), ".")
+    } else if (!is.null(model()$error)) {
+      note(model()$error, type = "danger")
+    }
+  })
+  observeEvent(input$to_question, nav_select("screen", "data"))
 
   output$time_help <- renderUI({
     question <- time_question(req(loaded()$value))
@@ -205,14 +240,7 @@ server <- function(input, output, session) {
   })
 
   output$result <- renderUI({
-    problem <- model_problem(data())
-    if (!is.null(problem)) return(note(problem, type = "warning"))
-    if (is.null(input$time)) {
-      return(note("Answer the first question to see the mean change. The answer can change the result, so the app does not",
-                  " choose for you."))
-    }
-    if (!is.null(model()$error)) return(note(model()$error, type = "danger"))
-
+    if (!is.null(model_note())) return(model_note())
     text <- describe_effect(model()$value$effect, input$time)
     tagList(
       if (input$time == "none") {
@@ -262,14 +290,7 @@ server <- function(input, output, session) {
   # Each person ---------------------------------------------------------------------------------------------------------
 
   output$person_change <- renderUI({
-    problem <- model_problem(data())
-    if (!is.null(problem)) {
-      return(note(sub("no mean change is shown", "these changes are not shown", problem), type = "warning"))
-    }
-    if (is.null(input$time)) {
-      return(note("First say how to handle time, on the mean change screen. ", actionLink("to_change", "Go there")))
-    }
-    if (!is.null(model()$error)) return(note(model()$error, type = "danger"))
+    if (!is.null(model_note())) return(model_note())
     table <- person_change_table(model()$value$participants)
     tagList(
       p(paste0("Positive changes mean that scores were higher in B than in A. From the same multilevel model as the mean",
@@ -278,7 +299,6 @@ server <- function(input, output, session) {
       if (anyNA(table$Change)) note("Changes without a number cannot be separated from time in this design.")
     )
   })
-  observeEvent(input$to_change, nav_select("screen", "change"))
 
   effect_sizes <- reactive(collect(sced::sced_analysis(data())))
   output$effect_sizes <- renderUI({

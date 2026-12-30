@@ -1,6 +1,16 @@
-# sced 0.14.0
+# sced 0.16.0
 
 * New function `sced_app()` opens an app for people who would rather not write code. It loads and checks a file, plots each participant with `sced_plot()`, and estimates the mean change with `sced_multilevel()` and `sced_plot_brinley()`. You have to say how to handle changes over time, because this can change the conclusion. It also shows each participant's change and effect sizes. Plots can be downloaded as images, and tables as an Excel file. The app needs the shiny, bslib, and writexl packages, which are optional. Results of all other functions are unchanged.
+
+# sced 0.15.0
+
+All plots, and the main table of participants, now show the same multilevel model by default.
+
+* **`sced_plot()` now draws the multilevel model.** It shows each participant's phase A mean, their phase B mean adjusted for time, and the 95% confidence interval of their change, as in `sced_plot_brinley()`. Previously it drew phase medians and trends, which are not adjusted for time. Use `level = "median"` for the previous plot. `level = "mean"` and `level = "none"` are new.
+* `sced_plot()` has a `time` argument, and a `model` argument to draw a saved result of `sced_multilevel()`. As in the other functions, there is a warning if you do not set `time`. With fewer than three participants, it draws phase means instead, with a warning.
+* `sced_plot()` has a caption that says which method it shows, and how it accounts for time.
+* `show_trend` draws the linear trend within each phase, which is off by default with the multilevel model.
+* The `participants` of `sced_multilevel()` now include the means that the plots draw: `mean_A`, `mean_B`, and `adjusted_mean_B`.
 
 # sced 0.13.0
 

@@ -6,10 +6,10 @@
 #'
 #' The app has four screens:
 #'
-#' * **Data:** download the template, and load your file. This uses [sced_template()] and [sced_read()].
-#' * **Plot:** each participant's scores over time, from [sced_plot()].
-#' * **Mean change:** the model of [sced_multilevel()] and the plot of [sced_plot_brinley()]. You have to choose how to
-#' handle changes over time, because this can change the conclusion.
+#' * **Data:** download the template, and load your file. This uses [sced_template()] and [sced_read()]. You also say how
+#' to handle changes over time, because this can change the conclusion. All plots and tables use your answer.
+#' * **Plot:** each participant's scores over time, and their means from the model, from [sced_plot()].
+#' * **Mean change:** the model of [sced_multilevel()] and the plot of [sced_plot_brinley()].
 #' * **Each person:** each participant's change from the same model, and the effect sizes of [sced_analysis()].
 #'
 #' Plots can be downloaded as images, and all tables of results as one Excel file.
