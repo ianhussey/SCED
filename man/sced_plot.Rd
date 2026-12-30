@@ -4,12 +4,14 @@
 \alias{sced_plot}
 \title{Plot each participant's data}
 \usage{
-sced_plot(data, show_MAD_interval = FALSE)
+sced_plot(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE)
 }
 \arguments{
 \item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{show_MAD_interval}{If \code{TRUE}, shade the interval of one median absolute deviation either side of each phase's median.}
+
+\item{stepped_phase_change}{If \code{TRUE}, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the plot: no analysis in this package makes use of the staggered start. Participant labels move to the right of the panels, to leave room for the line. If you add your own facets to the plot, the panels are no longer joined.}
 }
 \value{
 A ggplot object, which can be modified with ggplot2's functions.
@@ -22,4 +24,10 @@ sced_plot(data = simulated_data)
 
 sced_plot(data = simulated_data, show_MAD_interval = TRUE) +
   ggplot2::ylab("Symptom severity")
+
+# one line through all panels, for multiple baseline designs
+sced_plot(data = simulated_data, stepped_phase_change = TRUE)
+}
+\seealso{
+The \href{https://CRAN.R-project.org/package=ggsced}{ggsced} package, for plots in the style of behaviour analysis journals and for designs with more than two phases.
 }
