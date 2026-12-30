@@ -28,19 +28,17 @@
 #'   \item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. See [ruscios_A_boot()] for its standard error and interval.}
 #'   \item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The `_se` column is its bootstrapped standard error and `_ci_lwr` and `_ci_upr` its 95% bias corrected and accelerated bootstrapped interval ([bootES::bootES()]). Returned as 0 with no interval if all scores are identical, and as `NA` if scores do not vary within either phase but differ between them.}
 #' }
-#' @seealso [sced_meta_analysis()] to combine participants, and the article
+#' @seealso [sced_plot()] to plot the data, [sced_meta_analysis()] to combine participants, and the article
 #' [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for how Ruscio's A is combined.
 #' @references
 #' Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. *Statistical Applications in Genetics and Molecular Biology, 9*(1). \doi{10.2202/1544-6115.1585}
 #'
 #' Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. *Psychological Methods, 13*(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
-#' @seealso [sced_plot()] to plot the data and [sced_meta_analysis()] to combine participants.
 #' @export
 #' @examples
-#' \donttest{
-#' results <- sced_analysis(data = simulated_data)
+#' # fewer resamples than the default, so that the example runs quickly
+#' results <- sced_analysis(data = simulated_data, n_boots = 200)
 #' round_df(results, 2)
-#' }
 sced_analysis <- function(data,
                           n_boots = 2000,
                           invert_effect_sizes = FALSE,

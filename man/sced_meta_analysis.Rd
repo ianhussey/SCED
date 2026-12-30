@@ -58,8 +58,8 @@ if no participant's phases overlap. The article
 alternatives, with simulations.
 }
 \examples{
-\donttest{
-results <- sced_analysis(data = simulated_data)
+# fewer resamples than the default, so that the example runs quickly
+results <- sced_analysis(data = simulated_data, n_boots = 200)
 meta <- sced_meta_analysis(results = results)
 
 meta$meta_effect_size
@@ -71,7 +71,6 @@ metafor::forest(meta$model_fit,
                 xlab = "Hedges' g",
                 addpred = TRUE,
                 header = c("Participant", "Hedges' g [95\% CI]"))
-}
 }
 \references{
 Hedges, L. V. (1982). Estimation of effect size from a series of independent experiments. \emph{Psychological Bulletin, 92}(2), 490-499. \doi{10.1037/0033-2909.92.2.490}

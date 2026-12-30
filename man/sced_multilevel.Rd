@@ -46,7 +46,7 @@ there are few participants.
 
 \strong{To make use of the staggered starts of a multiple baseline design, include time in the model.} Without it, anything
 that changes everyone's scores over time, such as natural recovery, is counted as part of the effect. The article
-\href{https://ianhussey.github.io/sced/articles/multilevel-models.html}{From two steps to one model} introduces these
+\href{https://ianhussey.github.io/sced/articles/multilevel-models.html}{From SCED to multilevel modeling} introduces these
 models, and shows how often each gives false positives.
 
 As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the

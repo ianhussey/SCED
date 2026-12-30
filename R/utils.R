@@ -71,20 +71,10 @@ check_sced_data <- function(data, call = "sced_analysis") {
 # Evaluate `code` with a fixed seed and then put the user's random number
 # generator back as it was. If `seed` is NULL the generator is used as is.
 with_local_seed <- function(seed, code) {
-
   if (is.null(seed)) {
     return(force(code))
   }
-
-  if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-    old_seed <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
-    on.exit(assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
-  } else {
-    on.exit(suppressWarnings(rm(".Random.seed", envir = globalenv())), add = TRUE)
-  }
-
-  set.seed(seed)
-  force(code)
+  withr::with_seed(seed, code)
 }
 
 
