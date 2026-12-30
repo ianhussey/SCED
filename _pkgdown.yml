@@ -35,6 +35,7 @@ reference:
   contents:
   - sced_template
   - sced_read
+  - sced_app
 - title: Analysis
   desc: The main workflow
   contents:

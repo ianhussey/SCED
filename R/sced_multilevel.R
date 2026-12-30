@@ -48,7 +48,9 @@
 #' Cohen's d from group studies. It is at least as large as `"total"`, and often much larger.
 #'
 #' Always report which one you used. Both have Hedges' correction for small samples. Their intervals combine those of
-#' the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does. The
+#' the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does.
+#' The prediction interval is calculated in the same way from that of the change. It is where the true change of a new
+#' participant, divided by the same SD, would be expected to be, and is as rough with few participants. The
 #' article [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html)
 #' explains the choice and reports simulations.
 #'
@@ -93,7 +95,7 @@
 #' @return A list with the following elements.
 #' \describe{
 #'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
-#'   \item{standardized}{Data frame with the standardized mean change and its 95% confidence interval (`ci_lwr`, `ci_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
+#'   \item{standardized}{Data frame with the standardized mean change, its 95% confidence interval (`ci_lwr`, `ci_upr`), and its 95% prediction interval (`pi_lwr`, `pi_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
 #'   \item{participants}{Data frame with each participant's means and change, in the units of `Score`. `mean_A` and `mean_B` are the means of their scores in each condition. `adjusted_mean_B` is `mean_A` plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. `difference` is `mean_B` minus `mean_A`, which is not adjusted for time. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `standardized` is the same change divided by the standard deviation of the errors, with its 95% confidence interval (`standardized_ci_lwr`, `standardized_ci_upr`). `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 #'   \item{code}{The code of the model, as text.}
@@ -195,8 +197,12 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 
   # weights of the variances of the baseline level, of the change, and of the errors
   standardized <- do.call(rbind, lapply(list(total = c(1, 0, 1), within = c(0, 0, 1)), function(weights) {
+    variance <- sum(weights * sds[1:3]^2)
     variance_se <- sqrt(as.numeric(t(weights) %*% small_sample$variance_vcov[1:3, 1:3] %*% weights))
-    standardize_effect(estimate, c(effect$ci_lwr, effect$ci_upr), sum(weights * sds[1:3]^2), variance_se)
+    result <- standardize_effect(estimate, c(effect$ci_lwr, effect$ci_upr), variance, variance_se)
+    prediction <- standardize_effect(estimate, c(effect$pi_lwr, effect$pi_upr), variance, variance_se)
+    data.frame(result[c("estimate", "ci_lwr", "ci_upr")], pi_lwr = prediction$ci_lwr, pi_upr = prediction$ci_upr,
+               result[c("sd", "sd_df")])
   }))
   standardized <- cbind(denominator = rownames(standardized), standardized)
   rownames(standardized) <- NULL
@@ -235,7 +241,7 @@ invert_multilevel <- function(result) {
     x
   }
   result$effect <- invert(result$effect, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
-  result$standardized <- invert(result$standardized, "estimate", "ci_lwr", "ci_upr")
+  result$standardized <- invert(result$standardized, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
   result$participants <- invert(result$participants, c("difference", "adjusted", "standardized", "multilevel"),
                                 c("adjusted_ci_lwr", "standardized_ci_lwr"),
                                 c("adjusted_ci_upr", "standardized_ci_upr"))
@@ -453,7 +459,8 @@ kenward_roger <- function(fit, term) {
 # confidence interval.
 #
 # `variance` is the square of the standard deviation, and `variance_se` its standard error, which gives its degrees of
-# freedom (Pustejovsky, Hedges, & Shadish, 2014). `ci` is the interval of the unstandardized effect.
+# freedom (Pustejovsky, Hedges, & Shadish, 2014). `ci` is the interval of the unstandardized effect. With a prediction interval instead, the result is
+# the prediction interval of the standardized effect.
 standardize_effect <- function(estimate, ci, variance, variance_se) {
   df <- 2 * variance^2 / variance_se^2
   sd <- sqrt(variance)

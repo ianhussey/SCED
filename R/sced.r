@@ -4,7 +4,7 @@
 #' plot, [sced_multilevel()] to analyse all participants together, [sced_analysis()] to describe each participant's change,
 #' [sced_changes()] to compare consecutive phases in designs such as ABAB, and [sced_meta_analysis()] to combine
 #' participants if a multilevel model cannot be used. The included dataset [simulated_data] shows the format that data must be in.
-#' See `vignette("sced")` for a worked example.
+#' See `vignette("sced")` for a worked example, or use [sced_app()] to plot and analyse data without writing code.
 #' @keywords internal
 #' @importFrom utils globalVariables
 "_PACKAGE"
@@ -19,7 +19,7 @@ globalVariables(c(
   "ruscios_A", "ruscios_A_se", "ruscios_A_ci", "ruscios_A_ci_lwr", "ruscios_A_ci_upr",
   "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
   "Phase", "change", "n_before", "n_after", "yi", "vi", "median_score", "phase_mad", "intervention_point",
-  "first", "last", "start", "end", "lwr", "upr", "reference", "unadjusted",
+  "first", "last", "start", "end", "lwr", "upr", "reference",
   "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method",
-  "change_lwr", "change_upr", "unadjusted_B", "p"
+  "change_lwr", "change_upr", "p"
 ))

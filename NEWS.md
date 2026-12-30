@@ -1,3 +1,9 @@
+# sced 0.18.0
+
+* New function `sced_app()` opens an app for people who would rather not write code. It loads and checks a file, plots each participant with `sced_plot()`, and estimates the mean change with `sced_multilevel()` and `sced_plot_brinley()`. You have to say how to handle changes over time, because this can change the conclusion. It also shows each participant's change. Plots can be downloaded as images, and tables as .csv files. A Quarto document with the R code for the same results can be downloaded too. The app needs the shiny, bslib, and zip packages, which are optional. No existing estimates have changed.
+* `sced_plot()` and `sced_plot_brinley()` now draw phase B means either adjusted for time or not, and never both. The default is the multilevel model's, adjusted as set by `time`. Previously, the unadjusted means were added as dashed grey lines and hollow points. To see those instead, use `sced_plot(level = "mean")` and `sced_plot_brinley(time = "none")`.
+* The standardized changes in `sced_multilevel()$standardized` now also have a 95% prediction interval (`pi_lwr`, `pi_upr`): where the true change of a new participant, divided by the same standard deviation, would be expected to be.
+
 # sced 0.17.0
 
 * The `participants` of `sced_multilevel()` now include each participant's standardized change with its 95% confidence interval (`standardized`, `standardized_ci_lwr`, `standardized_ci_upr`). It is their time-adjusted change divided by the within-participant standard deviation from the same model, so it is the model's counterpart of Hedges' g.

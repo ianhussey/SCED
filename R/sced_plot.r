@@ -15,8 +15,9 @@
 #' interval includes no change.
 #'
 #' If the model includes time, the line in phase B is not in the middle of that phase's scores when scores change over
-#' time for everyone. The dashed grey line is the mean of the scores as they were. The gap between the two is what the
-#' model attributes to time.
+#' time for everyone. The gap
+#' between the line and the scores is what the model attributes to time. To draw the means of the scores as they were,
+#' without the model, use `level = "mean"`.
 #'
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 #' `effect` from [sced_multilevel()].
@@ -134,11 +135,6 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
                          ggplot2::aes(xmin = start, xmax = end, ymin = lwr, ymax = upr), fill = "#2a78d6", alpha = 0.2) +
       ggplot2::geom_segment(data = in_b, ggplot2::aes(x = start, xend = end, y = reference, yend = reference),
                             colour = "#2a78d6", linewidth = 0.3)
-    if (time != "none") {
-      plot <- plot +
-        ggplot2::geom_segment(data = in_b, ggplot2::aes(x = start, xend = end, y = unadjusted, yend = unadjusted),
-                              colour = "grey45", linetype = "dashed")
-    }
   }
 
   if (show_trend) {
@@ -161,8 +157,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
   caption <- switch(
     level,
     multilevel = paste0("Blue lines: phase A mean, and phase B mean from a multilevel model, ", describe_time(time),
-                        "\nShaded: 95% CI of each participant's change",
-                        if (time != "none") "\nDashed grey lines: phase B means, not adjusted for time"),
+                        "\nShaded: 95% CI of each participant's change"),
     mean = "Blue lines: phase means, not adjusted for time",
     median = paste0("Dashed lines: phase medians, not adjusted for time",
                     if (show_MAD_interval) "\nShaded: one median absolute deviation either side"))
@@ -206,7 +201,6 @@ model_levels <- function(plot_data, model, time) {
   }
   in_b <- levels$Condition == "B"
   levels$reference <- own$mean_A
-  levels$unadjusted <- own$mean_B
   levels$estimate <- ifelse(in_b, own$adjusted_mean_B, own$mean_A)
   levels$lwr <- ifelse(in_b, own$mean_A + own$adjusted_ci_lwr, NA)
   levels$upr <- ifelse(in_b, own$mean_A + own$adjusted_ci_upr, NA)

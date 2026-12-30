@@ -1,6 +1,6 @@
 Package: sced
 Title: Analysis and Meta-Analysis of Single Case Experimental Designs
-Version: 0.17.0
+Version: 0.18.0
 Authors@R: c(
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559")),
@@ -47,12 +47,15 @@ Imports:
     withr
 Suggests:
     bootES,
+    bslib (>= 0.6.0),
     knitr,
     RProbSup,
     rmarkdown,
+    shiny (>= 1.7.4),
     SingleCaseES,
     testthat (>= 3.0.0),
-    vdiffr (>= 1.0.0)
+    vdiffr (>= 1.0.0),
+    zip
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8

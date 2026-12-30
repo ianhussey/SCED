@@ -1,0 +1,36 @@
+#' Open the app, to plot and analyse data without writing code
+#'
+#' Opens an app in your web browser or RStudio. It loads an Excel or .csv file, plots each participant, and estimates the
+#' mean change across participants with a multilevel model and a modified Brinley plot. It covers the package's defaults
+#' and the most common options. For anything else, use the functions directly.
+#'
+#' The app has two screens:
+#'
+#' * **Data:** download the template, and load your file. This uses [sced_template()] and [sced_read()]. You also say how
+#' to handle changes over time, because this can change the conclusion.
+#' * **Results:** the mean change and each participant's change, as tables and in the plots of [sced_plot()] and
+#' [sced_plot_brinley()]. All of these come from one multilevel model, fitted with [sced_multilevel()]. The effect sizes of
+#' [sced_analysis()], which are not adjusted for time, are left out unless you ask for them.
+#'
+#' Plots can be downloaded as images, and tables of results as .csv files. You can also download a Quarto document
+#' with the R code for the same results.
+#'
+#' The app runs on your computer, and your data is not sent anywhere. Press Escape or the stop button in R to close it.
+#'
+#' The app needs the shiny, bslib, and zip packages, which are not installed with sced:
+#' `install.packages(c("shiny", "bslib", "zip"))`.
+#'
+#' @return A Shiny app object, which opens the app when it is printed.
+#' @seealso `vignette("sced")` for the same steps in R code.
+#' @export
+#' @examplesIf interactive()
+#' sced_app()
+sced_app <- function() {
+  needed <- c("shiny", "bslib", "zip")
+  absent <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(absent) > 0) {
+    stop("The app needs more packages. Install them with install.packages(c(",
+         paste0("\"", absent, "\"", collapse = ", "), ")), and try again.", call. = FALSE)
+  }
+  shiny::shinyAppDir(system.file("app", package = "sced", mustWork = TRUE))
+}

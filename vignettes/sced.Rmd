@@ -58,7 +58,7 @@ If all your participants started at the same timepoint, no analysis can separate
 
 # Plot each participant
 
-Each panel is a participant, and vertical dotted lines mark the start of the intervention. Blue lines are the participant's mean in phase A, and their mean in phase B, adjusted for time. The shaded area is the 95% confidence interval of their change. If it includes the thin blue line, which continues the phase A mean, the interval includes no change. Dashed grey lines are the phase B means before the adjustment.
+Each panel is a participant, and vertical dotted lines mark the start of the intervention. Blue lines are the participant's mean in phase A, and their mean in phase B, adjusted for time. The shaded area is the 95% confidence interval of their change. If it includes the thin blue line, which continues the phase A mean, the interval includes no change. Use `level = "mean"` to draw the means without the adjustment.
 
 ```{r fig.height=9, fig.width=6, fig.alt="One panel per participant, with scores over time. Blue lines mark the mean of each phase, which is higher in phase B for all six. The shaded intervals of participants 1 and 4 include their phase A mean."}
 sced_plot(simulated_data, model = multilevel)
@@ -108,7 +108,7 @@ There are two versions, so say which one you report. `"total"` divides by how mu
 
 # Compare participants in one plot
 
-A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. Hollow points are the phase B means before the adjustment for time. An interval includes no change if it crosses the diagonal.
+A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. The points and intervals are adjusted for time, in the same way as the mean change. An interval includes no change if it crosses the diagonal.
 
 ```{r fig.height=5, fig.width=5, fig.alt="Modified Brinley plot. All six participants and the mean change are above the diagonal. The intervals of participants 1 and 4 cross it."}
 sced_plot_brinley(simulated_data, model = multilevel)
@@ -116,7 +116,7 @@ sced_plot_brinley(simulated_data, model = multilevel)
 
 You can add what you know about the outcome. Here, higher scores are better, and we suppose that changes of less than 1 point are too small to matter. Choose this amount before you see the results.
 
-```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four filled points are in the improvement area, and two are between the lines."}
+```{r fig.height=5.4, fig.width=5, fig.alt="The same plot with areas shaded for improvement and deterioration of more than 1 point. Four black points are in the improvement area, and two are between the lines."}
 sced_plot_brinley(simulated_data, model = multilevel, improvement = "higher",
                   important_change = 1)
 ```

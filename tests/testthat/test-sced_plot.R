@@ -76,7 +76,6 @@ test_that("the default draws the same results as sced_multilevel() and sced_plot
   expect_equal(in_b$estimate, own$adjusted_mean_B)
   expect_equal(in_b$lwr, own$mean_A + own$adjusted_ci_lwr)
   expect_equal(in_b$upr, own$mean_A + own$adjusted_ci_upr)
-  expect_equal(in_b$unadjusted, own$mean_B)
   expect_equal(in_b$estimate, sced_plot_brinley(simulated_data, time = "calendar")$data$score_B)
   expect_equal(c(drawn$start[1:2], drawn$end[1:2]), c(1, 10.5, 10.5, 30))
   expect_match(plot$labels$caption, "multilevel model, adjusted for timepoint")

@@ -86,6 +86,8 @@ test_that("the standardized change matches lmeInfo", {
   standardized <- sced_multilevel(data, time = "calendar")$standardized
   expect_equal(standardized$denominator, c("total", "within"))
   expect_equal(standardized$estimate, c(1.58874, 1.94446), tolerance = 1e-3)
+  # a new participant can differ from the mean, so the prediction interval is wider
+  expect_true(all(standardized$pi_lwr < standardized$ci_lwr & standardized$pi_upr > standardized$ci_upr))
   expect_equal(standardized$sd_df, c(27.4063, 67.4777), tolerance = 1e-3)
 })
 

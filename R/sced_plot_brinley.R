@@ -15,8 +15,8 @@
 #' **If participants started the intervention at different times, set `time`.** Without it, anything that changes
 #' everyone's scores over time, such as natural recovery, is counted as part of the change. With it, the
 #' diamond and the participants' points are both adjusted for time. Each point is drawn at the participant's phase A mean
-#' plus their adjusted change, which is `adjusted` in the `participants` of [sced_multilevel()]. Hollow points show the
-#' means of phase B as they were. The gap between the two is what the model attributes to time.
+#' plus their adjusted change, which is `adjusted` in the `participants` of [sced_multilevel()]. To draw the
+#' means of phase B as they were, use `time = "none"`.
 #'
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 #' is vote counting. Use the diamond and its interval. See the section on *p* values in [sced_analysis()].
@@ -165,9 +165,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                      change_margin = change_margin(Score[Condition == "A"], Score[Condition == "B"]),
                      .groups = "drop") |>
     dplyr::mutate(change_lwr = score_B - change_margin,
-                  change_upr = score_B + change_margin,
-                  # the phase as it was, if the point is moved to adjust for time
-                  unadjusted_B = NA_real_)
+                  change_upr = score_B + change_margin)
 
   if (!is.null(model)) {
     check_model_data(model, data)
@@ -189,9 +187,8 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   use_model <- is.list(model) && compare == "phases" && summary == "mean" && !show_MAD_interval
   if (use_model) {
     changes <- model$participants[match(plot_data$Participant, model$participants$Participant), ]
-    if (time != "none") plot_data$unadjusted_B <- plot_data$score_B
     if (anyNA(changes$adjusted)) {
-      warning("Some changes cannot be told apart from time or have no variation, so they are drawn without a filled ",
+      warning("Some changes cannot be told apart from time or have no variation, so they are drawn without a ",
               "point or interval, for participant(s): ",
               paste(plot_data$Participant[is.na(changes$adjusted)], collapse = ", "), ".", call. = FALSE)
     }
@@ -216,7 +213,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     margin_A <- if (show_MAD_interval) plot_data$mad_A else 0
     margin_B <- if (show_MAD_interval) plot_data$mad_B else 0
     limits <- range(plot_data$score_A - margin_A, plot_data$score_A + margin_A,
-                    plot_data$score_B - margin_B, plot_data$score_B + margin_B, plot_data$unadjusted_B,
+                    plot_data$score_B - margin_B, plot_data$score_B + margin_B,
                     if (show_change_interval) c(plot_data$change_lwr, plot_data$change_upr),
                     mean_change$y, mean_change$lwr, mean_change$upr,
                     if (show_prediction_interval) c(mean_change$pi_lwr, mean_change$pi_upr), cutoff, scores$Score, na.rm = TRUE)
@@ -267,9 +264,6 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                             colour = "grey50")
   }
 
-  if (any(!is.na(plot_data$unadjusted_B))) {
-    plot <- plot + ggplot2::geom_point(ggplot2::aes(y = unadjusted_B), shape = 21, size = 2, colour = "grey45")
-  }
   plot <- plot +
     ggplot2::geom_point(shape = 21, size = 2.2, fill = "black", na.rm = TRUE)
 
@@ -311,7 +305,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                                        })), collapse = "\n")
   }
   if (use_model && time != "none") {
-    caption <- paste0(caption, "\nHollow points: phase B means, not adjusted for time")
+    caption <- paste0(caption, "\nPoints: phase means, with phase B adjusted for time")
   } else if (time != "none") {
     caption <- paste0(caption, "\nPoints: phase ", summary, "s, not adjusted for time")
   }

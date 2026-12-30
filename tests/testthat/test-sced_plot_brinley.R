@@ -171,17 +171,15 @@ test_that("with the multilevel model, participants are drawn at their adjusted c
   expect_equal(plot$data$score_B - plot$data$score_A, changes$adjusted)
   expect_equal(plot$data$change_lwr - plot$data$score_A, changes$adjusted_ci_lwr)
   expect_equal(plot$data$change_upr - plot$data$score_A, changes$adjusted_ci_upr)
-  expect_equal(plot$data$unadjusted_B - plot$data$score_A, changes$difference)
-  expect_match(plot$labels$caption, "Hollow points")
+  expect_match(plot$labels$caption, "with phase B adjusted for time")
   expect_match(plot$labels$y, "adjusted for time")
-  # there is nothing to compare if time is left out
-  expect_true(all(is.na(sced_plot_brinley(simulated_data, time = "none")$data$unadjusted_B)))
+  # only one version of each point is drawn
+  expect_length(layers_with(plot, "GeomPoint"), length(layers_with(sced_plot_brinley(simulated_data, time = "none"), "GeomPoint")))
 })
 
 test_that("points are the phases as they were where the model's changes do not apply", {
   for (plot in list(sced_plot_brinley(simulated_data, time = "calendar", summary = "median"),
                     sced_plot_brinley(simulated_data, time = "calendar", show_MAD_interval = TRUE))) {
-    expect_true(all(is.na(plot$data$unadjusted_B)))
     expect_match(plot$labels$caption, "Points: phase me.*not adjusted for time")
   }
   expect_equal(plot$data$score_B - plot$data$score_A,
