@@ -161,10 +161,12 @@ test_that("tables can be downloaded, with or without the model", {
     expect_equal(readxl::excel_sheets(output$save_tables), c("Effect sizes", "About"))
 
     session$setInputs(time = "calendar")
-    sheets <- c("Mean change", "Each person", "Effect sizes", "Variation", "About")
+    sheets <- c("Mean change", "Standardized", "Each person", "Effect sizes", "Variation", "About")
     expect_equal(readxl::excel_sheets(output$save_tables), sheets)
     saved <- readxl::read_excel(output$save_tables, sheet = "Mean change")
     expect_equal(saved$Change, model()$value$effect$estimate)
+    saved <- readxl::read_excel(output$save_tables, sheet = "Standardized")
+    expect_equal(saved[["Standardized change"]], model()$value$standardized$estimate[1])
     expect_match(helpers$about_table("x", "calendar")$Description[2], "adjusted for changes at each timepoint")
     expect_match(output$person_change$html, "same multilevel model")
     expect_equal(effect_sizes()$value$hedges_g, sced_analysis(data())$hedges_g)

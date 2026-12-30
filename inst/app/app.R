@@ -216,7 +216,7 @@ server <- function(input, output, session) {
       note(problem, type = "warning")
     } else if (is.null(input$time)) {
       note("To see the results of the model, answer the question about your study ", tags$a("on the data screen",
-           href = "#", onclick = "Shiny.setInputValue('to_question', Math.random()); return false;"), ".")
+           href = "#", onclick = "Shiny.setInputValue('to_question', Math.random()); return false;", .noWS = "after"), ".")
     } else if (!is.null(model()$error)) {
       note(model()$error, type = "danger")
     }
@@ -252,6 +252,9 @@ server <- function(input, output, session) {
         lapply(text[-1], p),
         p("This does not by itself show that the intervention caused the change. See", misuses, "of these designs."),
         renderTable(show_table(mean_change_table(model()$value$effect), model()$value$effect$se)),
+        renderTable(show_table(standardized_table(model()$value$standardized))),
+        p(class = "text-muted small", "The standardized change is the mean change divided by the standard deviation between",
+          "single scores of different people. It is the counterpart of Cohen's d in a group study."),
         tags$details(tags$summary("How much participants varied"),
                      renderTable(show_table(variation_table(model()$value$variation)), striped = TRUE))
       ))
@@ -313,6 +316,7 @@ server <- function(input, output, session) {
     fit <- if (is.null(model_problem(data())) && !is.null(input$time)) model()$value
     result <- list(
       `Mean change` = if (!is.null(fit)) mean_change_table(fit$effect),
+      Standardized = if (!is.null(fit)) standardized_table(fit$standardized),
       `Each person` = if (!is.null(fit)) person_change_table(fit$participants),
       `Effect sizes` = if (!is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
       Variation = if (!is.null(fit)) variation_table(fit$variation),

@@ -33,6 +33,7 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 A list with the following elements.
 \describe{
 \item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
+\item{standardized}{Data frame with the standardized mean change and its 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), with one row per \code{denominator}: \code{"total"} and \code{"within"}. \code{sd} is the standard deviation that the change was divided by, in the units of \code{Score}, and \code{sd_df} its approximate degrees of freedom. See the section on the standardized change.}
 \item{participants}{Data frame with each participant's means and change, in the units of \code{Score}. \code{mean_A} and \code{mean_B} are the means of their scores in each condition. \code{adjusted_mean_B} is \code{mean_A} plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. \code{difference} is \code{mean_B} minus \code{mean_A}, which is not adjusted for time. \code{adjusted} is their own change with its 95\% confidence interval (\code{adjusted_ci_lwr}, \code{adjusted_ci_upr}), adjusted for time as set by \code{time}, and for autocorrelation. It is \code{NA} if the design cannot separate it from time. \code{multilevel} is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
 \item{code}{The code of the model, as text.}
@@ -80,6 +81,27 @@ With few participants, this standard deviation is estimated poorly, so treat the
 sometimes estimated as almost zero, and the interval is then too narrow.
 }
 
+\section{The standardized change}{
+
+\code{standardized} divides the mean change by a standard deviation (SD) that the same model estimates, so that it no longer
+depends on the units of \code{Score}. There are two versions, and they answer different questions:
+\itemize{
+\item \code{"total"} divides by the SD of single scores from different people in phase A, i.e., the variation between
+participants and the error combined. \strong{This is the counterpart of Cohen's d in a study that compares groups.} It is
+the design-comparable effect size of Pustejovsky, Hedges, and Shadish (2014). Among the versions of Cohen's d for
+repeated measures, it is closest to d_rm: the estimate is close to both d_rm and d_av, and the interval makes use of
+the fact that each participant is compared with themselves. It is not comparable with d_z.
+\item \code{"within"} divides by the SD of the errors only, i.e., how much one participant's scores vary within a phase. This is
+the counterpart of the Hedges' g that \code{\link[=sced_analysis]{sced_analysis()}} reports for each participant, and is \strong{not} comparable with
+Cohen's d from group studies. It is at least as large as \code{"total"}, and often much larger.
+}
+
+Always report which one you used. Both have Hedges' correction for small samples. Their intervals combine those of
+the change and of the SD (Donner & Zou, 2012), so they include zero exactly when the interval of the change does. The
+article \href{https://ianhussey.github.io/sced/articles/standardized-effects.html}{Standardized effects from the multilevel model}
+explains the choice and reports simulations.
+}
+
 \section{Each participant's change}{
 
 There are two estimates of each participant's change, besides the raw difference between their phase means.
@@ -102,12 +124,20 @@ was a change overall. Use \code{effect}, which is about all of them.
 \examples{
 multilevel <- sced_multilevel(simulated_data, time = "calendar")
 multilevel$effect
+multilevel$standardized
 multilevel$participants
 cat(multilevel$code)
 }
 \references{
+Donner, A., & Zou, G. Y. (2012). Closed-form confidence intervals for functions of the normal mean and standard
+deviation. \emph{Statistical Methods in Medical Research, 21}(4), 347-359. \doi{10.1177/0962280210383082}
+
 Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects from restricted maximum likelihood.
 \emph{Biometrics, 53}(3), 983-997. \doi{10.2307/2533558}
+
+Pustejovsky, J. E., Hedges, L. V., & Shadish, W. R. (2014). Design-comparable effect sizes in multiple baseline
+designs: A general modeling framework. \emph{Journal of Educational and Behavioral Statistics, 39}(5), 368-393.
+\doi{10.3102/1076998614547577}
 }
 \seealso{
 \code{\link[=sced_randomization_test]{sced_randomization_test()}} for a test that needs no model of time, if starts were randomly assigned, and

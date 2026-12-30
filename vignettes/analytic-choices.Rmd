@@ -85,7 +85,7 @@ These methods assume that measurements are evenly spaced, and that autocorrelati
 
 ## When to use another package
 
-If autocorrelation is a central concern, or if there are trends, use a model that estimates these together with the variation between participants. `sced_multilevel()` does this, and `vignette("multilevel-models")` introduces it. The [scdhlm](https://jepusto.github.io/scdhlm/) package has more options. Its effect sizes are also designed to be comparable with those of group designs, unlike the Hedges' g in this package. It needs several participants, and more decisions about the model.
+If autocorrelation is a central concern, or if there are trends, use a model that estimates these together with the variation between participants. `sced_multilevel()` does this, and `vignette("multilevel-models")` introduces it. The [scdhlm](https://jepusto.github.io/scdhlm/) package has more options. Both give effect sizes that are comparable with those of group designs, unlike the Hedges' g of `sced_analysis()`. See `vignette("standardized-effects")`. scdhlm needs several participants, and more decisions about the model.
 
 When you design a study, leaving more time between measurements can reduce autocorrelation. You can use the `autocorrelation` argument of `simulate_data()` to check how your design would be affected.
 
@@ -103,7 +103,7 @@ For the same reason, `sced_sensitivity()` no longer returns *p* values since ver
 
 **Ruscio's A.** This is the probability that a random score from phase B is higher than a random score from phase A. It is the same quantity as the Non-overlap of All Pairs that is common in this literature. It makes no assumption about distributions, but has a ceiling: once the phases do not overlap, A is 1 however far apart they are.
 
-**Hedges' g.** This has no ceiling, but it depends on the means and standard deviations, so it is sensitive to outliers and to unequal variances. It is standardized by how much *one person's* scores vary over time. That is usually less than scores vary between people, so values are larger than those of group designs. They should not be compared with those from group designs or with Cohen's cutoffs.
+**Hedges' g.** This has no ceiling, but it depends on the means and standard deviations, so it is sensitive to outliers and to unequal variances. It is standardized by how much *one person's* scores vary over time. That is usually less than scores vary between people, so values are larger than those of group designs. They should not be compared with those from group designs or with Cohen's cutoffs. For an effect size that can be compared with group designs, see `vignette("standardized-effects")`.
 
 **Their intervals.** Before version 0.8.0, these were bootstrapped. They now come from formulas, because in simulations of short phases the bootstrapped intervals often missed the true effect. `vignette("effect-size-intervals")` reports the simulations, and how the results compare with those of the SingleCaseES package.
 

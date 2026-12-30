@@ -77,6 +77,41 @@ test_that("the prediction interval uses the variation between participants", {
   expect_equal(c(result$effect$pi_lwr, result$effect$pi_upr), result$effect$estimate + c(-1, 1) * margin)
 })
 
+test_that("the standardized change matches lmeInfo", {
+  # from lmeInfo::g_mlm(fit, p_const = c(0, 1, 0, ...), r_const = c(1, 0, 0, 1)) and r_const = c(0, 0, 0, 1), version 0.3.5
+  set.seed(1)
+  data <- simulate_data(6, c(5, 7, 9, 11, 13, 15), 20 - c(5, 7, 9, 11, 13, 15), 1, sd_baseline = 1, sd_effect = 0.4,
+                        autocorrelation = 0.3)
+  standardized <- sced_multilevel(data, time = "calendar")$standardized
+  expect_equal(standardized$denominator, c("total", "within"))
+  expect_equal(standardized$estimate, c(1.58874, 1.94446), tolerance = 1e-3)
+  expect_equal(standardized$sd_df, c(27.4063, 67.4777), tolerance = 1e-3)
+})
+
+test_that("the standardized change does not depend on the units, and its sign follows the change", {
+  set.seed(6)
+  data <- simulate_data(5, 8:12, 12:8, 1, sd_baseline = 1, sd_effect = 0.5)
+  original <- sced_multilevel(data, time = "none")$standardized
+  data$Score <- 20 - 5 * data$Score
+  rescaled <- sced_multilevel(data, time = "none")$standardized
+  expect_equal(-rescaled$estimate, original$estimate, tolerance = 1e-2)
+  expect_equal(-rescaled$ci_upr, original$ci_lwr, tolerance = 1e-2)
+  expect_equal(-rescaled$ci_lwr, original$ci_upr, tolerance = 1e-2)
+})
+
+test_that("the interval of the standardized change agrees with that of the change about zero", {
+  lower <- function(lwr) standardize_effect(1, c(lwr, 2 - lwr), variance = 4, variance_se = 2)$ci_lwr
+  expect_gt(lower(0.01), 0)
+  expect_equal(lower(0), 0)
+  expect_lt(lower(-0.01), 0)
+  # with an SD that is estimated very poorly, limits are still finite and around the estimate
+  poor <- standardize_effect(1, c(0.2, 1.8), variance = 4, variance_se = 5)
+  expect_true(poor$ci_lwr > 0 && poor$ci_lwr < poor$estimate && poor$ci_upr > poor$estimate && is.finite(poor$ci_upr))
+  # with an SD that is known, only the change is uncertain
+  known <- standardize_effect(1, c(0.2, 1.8), variance = 4, variance_se = 1e-4)
+  expect_equal(unlist(known[1:3], use.names = FALSE), c(0.5, 0.1, 0.9), tolerance = 1e-3)
+})
+
 test_that("participants' adjusted changes are those of one regression if there is no autocorrelation", {
   data <- as.data.frame(simulated_data)[-c(3, 50, 51), ]
   result <- sced_multilevel(data, time = "linear", autocorrelation = FALSE)$participants
@@ -121,6 +156,7 @@ test_that("positive changes are improvements if lower scores are better", {
   data$Score <- -data$Score
   negated <- sced_multilevel(data, time = "calendar")
   expect_equal(lower$effect, negated$effect, tolerance = 1e-4)
+  expect_equal(lower$standardized, negated$standardized, tolerance = 1e-4)
   means <- c("mean_A", "mean_B", "adjusted_mean_B")
   others <- setdiff(names(plain$participants), means)
   expect_equal(lower$participants[others], negated$participants[others], tolerance = 1e-4)

@@ -132,6 +132,13 @@ mean_change_table <- function(effect) {
              check.names = FALSE)
 }
 
+# `standardized` is from sced_multilevel(). Only the version that is the counterpart of Cohen's d is shown
+standardized_table <- function(standardized) {
+  total <- standardized[standardized$denominator == "total", ]
+  data.frame(`Standardized change` = total$estimate, `95% CI, lower` = total$ci_lwr, `95% CI, upper` = total$ci_upr,
+             `Standard deviation used` = total$sd, check.names = FALSE)
+}
+
 # `participants` is from sced_multilevel()
 person_change_table <- function(participants) {
   data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
@@ -178,7 +185,7 @@ show_table <- function(table, se = 1) {
     } else if (column == "df") {
       x <- number(x, 1)
     } else if (is.numeric(x) && column != "Participants") {
-      x <- number(x, if (grepl("^(Mean|Change|Standard|Difference)", column)) se else 1)
+      x <- number(x, if (grepl("^(Mean|Change|Standard error|Standard deviation|Difference)", column)) se else 1)
     }
     shown[[column]] <- as.character(x)
   }
@@ -188,7 +195,7 @@ show_table <- function(table, se = 1) {
 # What someone needs to know to report or repeat the results
 about_table <- function(source, time = NULL) {
   about <- c("Data" = source,
-             "Mean change, Each person, and Variation" = if (!is.null(time)) {
+             "Results of the model" = if (!is.null(time)) {
                paste0("Multilevel model, ", describe_adjustment(time), ". In R: sced_multilevel(data, time = \"", time, "\")")
              } else {
                "Not included, because the model was not used"

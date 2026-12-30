@@ -93,6 +93,8 @@ multilevel$effect |>
 
 `estimate` is the mean change from phase A to phase B, in the units of the scores. `ci_lwr` and `ci_upr` are its 95% confidence interval, and `pi_lwr` and `pi_upr` the 95% prediction interval for the change of a new participant. Use this to summarize the change across participants, or to generalize beyond them.
 
+To compare the change with studies that used other measures, use the standardized change in `multilevel$standardized`, and say which denominator you used. `vignette("standardized-effects")` explains the choice.
+
 # Compare participants in one plot
 
 A modified Brinley plot shows everyone's change at once. Each point is a participant, with their mean in phase A on one axis and in phase B on the other. Points on the diagonal did not change. The diamond is the mean change, and the black line through it is its 95% confidence interval. The dashed line is its 95% prediction interval, which is where the change of a new, similar participant would be expected to be. The grey lines are the 95% confidence intervals of each participant's own change. Hollow points are the phase B means before the adjustment for time. An interval includes no change if it crosses the diagonal.
