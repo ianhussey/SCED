@@ -1,0 +1,45 @@
+# The check that CRAN runs on a new submission, with R-devel. Unlike R-CMD-check.yaml, it includes the
+# PDF manual, web links, spelling, and the rest of CRAN's incoming checks.
+# It runs when files that matter for a submission change. To run it at any time, use the button on the Actions page.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - DESCRIPTION
+      - cran-comments.md
+      - .github/workflows/cran-check.yaml
+
+name: cran-check
+
+permissions: read-all
+
+jobs:
+  cran-check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      _R_CHECK_CRAN_INCOMING_: true
+      _R_CHECK_CRAN_INCOMING_REMOTE_: true
+      _R_CHECK_CRAN_INCOMING_USE_ASPELL_: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: devel
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+      - name: Install LaTeX, tidy, and aspell
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-extra \
+            texlive-fonts-recommended texlive-fonts-extra tidy qpdf aspell aspell-en
+      - name: Check
+        run: |
+          mkdir "$RUNNER_TEMP/check" && cd "$RUNNER_TEMP/check"
+          R CMD build "$GITHUB_WORKSPACE"
+          R CMD check --as-cran sced_*.tar.gz
+          # R CMD check fails on errors only, so also fail on warnings
+          ! grep -q "WARNING" sced.Rcheck/00check.log

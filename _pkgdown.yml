@@ -4,7 +4,7 @@ template:
   bootstrap: 5
 
 home:
-  title: Analyse A-B Single Case Experimental Designs in R
+  title: Analyse Single Case Experimental Designs in R
 
 navbar:
   structure:

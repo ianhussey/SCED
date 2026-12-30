@@ -4,9 +4,11 @@
 \name{sced-package}
 \alias{sced}
 \alias{sced-package}
-\title{sced: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs}
+\title{sced: Analysis and Meta-Analysis of Single Case Experimental Designs}
 \description{
-Plot and analyse data from A-B Single Case Experimental Designs. Provides permutation tests and effect sizes for each participant, including Ruscio's (2008) A \doi{10.1037/1082-989X.13.1.19}, which is also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges' g. Effects can be combined across participants with a random effects meta-analysis of Hedges' g, and with the mean Ruscio's A.
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
+Plots and statistical tests for Single Case Experimental Designs (SCEDs), in which each participant is measured repeatedly in different phases, e.g., before and after the start of an intervention. For each participant, provides a permutation test, using the method of Phipson and Smyth (2010) \doi{10.2202/1544-6115.1585}, and two effect sizes with bootstrapped confidence intervals. These are Ruscio's (2008) A \doi{10.1037/1082-989X.13.1.19}, also known as the Non-overlap of All Pairs or the probability of superiority, and Hedges' g. Estimates autocorrelation, and how strong it would have to be to change each participant's result. Combines participants with the mean Ruscio's A, and with a random effects meta-analysis of Hedges' g that uses the method of Knapp and Hartung (2003) \doi{10.1002/sim.1482}. Approximates the power of this meta-analysis, based on Valentine, Pigott, and Rothstein (2010) \doi{10.3102/1076998609346961}. A difference between phases shows that scores changed, but not by itself that the intervention caused the change.
 }
 \details{
 Use \code{\link[=sced_plot]{sced_plot()}} to plot data, \code{\link[=sced_analysis]{sced_analysis()}} to analyse each participant, and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to
@@ -23,7 +25,12 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Ian Hussey \email{ian.hussey@icloud.com}
+\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]
+
+Authors:
+\itemize{
+  \item Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]
+}
 
 Other contributors:
 \itemize{
