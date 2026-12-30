@@ -229,6 +229,11 @@ Brinley plots: History, construction, and interpretation. *Behavior
 Therapy, 48*(1), 115-127.
 [doi:10.1016/j.beth.2016.09.002](https://doi.org/10.1016/j.beth.2016.09.002)
 
+Manolov, R., & Tanious, R. (2022). Assessing consistency in single-case
+data features using modified Brinley plots. *Behavior Modification,
+46*(3), 581-627.
+[doi:10.1177/0145445520982969](https://doi.org/10.1177/0145445520982969)
+
 ## See also
 
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)

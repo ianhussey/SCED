@@ -194,16 +194,18 @@ explains the choice.
 
 ## Compare participants in one plot
 
-A modified Brinley plot shows everyone’s change at once. Each point is a
-participant, with their mean in phase A on one axis and in phase B on
-the other. Points on the diagonal did not change. The diamond is the
-mean change, and the black line through it is its 95% confidence
-interval. The dashed line is its 95% prediction interval, which is where
-the change of a new, similar participant would be expected to be. The
-grey lines are the 95% confidence intervals of each participant’s own
-change. The points and intervals are adjusted for time, in the same way
-as the mean change. An interval includes no change if it crosses the
-diagonal.
+A modified Brinley plot ([Blampied,
+2017](https://doi.org/10.1016/j.beth.2016.09.002); [Manolov & Tanious,
+2022](https://doi.org/10.1177/0145445520982969)) shows everyone’s change
+at once. Each point is a participant, with their mean in phase A on one
+axis and in phase B on the other. Points on the diagonal did not change.
+The diamond is the mean change, and the black line through it is its 95%
+confidence interval. The dashed line is its 95% prediction interval,
+which is where the change of a new, similar participant would be
+expected to be. The grey lines are the 95% confidence intervals of each
+participant’s own change. The points and intervals are adjusted for
+time, in the same way as the mean change. An interval includes no change
+if it crosses the diagonal.
 
 ``` r
 

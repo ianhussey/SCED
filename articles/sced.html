@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -319,16 +319,16 @@ in real data <code>"total"</code> is often much smaller.
 <div class="section level2">
 <h2 id="compare-participants-in-one-plot">Compare participants in one plot<a class="anchor" aria-label="anchor" href="#compare-participants-in-one-plot"></a>
 </h2>
-<p>A modified Brinley plot shows everyone’s change at once. Each point
-is a participant, with their mean in phase A on one axis and in phase B
-on the other. Points on the diagonal did not change. The diamond is the
-mean change, and the black line through it is its 95% confidence
-interval. The dashed line is its 95% prediction interval, which is where
-the change of a new, similar participant would be expected to be. The
-grey lines are the 95% confidence intervals of each participant’s own
-change. The points and intervals are adjusted for time, in the same way
-as the mean change. An interval includes no change if it crosses the
-diagonal.</p>
+<p>A modified Brinley plot (<a href="https://doi.org/10.1016/j.beth.2016.09.002" class="external-link">Blampied, 2017</a>; <a href="https://doi.org/10.1177/0145445520982969" class="external-link">Manolov &amp; Tanious,
+2022</a>) shows everyone’s change at once. Each point is a participant,
+with their mean in phase A on one axis and in phase B on the other.
+Points on the diagonal did not change. The diamond is the mean change,
+and the black line through it is its 95% confidence interval. The dashed
+line is its 95% prediction interval, which is where the change of a new,
+similar participant would be expected to be. The grey lines are the 95%
+confidence intervals of each participant’s own change. The points and
+intervals are adjusted for time, in the same way as the mean change. An
+interval includes no change if it crosses the diagonal.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_brinley.html">sced_plot_brinley</a></span><span class="op">(</span><span class="va">simulated_data</span>, model <span class="op">=</span> <span class="va">multilevel</span><span class="op">)</span></span></code></pre></div>
 <p><img src="sced_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Modified Brinley plot. All six participants and the mean change are above the diagonal. The intervals of participants 1 and 4 cross it." width="480"></p>

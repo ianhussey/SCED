@@ -103,7 +103,9 @@ Plot each participant, as above:
 sced_plot(simulated_data, model = multilevel)
 ```
 
-Compare all participants in one modified Brinley plot. Each point is a
+Compare all participants in one modified Brinley plot ([Blampied,
+2017](https://doi.org/10.1016/j.beth.2016.09.002); [Manolov & Tanious,
+2022](https://doi.org/10.1177/0145445520982969)). Each point is a
 participant, and points on the diagonal did not change. The diamond is
 the mean change and its 95% confidence interval. The dashed line is the
 95% prediction interval, for the change of a new participant. The points
@@ -315,7 +317,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.18.1). <https://github.com/ianhussey/sced>
+Designs (Version 0.18.2). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

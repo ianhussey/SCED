@@ -1,5 +1,13 @@
 # Changelog
 
+## sced 0.18.2
+
+- The app now calls the modified Brinley plot by its name, says how to
+  read it, and refers to Blampied (2017) and Manolov and Tanious (2022).
+  These references are also in the help page, README,
+  [`vignette("sced")`](https://ianhussey.github.io/sced/articles/sced.md),
+  and downloaded R code.
+
 ## sced 0.18.1
 
 - The app of
