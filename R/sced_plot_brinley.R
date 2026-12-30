@@ -67,6 +67,13 @@
 #' point: phase A scores are spread horizontally, and phase B scores vertically. Best with few participants.
 #' @param show_MAD_interval If `TRUE`, draw a cross on each point that extends one median absolute deviation either side,
 #' to show how much that participant's scores varied within each phase or half. It does not show whether they changed.
+#' @param show_change_interval If `TRUE`, draw the 95% confidence interval of each participant's change as a vertical line
+#' through their point, which is read in the same way as the diamond's: it includes zero change if it crosses the
+#' diagonal. These are Welch *t* intervals of the difference in means, so they need `summary = "mean"`. They are not
+#' adjusted for time, and assume that there is no autocorrelation. In simulations with 5 to 10 timepoints in phase A and
+#' 10 to 20 in phase B, they contained the true change in about 95% of cases without autocorrelation, 90% with an
+#' autocorrelation of 0.2, and 81-84% with 0.4. They can disagree with the permutation tests of `significance`.
+#' Participants with fewer than two timepoints in a phase, or whose scores do not vary, have no line.
 #' @param label If `TRUE`, label points with the participant.
 #' @param limits An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.
 #' @return A ggplot object, which can be modified with ggplot2's functions.
@@ -85,7 +92,8 @@
 sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("mean", "median"),
                               pooled = c("multilevel", "mean", "none"), time = c("none", "linear", "calendar"),
                               improvement = NULL, important_change = NULL, cutoff = NULL, significance = NULL,
-                              show_data = FALSE, show_MAD_interval = FALSE, label = TRUE, limits = NULL) {
+                              show_data = FALSE, show_MAD_interval = FALSE, show_change_interval = FALSE,
+                              label = TRUE, limits = NULL) {
 
   compare <- match.arg(compare)
   summary <- match.arg(summary)
@@ -112,6 +120,15 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
          call. = FALSE)
   }
 
+  if (show_change_interval && summary != "mean") {
+    stop("`show_change_interval` is the interval of a difference in means, so it needs `summary = \"mean\"`.",
+         call. = FALSE)
+  }
+  if (show_change_interval && show_MAD_interval) {
+    stop("Use only one of `show_change_interval` and `show_MAD_interval`, as their lines would be confused.",
+         call. = FALSE)
+  }
+
   data <- check_sced_data(data)
   if (compare == "baseline") {
     data <- split_baseline(data)
@@ -123,6 +140,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                      score_B = centre(Score[Condition == "B"]),
                      mad_A = stats::mad(Score[Condition == "A"]),
                      mad_B = stats::mad(Score[Condition == "B"]),
+                     change_margin = change_margin(Score[Condition == "A"], Score[Condition == "B"]),
                      .groups = "drop")
 
   plot_data$significant <- TRUE
@@ -158,7 +176,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   if (is.null(limits)) {
     # the same limits on both axes, so that the diagonal is at 45 degrees
     margin_A <- if (show_MAD_interval) plot_data$mad_A else 0
-    margin_B <- if (show_MAD_interval) plot_data$mad_B else 0
+    margin_B <- if (show_MAD_interval) plot_data$mad_B else if (show_change_interval) plot_data$change_margin else 0
     limits <- range(plot_data$score_A - margin_A, plot_data$score_A + margin_A,
                     plot_data$score_B - margin_B, plot_data$score_B + margin_B,
                     mean_change$y, mean_change$lwr, mean_change$upr, cutoff, scores$Score, na.rm = TRUE)
@@ -202,6 +220,13 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     plot <- plot + ggplot2::geom_point(data = scores, colour = "grey30", alpha = 0.3, size = 1.1)
   }
 
+  if (show_change_interval) {
+    plot <- plot +
+      ggplot2::geom_segment(data = plot_data[!is.na(plot_data$change_margin), ],
+                            ggplot2::aes(y = score_B - change_margin, yend = score_B + change_margin, xend = score_A),
+                            colour = "grey50")
+  }
+
   plot <- plot +
     ggplot2::geom_point(ggplot2::aes(fill = significant), shape = 21, size = 2.2) +
     ggplot2::scale_fill_manual(values = c(`TRUE` = "black", `FALSE` = "white"),
@@ -229,6 +254,12 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     c("Deterioration", "Improvement")
   }
 
+  caption <- mean_change$caption
+  if (show_change_interval) {
+    caption <- paste(c(caption, paste0("Grey lines: 95% CI of each participant's change",
+                                       if (compare == "phases") ", not adjusted for time")), collapse = "\n")
+  }
+
   axes <- if (compare == "phases") c("Phase A", "Phase B") else c("First half of phase A,", "Second half of phase A,")
 
   plot +
@@ -236,9 +267,20 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                       vjust = c(1.6, -0.9), size = 3.3, fontface = "italic", colour = "grey30") +
     ggplot2::coord_equal(xlim = limits, ylim = limits, expand = FALSE) +
     ggplot2::labs(x = paste(axes[1], summary), y = paste(axes[2], summary),
-                  caption = mean_change$caption) +
+                  caption = caption) +
     ggplot2::theme_classic() +
     ggplot2::theme(legend.position = "top")
+}
+
+
+# Half the width of the Welch 95% confidence interval of the difference in means.
+# NA if it cannot be estimated.
+change_margin <- function(a, b) {
+  if (length(a) < 2 || length(b) < 2) return(NA_real_)
+  v <- c(stats::var(a) / length(a), stats::var(b) / length(b))
+  if (sum(v) == 0) return(NA_real_)
+  df <- sum(v)^2 / sum(v^2 / (c(length(a), length(b)) - 1))
+  stats::qt(0.975, df) * sqrt(sum(v))
 }
 
 

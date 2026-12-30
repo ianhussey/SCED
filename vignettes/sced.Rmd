@@ -96,7 +96,7 @@ The plot says "improvement" and not "benefit" because it cannot show that the in
 sced_plot_brinley(simulated_data, compare = "baseline")
 ```
 
-Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
+Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = TRUE` to draw the interval of each participant's change, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
 
 ## Check the baselines
 

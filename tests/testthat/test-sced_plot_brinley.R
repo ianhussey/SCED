@@ -142,3 +142,22 @@ test_that("there is one warning if time was not chosen, and only if it matters",
   expect_silent(sced_plot_brinley(simulated_data, pooled = "mean"))
   expect_silent(sced_plot_brinley(simulated_data, compare = "baseline"))
 })
+
+test_that("the interval of each participant's change matches a Welch t test", {
+  plot <- sced_plot_brinley(simulated_data, show_change_interval = TRUE, time = "none")
+  one <- simulated_data[simulated_data$Participant == 1, ]
+  interval <- t.test(one$Score[one$Condition == "B"], one$Score[one$Condition == "A"])$conf.int
+  point <- plot$data[plot$data$Participant == 1, ]
+  expect_equal(point$score_B + c(-1, 1) * point$change_margin - point$score_A, as.numeric(interval))
+  expect_match(plot$labels$caption, "Grey lines")
+  expect_silent(ggplot2::ggplot_build(plot))
+})
+
+test_that("change intervals are left out if they cannot be estimated, and refused if they would mislead", {
+  data <- rbind(three_cases, make_case(1, 4:6, "short"), make_case(c(1, 1), c(2, 2), "constant"))
+  plot <- sced_plot_brinley(data, show_change_interval = TRUE, pooled = "none")
+  expect_equal(sort(plot$data$Participant[is.na(plot$data$change_margin)]), c("constant", "short"))
+  expect_silent(ggplot2::ggplot_build(plot))
+  expect_error(sced_plot_brinley(data, show_change_interval = TRUE, summary = "median"), "difference in means")
+  expect_error(sced_plot_brinley(data, show_change_interval = TRUE, show_MAD_interval = TRUE), "only one")
+})

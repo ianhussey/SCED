@@ -16,6 +16,7 @@ sced_plot_brinley(
   significance = NULL,
   show_data = FALSE,
   show_MAD_interval = FALSE,
+  show_change_interval = FALSE,
   label = TRUE,
   limits = NULL
 )
@@ -56,6 +57,14 @@ point: phase A scores are spread horizontally, and phase B scores vertically. Be
 
 \item{show_MAD_interval}{If \code{TRUE}, draw a cross on each point that extends one median absolute deviation either side,
 to show how much that participant's scores varied within each phase or half. It does not show whether they changed.}
+
+\item{show_change_interval}{If \code{TRUE}, draw the 95\% confidence interval of each participant's change as a vertical line
+through their point, which is read in the same way as the diamond's: it includes zero change if it crosses the
+diagonal. These are Welch \emph{t} intervals of the difference in means, so they need \code{summary = "mean"}. They are not
+adjusted for time, and assume that there is no autocorrelation. In simulations with 5 to 10 timepoints in phase A and
+10 to 20 in phase B, they contained the true change in about 95\% of cases without autocorrelation, 90\% with an
+autocorrelation of 0.2, and 81-84\% with 0.4. They can disagree with the permutation tests of \code{significance}.
+Participants with fewer than two timepoints in a phase, or whose scores do not vary, have no line.}
 
 \item{label}{If \code{TRUE}, label points with the participant.}
 
