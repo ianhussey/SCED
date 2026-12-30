@@ -5,7 +5,8 @@
 #'
 #' All inferential statistics assume that the data points within a phase are independent of one another. Repeated
 #' measurements of one person are often autocorrelated. Positive autocorrelation makes *p* values too small and
-#' intervals too narrow; see `vignette("analytic-choices")` for how large this effect can be.
+#' intervals too narrow; see `vignette("analytic-choices")` for how large this effect can be. Use [sced_sensitivity()]
+#' to check how strong autocorrelation would have to be to change each participant's result.
 #'
 #' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
 #' @param n_boots Number of bootstrapped resamples for Hedges' g and Ruscio's A. The permutation test uses `10 * n_boots` permutations.
@@ -21,6 +22,7 @@
 #'   \item{deviation_A, deviation_B}{Median absolute deviation of the scores in each phase, scaled to be comparable with a standard deviation ([stats::mad()]).}
 #'   \item{deviation_A_likely_outlier}{`TRUE` if the participant's baseline is unusually variable, or `NA` if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of [metafor::influence.rma.uni()]. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
 #'   \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within each phase. This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.}
+#'   \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of [sced_autocorrelation()] instead. `NA` if scores do not vary within phases.}
 #'   \item{p}{Two-sided *p* value from a Monte Carlo permutation test of the difference in mean scores between phases. `NA` if all scores are identical.}
 #'   \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
 #'   \item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. See [ruscios_A_boot()] for its standard error and interval.}
@@ -57,6 +59,7 @@ sced_analysis <- function(data,
                      deviation_A = stats::mad(Score[Condition == "A"]),
                      deviation_B = stats::mad(Score[Condition == "B"]),
                      deviation_A_likely_outlier = NA,
+                     autocorrelation = estimate_autocorrelation(list(data.frame(Score, Condition))),
                      median_difference = stats::median(Score[Condition == "B"]) -
                        stats::median(Score[Condition == "A"]),
                      .groups = "drop")
@@ -116,6 +119,7 @@ sced_analysis <- function(data,
                 deviation_A, deviation_B, deviation_A_likely_outlier,
                 trend_A, trend_A_ci_lwr, trend_A_ci_upr,
                 trend_B, trend_B_ci_lwr, trend_B_ci_upr,
+                autocorrelation,
                 p, median_difference,
                 ruscios_A, ruscios_A_se, ruscios_A_ci_lwr, ruscios_A_ci_upr,
                 hedges_g, hedges_g_se, hedges_g_ci_lwr, hedges_g_ci_upr)

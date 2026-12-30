@@ -7,7 +7,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-This article explains why the package uses the methods that it does, and where they are weak. The simulations can be reproduced with [`simulations/analytic_choices.R`](https://github.com/ianhussey/SCED/blob/master/simulations/analytic_choices.R).
+This article explains why the package uses the methods that it does, and where they are weak. The simulations can be reproduced with the scripts in the [`simulations` folder](https://github.com/ianhussey/SCED/tree/master/simulations).
 
 # What an A-B design can show
 
@@ -28,7 +28,66 @@ This table shows how often the permutation test in `sced_analysis()` is signific
 
 The permutation test makes no assumption about the distribution of scores, but it does assume that they are exchangeable, and autocorrelated scores are not. Bootstrapped intervals are affected in the same way. The test of the mean effect in the meta-analysis is much more robust, because it also takes into account how much effects vary between participants. Its false positive rate remained at 5% with an autocorrelation of 0.4, six participants, and 10 timepoints per phase.
 
-If you expect autocorrelation, put more weight on the meta-analysis than on participants' *p* values, and leave more time between measurements when you design a study. You can use the `autocorrelation` argument of `simulate_data()` to check how your design would be affected. Autocorrelation can be estimated from the data, but only poorly when phases are short.
+## Estimating it
+
+`sced_autocorrelation()` estimates the correlation between adjacent measurements. Autocorrelation is underestimated in short phases, because each phase's mean is calculated from the same few scores. The function corrects for this.
+
+In this simulation of 6 participants, the pooled estimates were right on average. So were most of the estimates for one participant, but these varied enormously between samples.
+
+| True autocorrelation | Timepoints per phase | Mean pooled estimate | Mean estimate for one participant | SD of estimates for one participant |
+|---:|---:|---:|---:|---:|
+| 0 | 5 | 0.01 | 0.03 | 0.52 |
+| 0 | 10 | 0.00 | -0.01 | 0.28 |
+| 0 | 20 | 0.00 | 0.00 | 0.18 |
+| 0.2 | 5 | 0.22 | 0.23 | 0.53 |
+| 0.2 | 10 | 0.20 | 0.20 | 0.31 |
+| 0.2 | 20 | 0.20 | 0.20 | 0.18 |
+| 0.4 | 5 | 0.42 | 0.39 | 0.51 |
+| 0.4 | 10 | 0.41 | 0.40 | 0.32 |
+| 0.4 | 20 | 0.40 | 0.40 | 0.18 |
+| 0.6 | 5 | 0.60 | 0.51 | 0.49 |
+| 0.6 | 10 | 0.61 | 0.59 | 0.30 |
+| 0.6 | 20 | 0.60 | 0.60 | 0.18 |
+
+This is why the package has no test for the presence of autocorrelation. In short phases, a nonsignificant result would say very little.
+
+## Checking its consequences
+
+`sced_sensitivity()` recalculates each participant's results under several assumed autocorrelations. This table shows its false positive rate for different assumptions. It should be 5%.
+
+| True autocorrelation | Timepoints per phase | Assuming none | Assuming the true value | Using the participant's own estimate | Using the pooled estimate |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 5 | 6% | 6% | 10% | 7% |
+| 0 | 10 | 5% | 5% | 8% | 6% |
+| 0 | 20 | 5% | 5% | 6% | 5% |
+| 0.2 | 5 | 10% | 5% | 12% | 7% |
+| 0.2 | 10 | 10% | 5% | 8% | 6% |
+| 0.2 | 20 | 11% | 6% | 6% | 6% |
+| 0.4 | 5 | 15% | 5% | 13% | 7% |
+| 0.4 | 10 | 19% | 6% | 10% | 7% |
+| 0.4 | 20 | 19% | 5% | 6% | 5% |
+| 0.6 | 5 | 25% | 4% | 14% | 7% |
+| 0.6 | 10 | 28% | 5% | 11% | 5% |
+| 0.6 | 20 | 28% | 5% | 7% | 6% |
+
+Results are correct if the assumed value is correct. Using a participant's own estimate is unreliable with fewer than about 20 timepoints per phase. The pooled estimate works much better, provided that participants have a similar autocorrelation, as they did in this simulation.
+
+The recommended approach is therefore:
+
+1. Estimate autocorrelation with `sced_autocorrelation()`, and consider its confidence interval, which was itself too narrow with 5 timepoints per phase and strong autocorrelation.
+2. Report each participant's tipping point from `sced_sensitivity()`, i.e., the lowest autocorrelation at which the result is no longer significant.
+3. Be cautious about results whose tipping point is within the plausible range for your measure.
+4. Put more weight on the meta-analysis than on participants' *p* values.
+
+Autocorrelation also makes Hedges' g too large, because scores within a short phase then vary less than they would over a longer time. With an autocorrelation of 0.6 and 5 timepoints per phase, a true effect of 1.5 was estimated as 1.95 on average when autocorrelation was ignored. The meta-analysis uses the uncorrected values, so this applies to its pooled effect too.
+
+These methods assume that measurements are evenly spaced, and that autocorrelation follows a first order autoregressive process. A trend within phases also appears as autocorrelation.
+
+## When to use another package
+
+If autocorrelation is a central concern, or if there are trends, use a model that estimates these together with the variation between participants. The [scdhlm](https://jepusto.github.io/scdhlm/) package does this with multilevel models. Its effect sizes are also designed to be comparable with those of group designs, unlike the Hedges' g in this package. It needs several participants, and more decisions about the model.
+
+When you design a study, leaving more time between measurements can reduce autocorrelation. You can use the `autocorrelation` argument of `simulate_data()` to check how your design would be affected.
 
 # Effect sizes for each participant
 
