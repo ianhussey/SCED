@@ -140,6 +140,10 @@ test_that("tables have the results of the package's functions", {
   expect_equal(table$Change, model$participants$adjusted)
   expect_equal(table[["95% CI, upper"]], model$participants$adjusted_ci_upr)
 
+  model$participants[c("standardized", "standardized_ci_lwr", "standardized_ci_upr")] <- list(1:3, 0:2, 2:4)
+  shown <- helpers$show_table(helpers$person_change_table(model$participants))
+  expect_equal(shown[["Standardized change 95% CI"]][1], "[0.00, 2.00]")
+
   results <- sced_analysis(data)
   shown <- helpers$show_table(helpers$effect_size_table(results))
   expect_named(shown, c("Participant", "Difference in medians", "Ruscio's A", "Ruscio's A 95% CI", "Hedges' g",

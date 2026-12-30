@@ -141,10 +141,17 @@ standardized_table <- function(standardized) {
 
 # `participants` is from sced_multilevel()
 person_change_table <- function(participants) {
-  data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
+  table <- data.frame(Participant = participants$Participant, `Mean in A` = participants$mean_A,
              `Mean in B, from the model` = participants$adjusted_mean_B, Change = participants$adjusted,
              `95% CI, lower` = participants$adjusted_ci_lwr, `95% CI, upper` = participants$adjusted_ci_upr,
              check.names = FALSE)
+  # not all versions of sced_multilevel() return these
+  if ("standardized" %in% names(participants)) {
+    table[["Standardized change"]] <- participants$standardized
+    table[["Standardized change 95% CI, lower"]] <- participants$standardized_ci_lwr
+    table[["Standardized change 95% CI, upper"]] <- participants$standardized_ci_upr
+  }
+  table
 }
 
 # `results` is from sced_analysis()
@@ -176,7 +183,7 @@ show_table <- function(table, se = 1) {
     if (grepl(", upper$", column)) next
     if (grepl(", lower$", column)) {
       upper <- table[[sub("lower$", "upper", column)]]
-      digits_from <- if (grepl("^(Ruscio|Hedges)", column)) 1 else se
+      digits_from <- if (grepl("^(Ruscio|Hedges|Standardized)", column)) 1 else se
       column <- sub(", lower$", "", column)
       x <- ifelse(is.finite(x) & is.finite(upper), paste0("[", number(x, digits_from), ", ", number(upper, digits_from), "]"),
                   "NA")
