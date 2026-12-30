@@ -2,7 +2,8 @@
 
 Preparation for submission to CRAN. Results are unchanged.
 
-* New title and description, which cover what the package does and what A-B designs cannot show.
+* New title and description, which are no longer limited to A-B designs. The functions still analyse A-B designs only.
+* `citation("sced")` now gives the recommended citation.
 * The license is now in the format that CRAN requires. It is still the MIT license.
 * The package now uses withr to restore your session's random number generator.
 * The examples of `sced_analysis()` and `sced_meta_analysis()` use fewer resamples, so that they run quickly.

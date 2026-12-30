@@ -13,9 +13,10 @@ This is a new submission.
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
+* "Possibly misspelled words in DESCRIPTION". These are spelled correctly: Hartung, Phipson, Pigott, Rothstein, Ruscio,
+  and Smyth are cited authors, and SCEDs is the standard abbreviation of Single Case Experimental Designs.
 
-"SCED" is the standard abbreviation of Single Case Experimental Design. "Phipson", "Smyth", "Ruscio's", "Knapp",
-"Hartung", "Valentine", "Pigott", and "Rothstein" are the names of cited authors.
+## Notes
 
 ruscios_A_boot() is adapted from code in the CRAN package 'RProbSup' by John Ruscio, under the MIT license. He is listed
 as a contributor and copyright holder in Authors@R, and his license notice is in inst/COPYRIGHTS.
