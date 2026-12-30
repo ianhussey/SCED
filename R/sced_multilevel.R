@@ -18,6 +18,13 @@
 #' As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 #' intervention caused it. See `vignette("uses-and-misuses")`.
 #'
+#' @section More than two phases:
+#' In designs such as ABAB, the model estimates one change for each participant: the difference between condition A and
+#' condition B. It assumes that this is the same each time that the intervention is introduced, and that scores return to
+#' the baseline level each time that it is withdrawn. Check this with [sced_plot()] and [sced_changes()]. Withdrawing
+#' the intervention makes it easier to tell its effect from that of time, also if all participants change phase at the
+#' same timepoints, but the intervention is still introduced later than the baseline, so include time in the model here too.
+#'
 #' @section The prediction interval:
 #' The confidence interval is about the mean change. The prediction interval is about individuals: it is where the true
 #' change of a new participant, from the same population as these, would be expected to be. If it includes zero, some
@@ -74,8 +81,9 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
     stop("Timepoints must be unique within participants to estimate autocorrelation.", call. = FALSE)
   }
   starts <- tapply(data$Timepoint[data$Condition == "B"], data$Participant[data$Condition == "B"], min)
-  if (time == "calendar" && length(unique(starts)) < 2) {
-    stop("`time = \"calendar\"` needs participants to start phase B at different timepoints.", call. = FALSE)
+  if (time == "calendar" && !any(tapply(data$Condition, data$Timepoint, function(x) length(unique(x))) == 2)) {
+    stop("`time = \"calendar\"` needs participants to change phase at different timepoints, so that some are in ",
+         "phase A while others are in phase B.", call. = FALSE)
   }
 
   fixed <- switch(time,

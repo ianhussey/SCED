@@ -2,7 +2,8 @@
 
 # Check that `data` has the structure that the package requires, and return the
 # four relevant columns with incomplete rows removed, Condition as a character
-# vector, and rows sorted by timepoint within participant.
+# vector, and rows sorted by timepoint within participant. Also adds the column
+# Phase, which numbers the phases of each condition, e.g., A1, B1, A2, B2.
 check_sced_data <- function(data, call = "sced_analysis") {
 
   if (!is.data.frame(data)) {
@@ -37,13 +38,23 @@ check_sced_data <- function(data, call = "sced_analysis") {
   unknown_conditions <- setdiff(unique(data$Condition), c("A", "B"))
   if (length(unknown_conditions) > 0) {
     stop("`Condition` must contain only \"A\" and \"B\". Also found: ",
-         paste(unknown_conditions, collapse = ", "), ".", call. = FALSE)
+         paste(unknown_conditions, collapse = ", "), ". ",
+         "If participants had several phases of each, as in an ABAB design, still use only \"A\" and \"B\". ",
+         "The phases are numbered for you.", call. = FALSE)
   }
+
+  data <- data |>
+    dplyr::arrange(Participant, Timepoint) |>
+    dplyr::group_by(Participant) |>
+    dplyr::mutate(Phase = number_phases(Condition)) |>
+    dplyr::ungroup()
 
   phases <- data |>
     dplyr::group_by(Participant) |>
     dplyr::summarize(both = all(c("A", "B") %in% Condition),
-                     ordered = !both || max(Timepoint[Condition == "A"]) < min(Timepoint[Condition == "B"]),
+                     starts_with_b = Condition[1] == "B",
+                     # a phase this short suggests an error in the data, or a design that alternates quickly
+                     single = dplyr::n_distinct(Phase) > 2 && min(table(Phase)) == 1,
                      duplicated = any(duplicated(Timepoint)),
                      .groups = "drop")
 
@@ -54,17 +65,29 @@ check_sced_data <- function(data, call = "sced_analysis") {
     stop("Every participant must have data in both phase A and phase B. Check participant(s): ",
          paste(phases$Participant[!phases$both], collapse = ", "), ".", call. = FALSE)
   }
-  if (!all(phases$ordered)) {
-    warning("Phase A should end before phase B starts, as this package is for A-B designs. ",
-            "Check the timepoints of participant(s): ",
-            paste(phases$Participant[!phases$ordered], collapse = ", "), ".", call. = FALSE)
+  if (any(phases$starts_with_b)) {
+    warning("The first timepoint should be in phase A, the baseline. Check the timepoints of participant(s): ",
+            paste(phases$Participant[phases$starts_with_b], collapse = ", "), ".", call. = FALSE)
+  }
+  if (any(phases$single)) {
+    warning("Some phases have only one timepoint. This can be an error in `Condition` or `Timepoint`. ",
+            "Designs that alternate between conditions from one timepoint to the next are not supported. ",
+            "Check participant(s): ", paste(phases$Participant[phases$single], collapse = ", "), ".", call. = FALSE)
   }
   if (any(phases$duplicated)) {
     warning("Some timepoints are duplicated within participant(s): ",
             paste(phases$Participant[phases$duplicated], collapse = ", "), ".", call. = FALSE)
   }
 
-  dplyr::arrange(data, Participant, Timepoint)
+  data
+}
+
+
+# Names of the phases, e.g., A1, B1, A2, B2, from the condition at each consecutive timepoint
+number_phases <- function(condition) {
+  runs <- rle(condition)
+  runs$values <- paste0(runs$values, stats::ave(seq_along(runs$values), runs$values, FUN = seq_along))
+  inverse.rle(runs)
 }
 
 

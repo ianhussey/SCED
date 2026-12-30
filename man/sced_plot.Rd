@@ -7,17 +7,17 @@
 sced_plot(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE)
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{show_MAD_interval}{If \code{TRUE}, shade the interval of one median absolute deviation either side of each phase's median.}
 
-\item{stepped_phase_change}{If \code{TRUE}, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the plot: no analysis in this package makes use of the staggered start. Participant labels move to the right of the panels, to leave room for the line. If you add your own facets to the plot, the panels are no longer joined.}
+\item{stepped_phase_change}{If \code{TRUE}, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the plot: no analysis in this package makes use of the staggered start. If you add your own facets to the plot, the panels are no longer joined.}
 }
 \value{
 A ggplot object, which can be modified with ggplot2's functions.
 }
 \description{
-Each panel is a participant. Participants are ordered by the timepoint at which phase B starts. Points and solid lines are scores, dashed lines are the median of each phase, straight solid lines are the linear trend within each phase, and vertical dotted lines mark the change of phase.
+Each panel is a participant, labelled on the right. Participants are ordered by the timepoint at which phase B first starts. Points and solid lines are scores, dashed lines are the median of each phase, straight solid lines are the linear trend within each phase, and vertical dotted lines mark the changes of phase. If any participant has more than two phases, as in an ABAB design, each phase is labelled with its condition.
 }
 \examples{
 sced_plot(data = simulated_data)

@@ -144,7 +144,7 @@ If you want to know whether an intervention works, choose a design that can answ
 3. **Designs that introduce the intervention more than once, or compare interventions**, such as ABAB or ABAC. These are better still. If scores follow the intervention each time that it is introduced and withdrawn, a coincidence is much less plausible. They are only informative when the effects of the intervention are reversible, which is often not true of, e.g., psychotherapy or teaching.
 4. **A randomized controlled trial (RCT) with a control condition.** This is much better than any of the above. Random allocation means that recovery, time, and regression to the mean affect both groups alike, so the control group shows what would have happened without the intervention.
 
-This package analyses one change from A to B per participant. For a multiple baseline study, `sced_multilevel()` and `sced_randomization_test()` use the staggered start, which is the part that supports a causal claim. See `vignette("multilevel-models")`. `sced_analysis()` and `sced_meta_analysis()` do not use it, so they only describe such data. The package is not suitable for ABAB or ABAC designs.
+For a multiple baseline study, `sced_multilevel()` and `sced_randomization_test()` use the staggered start, which is the part that supports a causal claim. See `vignette("multilevel-models")`. `sced_analysis()` and `sced_meta_analysis()` do not use it, so they only describe such data. For ABAB designs, `sced_changes()` shows whether scores follow the intervention. See `vignette("abab")`. The package is not suitable for ABAC designs.
 
 # "But I can't recruit enough people for an RCT"
 

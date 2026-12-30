@@ -96,6 +96,8 @@ The intervals for each participant differ from those in the table because the me
 
 **If participants started the intervention at different times**, i.e., in a multiple baseline design, use `sced_multilevel()` with its `time` argument, instead of the meta-analysis. If they were randomly assigned to their starts, also use `sced_randomization_test()`. These account for changes over time, such as natural recovery, that `sced_meta_analysis()` counts as part of the effect. In simulations where scores changed but the intervention did nothing, the meta-analysis was significant in 49-67% of studies, and `sced_multilevel()` with time in the model in 5-6%. See [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 
+**If you withdrew the intervention and started it again**, as in an ABAB design, use `sced_changes()` to see whether scores followed it each time. See [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html).
+
 Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`, `sced_meta_analysis()`, and `sced_sensitivity()`. The [reference page](https://ianhussey.github.io/sced/reference/) lists every function, including those for power analysis and simulating data.
 
 ## Which page do I need?
@@ -104,6 +106,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 - [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the meta-analysis.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
+- [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html): how to analyse designs that withdraw the intervention and start it again.
 - [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.
 - [Intervals for effect sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html): why the intervals are calculated from formulas, and how results compare with SingleCaseES.
 - [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html): how Ruscio's A is combined across participants, and why.
@@ -114,7 +117,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.8.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.9.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

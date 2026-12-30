@@ -27,6 +27,7 @@ test_that("autocorrelation is recovered from long and from short series", {
   long <- simulate_data(20, 110, 110, autocorrelation = 0.5)
   expect_equal(sced_autocorrelation(long)$autocorrelation, 0.5, tolerance = 0.1)
   short <- simulate_data(1000, 5, 5, autocorrelation = 0.4)
+  short$Phase <- paste0(short$Condition, 1)
   cases <- split(short, short$Participant)
   expect_equal(estimate_autocorrelation(unname(cases)), 0.4, tolerance = 0.1)
 })
@@ -56,5 +57,6 @@ test_that("sced_analysis returns the estimate for each participant", {
 
 test_that("estimates stay within the limits when scores alternate perfectly", {
   alternating <- make_case(rep(c(1, 2), 5), rep(c(1, 2), 5))
+  alternating$Phase <- paste0(alternating$Condition, 1)
   expect_equal(estimate_autocorrelation(list(alternating)), -0.95)
 })

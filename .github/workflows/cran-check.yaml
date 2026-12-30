@@ -1,13 +1,8 @@
 # The check that CRAN runs on a new submission, with R-devel. Unlike R-CMD-check.yaml, it includes the
 # PDF manual, web links, spelling, and the rest of CRAN's incoming checks.
-# It runs when files that matter for a submission change. To run it at any time, use the button on the Actions page.
+# Run it before a submission, with the button on the Actions page.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - DESCRIPTION
-      - cran-comments.md
-      - .github/workflows/cran-check.yaml
 
 name: cran-check
 

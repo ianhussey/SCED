@@ -7,12 +7,12 @@
 sced_autocorrelation(data)
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 }
 \value{
 A tibble with one row and the following columns.
 \describe{
-\item{participants}{Number of participants that contributed to the estimate. Those whose scores do not vary within phases, or who have fewer than three timepoints in both phases, cannot contribute.}
+\item{participants}{Number of participants that contributed to the estimate. Those whose scores do not vary within phases, or who have fewer than three timepoints in every phase, cannot contribute.}
 \item{autocorrelation}{The estimate, which is limited to the range from -.95 to .95.}
 \item{autocorrelation_ci_lwr, autocorrelation_ci_upr}{95\% confidence interval, from a jackknife over participants. \code{NA} if there are fewer than three participants.}
 }

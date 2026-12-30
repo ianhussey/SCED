@@ -126,7 +126,7 @@ test_that("problems with the data are reported", {
   expect_error(quick_analysis(transform(case, Score = as.character(Score))), "numeric")
   expect_error(quick_analysis(transform(case, Condition = "C")), "only \"A\" and \"B\"")
   expect_error(quick_analysis(subset(case, Condition == "A")), "both phase A and phase B")
-  expect_warning(quick_analysis(transform(case, Timepoint = rev(Timepoint))), "Phase A should end")
+  expect_warning(quick_analysis(transform(case, Timepoint = rev(Timepoint))), "should be in phase A")
   expect_warning(quick_analysis(case, adjust_probability_ceiling = TRUE), "deprecated")
   case$Score[1] <- NA
   expect_message(result <- quick_analysis(case), "1 row")

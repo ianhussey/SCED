@@ -1,9 +1,9 @@
 ---
-title: "Analysing A-B Single Case Experimental Designs with sced"
+title: "Analysing Single Case Experimental Designs with sced"
 author: "Ian Hussey"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Analysing A-B Single Case Experimental Designs with sced}
+  %\VignetteIndexEntry{Analysing Single Case Experimental Designs with sced}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -36,7 +36,7 @@ Data has one row per participant per timepoint, with these four columns:
 - `Participant`: an identifier.
 - `Timepoint`: a number that orders the measurements within a participant.
 - `Score`: the dependent variable, as a number.
-- `Condition`: "A" before the intervention and "B" after it.
+- `Condition`: "A" before the intervention and "B" after it. For designs that withdraw the intervention, see `vignette("abab")`.
 
 The rest of this example uses a dataset that is included in the package, `simulated_data`. Use `my_data` in its place for your own.
 

@@ -22,6 +22,7 @@ articles:
   - uses-and-misuses
   - enter-your-data
   - multilevel-models
+  - abab
   - analytic-choices
   - effect-size-intervals
   - pooling-ruscios-a
@@ -49,6 +50,10 @@ reference:
   contents:
   - sced_multilevel
   - sced_randomization_test
+- title: More than two phases
+  desc: Designs that withdraw the intervention, such as ABAB
+  contents:
+  - sced_changes
 - title: Effect size
   contents:
   - ruscios_A_boot

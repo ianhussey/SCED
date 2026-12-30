@@ -11,7 +11,7 @@ sced_multilevel(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B"). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{time}{\code{"none"} models only the change between phases. \code{"linear"} adds a straight trend over \code{Timepoint},
 shared by all participants. \code{"calendar"} adds a separate shared level for every timepoint, so that the effect is
@@ -53,6 +53,15 @@ models, and shows how often each gives false positives.
 As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 intervention caused it. See \code{vignette("uses-and-misuses")}.
 }
+\section{More than two phases}{
+
+In designs such as ABAB, the model estimates one change for each participant: the difference between condition A and
+condition B. It assumes that this is the same each time that the intervention is introduced, and that scores return to
+the baseline level each time that it is withdrawn. Check this with \code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_changes]{sced_changes()}}. Withdrawing
+the intervention makes it easier to tell its effect from that of time, also if all participants change phase at the
+same timepoints, but the intervention is still introduced later than the baseline, so include time in the model here too.
+}
+
 \section{The prediction interval}{
 
 The confidence interval is about the mean change. The prediction interval is about individuals: it is where the true
