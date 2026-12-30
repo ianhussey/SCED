@@ -20,7 +20,7 @@ sced_plot(data, show_MAD_interval = FALSE)
   dependent variable), and `Condition` (must contain only "A" and "B").
   Other columns are ignored. Rows with missing values in these columns
   are removed. See
-  [simulated_data](https://ianhussey.github.io/SCED/reference/simulated_data.md)
+  [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
 - show_MAD_interval:

@@ -34,7 +34,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/analytic-choices.html">Analytic choices</a></li>
+<li><a class="dropdown-item" href="articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="articles/analytic-choices.html">Analytic choices</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
@@ -44,7 +45,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/SCED/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/sced/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -58,19 +59,20 @@
 <!-- badges: start -->
 
 <p>SCED is an R package to plot, analyse, and meta-analyse data from A-B Single Case Experimental Designs, where each participant is measured repeatedly before (A) and after (B) an intervention.</p>
+<p><strong>A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.</strong> Read <a href="https://ianhussey.github.io/SCED/articles/uses-and-misuses.html" class="external-link">uses and misuses of SCED</a> before you use this package.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ianhussey/SCED"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ianhussey/sced"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
 <p>Data needs one row per participant per timepoint, with the columns <code>Participant</code>, <code>Timepoint</code>, <code>Score</code>, and <code>Condition</code> (“A” or “B”).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/SCED" class="external-link">SCED</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/sced" class="external-link">SCED</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># plot each participant</span></span>
 <span><span class="fu"><a href="reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
@@ -85,7 +87,7 @@
 <div class="float">
 <img src="reference/figures/plot.png" alt="Plot of six participants’ scores over time, with the start of the intervention marked"><div class="figcaption">Plot of six participants’ scores over time, with the start of the intervention marked</div>
 </div>
-<p>See the <a href="https://ianhussey.github.io/SCED/articles/SCED.html">worked example</a> for a full analysis, and <a href="https://ianhussey.github.io/SCED/articles/analytic-choices.html">analytic choices</a> for the reasoning behind the methods and their limits.</p>
+<p>See the <a href="https://ianhussey.github.io/sced/articles/SCED.html">worked example</a> for a full analysis, and <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html">analytic choices</a> for the reasoning behind the methods and their limits.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -140,17 +142,17 @@
 </tr>
 </tbody>
 </table>
-<p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/SCED/articles/analytic-choices.html#autocorrelation">analytic choices</a>. To model autocorrelation, trends, and variation between participants together, use the <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package.</p>
+<p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation">analytic choices</a>. To model autocorrelation, trends, and variation between participants together, use the <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package.</p>
 </div>
 <div class="section level2">
 <h2 id="upgrading">Upgrading<a class="anchor" aria-label="anchor" href="#upgrading"></a>
 </h2>
-<p>Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio’s A in the wrong direction. See the <a href="https://ianhussey.github.io/SCED/news/">changelog</a> before comparing results between versions.</p>
+<p>Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio’s A in the wrong direction. See the <a href="https://ianhussey.github.io/sced/news/">changelog</a> before comparing results between versions.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2025). SCED: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. <a href="https://github.com/ianhussey/SCED" class="external-link uri">https://github.com/ianhussey/SCED</a></p>
+<p>Hussey, I. (2025). SCED: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
@@ -161,8 +163,8 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/ianhussey/SCED/" class="external-link">Browse source code</a></li>
-<li><a href="https://github.com/ianhussey/SCED/issues" class="external-link">Report a bug</a></li>
+<li><a href="https://github.com/ianhussey/sced/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/ianhussey/sced/issues" class="external-link">Report a bug</a></li>
 </ul>
 </div>
 
@@ -194,7 +196,7 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/ianhussey/SCED/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/ianhussey/SCED/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
 </ul>
 </div>
 

@@ -25,7 +25,7 @@ sced_sensitivity(
   dependent variable), and `Condition` (must contain only "A" and "B").
   Other columns are ignored. Rows with missing values in these columns
   are removed. See
-  [simulated_data](https://ianhussey.github.io/SCED/reference/simulated_data.md)
+  [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
 - autocorrelation:
@@ -62,13 +62,13 @@ A list with the following elements.
 
 ## Details
 
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 assumes that measurements are independent. If they are positively
 autocorrelated, its *p* values are too small. One participant's
 autocorrelation can rarely be estimated well enough to correct for it,
 so this function shows the results for several values instead. Compare
 the tipping points with
-[`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md),
+[`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md),
 and with what is plausible for your measure and the time between
 measurements.
 
@@ -78,7 +78,7 @@ and intervals are exact if scores are normally distributed and the
 assumed value is correct. They come from a t test, so at an
 autocorrelation of 0 they differ somewhat from the permutation *p* value
 and bootstrapped interval of
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md).
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
 Measurements are treated as evenly spaced, and trends are not modelled.
 
 For a model that estimates autocorrelation along with trends and the
@@ -87,7 +87,7 @@ variation between participants, see the
 
 ## See also
 
-[`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md)
+[`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md)
 for the effect of autocorrelation on false positives.
 
 ## Examples

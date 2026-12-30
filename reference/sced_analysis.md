@@ -25,7 +25,7 @@ sced_analysis(
   dependent variable), and `Condition` (must contain only "A" and "B").
   Other columns are ignored. Rows with missing values in these columns
   are removed. See
-  [simulated_data](https://ianhussey.github.io/SCED/reference/simulated_data.md)
+  [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
 - n_boots:
@@ -100,7 +100,7 @@ A tibble with one row per participant and the following columns.
   corrected for bias in short phases and limited to the range from -.95
   to .95. This is very imprecise for one participant, so interpret the
   pooled estimate of
-  [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+  [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md)
   instead. `NA` if scores do not vary within phases.
 
 - p:
@@ -124,7 +124,7 @@ A tibble with one row per participant and the following columns.
   the common language effect size, and the probability of superiority.
   For normal data with equal variances, a Cohen's d of 1.5 corresponds
   to an A of about .86. See
-  [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md)
+  [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
   for its standard error and interval.
 
 - hedges_g:
@@ -147,9 +147,9 @@ All inferential statistics assume that the data points within a phase
 are independent of one another. Repeated measurements of one person are
 often autocorrelated. Positive autocorrelation makes *p* values too
 small and intervals too narrow; see
-[`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md)
+[`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md)
 for how large this effect can be. Use
-[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+[`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
 to check how strong autocorrelation would have to be to change each
 participant's result.
 
@@ -167,9 +167,9 @@ Robustness to base rates and other factors. *Psychological Methods,
 
 ## See also
 
-[`sced_plot()`](https://ianhussey.github.io/SCED/reference/sced_plot.md)
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
 to plot the data and
-[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 to combine participants.
 
 ## Examples

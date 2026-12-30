@@ -32,7 +32,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
+<li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/analytic-choices.html">Analytic choices</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -42,7 +43,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/SCED/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/sced/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -60,17 +61,20 @@
                         <h4 data-toc-skip class="author">Ian Hussey</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/ianhussey/SCED/blob/master/vignettes/SCED.Rmd" class="external-link"><code>vignettes/SCED.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/ianhussey/sced/blob/master/vignettes/SCED.Rmd" class="external-link"><code>vignettes/SCED.Rmd</code></a></small>
       <div class="d-none name"><code>SCED.Rmd</code></div>
     </div>
 
     
     
 <p>This vignette works through an analysis from raw data to a
-meta-analysis. For the reasoning behind the methods, and their limits,
-see <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>
+meta-analysis. Before you start, read
+<code><a href="../articles/uses-and-misuses.html">vignette("uses-and-misuses")</a></code>: a single baseline A-B design
+cannot tell you whether an intervention caused a change. For the
+reasoning behind the methods, and their limits, see
+<code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/SCED" class="external-link">SCED</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/sced" class="external-link">SCED</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="format-your-data">Format your data<a class="anchor" aria-label="anchor" href="#format-your-data"></a>
 </h2>

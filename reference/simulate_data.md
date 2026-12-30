@@ -45,9 +45,9 @@ simulate_data(
 
 A tibble with the columns `Timepoint`, `Score`, `Participant`, and
 `Condition`, in the format required by
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 and
-[`sced_plot()`](https://ianhussey.github.io/SCED/reference/sced_plot.md).
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md).
 
 ## Examples
 

@@ -3,7 +3,7 @@
 This article explains why the package uses the methods that it does, and
 where they are weak. The simulations can be reproduced with the scripts
 in the [`simulations`
-folder](https://github.com/ianhussey/SCED/tree/master/simulations).
+folder](https://github.com/ianhussey/sced/tree/master/simulations).
 
 ## What an A-B design can show
 
@@ -12,7 +12,8 @@ that changes at the same time, such as practice, natural recovery, or
 another treatment, can produce a difference between phases. No statistic
 in this package can rule those out. Staggering the start of the
 intervention across participants (a multiple baseline design) makes them
-less plausible.
+less plausible. See
+[`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md).
 
 ## Autocorrelation
 
@@ -23,7 +24,7 @@ information in the data than the number of timepoints suggests, and *p*
 values are too small.
 
 This table shows how often the permutation test in
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 is significant (p ≤ .05) when there is no effect. It should be 5%.
 
 | Autocorrelation | 10 timepoints per phase | 20 timepoints per phase |
@@ -43,7 +44,7 @@ autocorrelation of 0.4, six participants, and 10 timepoints per phase.
 
 ### Estimating it
 
-[`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+[`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md)
 estimates the correlation between adjacent measurements. Autocorrelation
 is underestimated in short phases, because each phase’s mean is
 calculated from the same few scores. The function corrects for this.
@@ -72,7 +73,7 @@ In short phases, a nonsignificant result would say very little.
 
 ### Checking its consequences
 
-[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+[`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
 recalculates each participant’s results under several assumed
 autocorrelations. This table shows its false positive rate for different
 assumptions. It should be 5%.
@@ -101,11 +102,11 @@ simulation.
 The recommended approach is therefore:
 
 1.  Estimate autocorrelation with
-    [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md),
+    [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md),
     and consider its confidence interval, which was itself too narrow
     with 5 timepoints per phase and strong autocorrelation.
 2.  Report each participant’s tipping point from
-    [`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md),
+    [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md),
     i.e., the lowest autocorrelation at which the result is no longer
     significant.
 3.  Be cautious about results whose tipping point is within the
@@ -136,7 +137,7 @@ model.
 
 When you design a study, leaving more time between measurements can
 reduce autocorrelation. You can use the `autocorrelation` argument of
-[`simulate_data()`](https://ianhussey.github.io/SCED/reference/simulate_data.md)
+[`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
 to check how your design would be affected.
 
 ## Effect sizes for each participant
@@ -187,7 +188,7 @@ simulated the two most promising options, a model of logit-transformed
 values and a binomial mixed model. Neither had acceptable bias and
 coverage, and they concluded that neither was ready for practical use.
 
-[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 therefore pools Hedges’ g only. It returns the median A across
 participants as a description of the sample.
 
@@ -251,7 +252,7 @@ based on it is best kept to sensitivity analyses.
 
 ## Power
 
-[`power_meta()`](https://ianhussey.github.io/SCED/reference/power_meta.md)
+[`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
 uses the large sample formula of Valentine, Pigott, and Rothstein
 (2010), with the t distribution to match the Knapp-Hartung test. It
 assumes independent timepoints, so real power will be lower if there is

@@ -1,7 +1,7 @@
 # Power analysis for the meta-analysis
 
 Approximate power of the random effects meta-analysis that
-[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 runs, based on Valentine, Pigott, and Rothstein (2010).
 
 ## Usage
@@ -39,7 +39,7 @@ power_meta(
 
   The variance of the true effect sizes between participants, on the
   scale of the tau^2 that
-  [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+  [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
   reports.
 
 - heterogeneity_ratio:
@@ -57,7 +57,7 @@ power_meta(
 
   `"knha"` for the Knapp-Hartung test, or `"z"`. This should match the
   `test` used in
-  [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md).
+  [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md).
 
 ## Value
 

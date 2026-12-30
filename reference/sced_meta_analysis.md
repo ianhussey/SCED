@@ -2,7 +2,7 @@
 
 Fits a random effects meta-analysis to the Hedges' g effect sizes
 provided by
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md),
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
 treating each participant as a study.
 
 ## Usage
@@ -22,7 +22,7 @@ sced_meta_analysis(
 - results:
 
   Output of
-  [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md).
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
 
 - baseline_trend_exclusion_criterion:
 
@@ -34,7 +34,7 @@ sced_meta_analysis(
 
   If `TRUE`, participants whose baseline was flagged as unusually
   variable are excluded. Requires that
-  [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   was run with `assess_deviation_outliers = TRUE`. Useful for
   sensitivity analyses.
 
@@ -98,7 +98,7 @@ The model is fitted by restricted maximum likelihood with
 Its defaults were chosen for the small numbers of participants and data
 points that are typical of Single Case Experimental Designs. The
 simulations behind them are described in
-[`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md).
+[`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md).
 
 Ruscio's A is not meta-analysed. Its values pile up at the boundary of
 1, where its sampling variance is estimated as zero, and simulations

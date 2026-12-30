@@ -1,9 +1,12 @@
 # Analysing A-B Single Case Experimental Designs with SCED
 
 This vignette works through an analysis from raw data to a
-meta-analysis. For the reasoning behind the methods, and their limits,
+meta-analysis. Before you start, read
+[`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md):
+a single baseline A-B design cannot tell you whether an intervention
+caused a change. For the reasoning behind the methods, and their limits,
 see
-[`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md).
+[`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md).
 
 ``` r
 
@@ -129,7 +132,7 @@ independent of one another. Measurements of one person are often
 positively autocorrelated, i.e., more similar the closer together they
 are, which makes *p* values too small.
 
-[`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+[`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md)
 estimates this, pooled across participants. An estimate of 0 means that
 adjacent measurements are no more similar than others in the same phase.
 
@@ -144,7 +147,7 @@ sced_autocorrelation(simulated_data)
     ## 1            6          0.0196                 -0.174                  0.213
 
 Even the pooled estimate is often imprecise.
-[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+[`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
 therefore shows how strong autocorrelation would have to be for each
 participant’s result to no longer be significant.
 
@@ -185,7 +188,7 @@ subset(sensitivity$results, Participant == 1) |>
 
 ## Meta-analyse across participants
 
-[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 fits a random effects meta-analysis to the Hedges’ g values, and returns
 text that reports the results.
 
@@ -220,7 +223,7 @@ metafor::forest(meta$model_fit,
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
 bootstrapped intervals that
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 returns.
 
 ### Sensitivity analyses
@@ -265,10 +268,10 @@ analysis with all participants too.
 
 ## Plan a study
 
-[`power_meta()`](https://ianhussey.github.io/SCED/reference/power_meta.md)
+[`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
 approximates the power of the meta-analysis. `tau2` is the variance of
 true effects between participants, on the same scale as the tau² that
-[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 reports.
 
 ``` r
@@ -285,7 +288,7 @@ If you have no estimate of tau², use `heterogeneity_ratio` for
 conventional levels of heterogeneity instead: 0.33 is small, 1 is
 moderate, and 3 is large.
 
-[`simulate_data()`](https://ianhussey.github.io/SCED/reference/simulate_data.md)
+[`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
 creates data that you can use to try out an analysis before you collect
 or look at the real data.
 

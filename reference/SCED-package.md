@@ -11,26 +11,26 @@ participants with a random effects meta-analysis.
 ## Details
 
 Use
-[`sced_plot()`](https://ianhussey.github.io/SCED/reference/sced_plot.md)
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
 to plot data,
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 to analyse each participant, and
-[`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+[`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
 to combine participants. The included dataset
-[simulated_data](https://ianhussey.github.io/SCED/reference/simulated_data.md)
+[simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
 shows the format that data must be in. See
-[`vignette("SCED")`](https://ianhussey.github.io/SCED/articles/SCED.md)
+[`vignette("SCED")`](https://ianhussey.github.io/sced/articles/SCED.md)
 for a worked example.
 
 ## See also
 
 Useful links:
 
-- <https://github.com/ianhussey/SCED>
+- <https://github.com/ianhussey/sced>
 
-- <https://ianhussey.github.io/SCED/>
+- <https://ianhussey.github.io/sced/>
 
-- Report bugs at <https://github.com/ianhussey/SCED/issues>
+- Report bugs at <https://github.com/ianhussey/sced/issues>
 
 ## Author
 

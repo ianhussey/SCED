@@ -2,7 +2,7 @@
 
 Calculates Ruscio's (2008) A, its bootstrapped standard error, and a
 bias corrected and accelerated (BCa) bootstrapped confidence interval.
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 calls this for each participant. The code is adapted from John Ruscio's
 implementation in the RProbSup package.
 

@@ -3,14 +3,14 @@
 ## SCED 0.4.0
 
 - New function
-  [`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+  [`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
   recalculates each participant’s *p* value and Hedges’ g under a range
   of assumed autocorrelations, and returns how strong autocorrelation
   would have to be for the result to no longer be significant.
 - New function
-  [`sced_autocorrelation()`](https://ianhussey.github.io/SCED/reference/sced_autocorrelation.md)
+  [`sced_autocorrelation()`](https://ianhussey.github.io/sced/reference/sced_autocorrelation.md)
   estimates autocorrelation, pooled across participants.
-- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   returns a new column, `autocorrelation`, with the estimate for each
   participant. Its other results are unchanged.
 - The documentation now covers how to check for autocorrelation, and
@@ -22,15 +22,15 @@ This version changes some results. Report which version you used.
 
 ### Changes to results
 
-- [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+- [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
   has new defaults. It uses the Knapp-Hartung method for confidence
   intervals and *p* values, and analytic sampling variances evaluated at
   the mean effect. In simulations of short phases, the previous method
   underestimated large effects, and its intervals were too narrow when
   effects differed between participants. Use
   `variance = "bootstrap", test = "z"` for the previous method. See
-  [`vignette("analytic-choices")`](https://ianhussey.github.io/SCED/articles/analytic-choices.md).
-- [`power_meta()`](https://ianhussey.github.io/SCED/reference/power_meta.md)
+  [`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md).
+- [`power_meta()`](https://ianhussey.github.io/sced/reference/power_meta.md)
   now treats `tau2` as the variance between participants, as documented.
   It was previously treated as a multiple of the sampling variance, so
   power was wrong if you supplied the tau^2 from a meta-analysis. Use
@@ -61,44 +61,46 @@ This version changes some results. Report which version you used.
 - `sced_analysis(adjust_probability_ceiling = TRUE)` replaced the
   standard error of Hedges’ g with its lower confidence limit. This
   argument is now deprecated and has no effect.
-- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   no longer drops `deviation_A_likely_outlier` when
   `invert_effect_sizes = TRUE`.
 - `format_pval_better(0.0001)` returned “= 1e-04”, and now returns “=
   .0001”.
-- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   and
-  [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md)
+  [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
   no longer reset the seed of your R session.
 
 ### Other changes
 
-- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   returns `p` as a number and not as text. Use
-  [`format_pval_better()`](https://ianhussey.github.io/SCED/reference/format_pval_better.md)
+  [`format_pval_better()`](https://ianhussey.github.io/sced/reference/format_pval_better.md)
   to format it. `deviation_A_likely_outlier` is `TRUE` or `FALSE`, or
   `NA` if it was not assessed, and is always included.
-- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   has a `seed` argument, so all of its results are reproducible.
-- [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   and
-  [`sced_plot()`](https://ianhussey.github.io/SCED/reference/sced_plot.md)
+  [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
   check the data, and report problems such as missing columns or phases.
-- [`sced_meta_analysis()`](https://ianhussey.github.io/SCED/reference/sced_meta_analysis.md)
+- [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
   also returns the median Ruscio’s A across participants.
-- [`simulate_data()`](https://ianhussey.github.io/SCED/reference/simulate_data.md)
+- [`simulate_data()`](https://ianhussey.github.io/sced/reference/simulate_data.md)
   can simulate autocorrelated data. It no longer uses the simstudy
   package, so a given seed produces different data than before.
 - SCED no longer depends on broom, finalfit, forcats, purrr, simstudy,
   or stringr. It now requires R 4.1.0 or later.
-- New website, vignettes, and tests.
+- New website, vignettes, and tests. Read
+  [`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md)
+  for what A-B designs can and cannot show.
 
 ## SCED 0.2.2
 
 - Fixed the direction of Ruscio’s A in
-  [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   and
-  [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md).
+  [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md).
   Version 0.2 introduced a bug that reported P(A \> B) rather than the
   documented P(B \> A). Results from versions 0.2 and 0.2.1 should be
   re-run. If you set `invert_effect_sizes = TRUE` only to work around
@@ -109,7 +111,7 @@ This version changes some results. Report which version you used.
   1.
 - `n_boots` is now also used for Ruscio’s A, and the `variable` and
   `group` arguments of
-  [`ruscios_A_boot()`](https://ianhussey.github.io/SCED/reference/ruscios_A_boot.md)
+  [`ruscios_A_boot()`](https://ianhussey.github.io/sced/reference/ruscios_A_boot.md)
   now work.
 
 ## SCED 0.2
@@ -121,6 +123,6 @@ This version changes some results. Report which version you used.
   Bayesian, logit transformations have problems with values at 0 or 1 or
   with no variance, etc).
 - Removed the adjust_ceiling options from
-  [`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md),
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
   as this was an attempted solution to the problem of 0 or 1 values of
   Ruscio’s A.

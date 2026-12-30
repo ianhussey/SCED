@@ -18,7 +18,7 @@ sced_autocorrelation(data)
   dependent variable), and `Condition` (must contain only "A" and "B").
   Other columns are ignored. Rows with missing values in these columns
   are removed. See
-  [simulated_data](https://ianhussey.github.io/SCED/reference/simulated_data.md)
+  [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
 ## Value
@@ -45,7 +45,7 @@ A tibble with one row and the following columns.
 An estimate from one participant is very imprecise with the number of
 timepoints that is typical of Single Case Experimental Designs. This
 function therefore combines participants.
-[`sced_analysis()`](https://ianhussey.github.io/SCED/reference/sced_analysis.md)
+[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 returns the estimate for each participant.
 
 The autocorrelation is calculated from the deviations of scores from
@@ -57,7 +57,7 @@ spaced.
 
 ## See also
 
-[`sced_sensitivity()`](https://ianhussey.github.io/SCED/reference/sced_sensitivity.md)
+[`sced_sensitivity()`](https://ianhussey.github.io/sced/reference/sced_sensitivity.md)
 for how results depend on autocorrelation.
 
 ## Examples
