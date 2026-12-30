@@ -36,7 +36,7 @@ ruscios_A_boot(
 A tibble with one row and the columns \code{ruscios_A}, \code{ruscios_A_se}, \code{ruscios_A_ci_lwr}, and \code{ruscios_A_ci_upr}.
 }
 \description{
-Calculates Ruscio's (2008) A, its bootstrapped standard error, and a bias corrected and accelerated (BCa) bootstrapped confidence interval. \code{\link[=sced_analysis]{sced_analysis()}} calls this for each participant.
+Calculates Ruscio's (2008) A, its bootstrapped standard error, and a bias corrected and accelerated (BCa) bootstrapped confidence interval. \code{\link[=sced_analysis]{sced_analysis()}} calls this for each participant. The code is adapted from John Ruscio's implementation in the RProbSup package.
 }
 \details{
 The estimate is the probability that a randomly chosen score from \code{value1} is larger than a randomly chosen score from \code{value2}, with ties counted as half. The default is therefore P(B > A).

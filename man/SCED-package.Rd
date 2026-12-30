@@ -25,5 +25,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Ian Hussey \email{ian.hussey@icloud.com}
 
+Other contributors:
+\itemize{
+  \item John Ruscio (ruscios_A_boot() is adapted from his code) [contributor, copyright holder]
+}
+
 }
 \keyword{internal}

@@ -1,6 +1,6 @@
 #' Bootstrapped Ruscio's A for one participant
 #'
-#' Calculates Ruscio's (2008) A, its bootstrapped standard error, and a bias corrected and accelerated (BCa) bootstrapped confidence interval. [sced_analysis()] calls this for each participant.
+#' Calculates Ruscio's (2008) A, its bootstrapped standard error, and a bias corrected and accelerated (BCa) bootstrapped confidence interval. [sced_analysis()] calls this for each participant. The code is adapted from John Ruscio's implementation in the RProbSup package.
 #'
 #' The estimate is the probability that a randomly chosen score from `value1` is larger than a randomly chosen score from `value2`, with ties counted as half. The default is therefore P(B > A).
 #'

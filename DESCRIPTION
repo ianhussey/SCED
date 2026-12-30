@@ -1,7 +1,9 @@
 Package: SCED
 Title: Visualization, Analysis, and Meta-Analysis of A-B Single Case Experimental Designs
 Version: 0.3.0
-Authors@R: person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre"))
+Authors@R: c(
+    person("Ian", "Hussey", email = "ian.hussey@icloud.com", role = c("aut", "cre")),
+    person("John", "Ruscio", role = c("ctb", "cph"), comment = "ruscios_A_boot() is adapted from his code"))
 Description: Plot and analyse data from A-B Single Case Experimental Designs.
     Provides permutation tests and effect sizes for each participant, including
     Ruscio's (2008) A <doi:10.1037/1082-989X.13.1.19>, which is also known as the
