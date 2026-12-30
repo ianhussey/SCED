@@ -11,7 +11,7 @@ This article explains why the package uses the methods that it does, and where t
 
 # What an A-B design can show
 
-An A-B design has one change of phase per participant. Anything else that changes at the same time, such as practice, natural recovery, or another treatment, can produce a difference between phases. No statistic in this package can rule those out. Staggering the start of the intervention across participants (a multiple baseline design) makes them less plausible.
+An A-B design has one change of phase per participant. Anything else that changes at the same time, such as practice, natural recovery, or another treatment, can produce a difference between phases. No statistic in this package can rule those out. Staggering the start of the intervention across participants (a multiple baseline design) makes them less plausible. See `vignette("uses-and-misuses")`.
 
 # Autocorrelation
 

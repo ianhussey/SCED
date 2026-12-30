@@ -15,6 +15,7 @@ articles:
 - title: Articles
   navbar: ~
   contents:
+  - uses-and-misuses
   - analytic-choices
 
 reference:

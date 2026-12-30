@@ -29,7 +29,7 @@ This version changes some results. Report which version you used.
 * `sced_meta_analysis()` also returns the median Ruscio's A across participants.
 * `simulate_data()` can simulate autocorrelated data. It no longer uses the simstudy package, so a given seed produces different data than before.
 * SCED no longer depends on broom, finalfit, forcats, purrr, simstudy, or stringr. It now requires R 4.1.0 or later.
-* New website, vignettes, and tests.
+* New website, vignettes, and tests. Read `vignette("uses-and-misuses")` for what A-B designs can and cannot show.
 
 # SCED 0.2.2
 
