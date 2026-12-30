@@ -41,18 +41,19 @@
 #'
 #' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
 #' @param n_boots Number of bootstrapped resamples. Only used if `interval = "bootstrap"`.
-#' @param invert_effect_sizes By default, positive effects mean that scores are higher in phase B than in phase A. Set this to `TRUE` if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to `median_difference`, `ruscios_A`, and `hedges_g`. It does not affect the trends.
+#' @param invert_effect_sizes Deprecated. Use `improvement = "lower"` instead of `TRUE`.
 #' @param adjust_probability_ceiling Deprecated, and has no effect.
 #' @param assess_deviation_outliers If `TRUE`, flag participants whose baseline is unusually variable relative to that of the other participants. See `deviation_A_likely_outlier` below.
 #' @param seed Seed for the bootstraps, so that results are reproducible. Only used if `interval = "bootstrap"`. Your session's random number generator is left as it was. Use `NULL` to use the session's generator.
 #' @param interval How to calculate the standard errors and 95% confidence intervals of Ruscio's A and Hedges' g. `"analytic"` uses formulas (see Details). `"bootstrap"` uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short, and need the bootES package to be installed.
+#' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. With `"lower"`, positive effects mean that scores were lower in phase B, so positive effects are always improvements. With `"higher"` or `NULL`, they mean that scores were higher in phase B. This applies to `median_difference`, `ruscios_A`, and `hedges_g`. It does not affect the trends.
 #'
 #' @return A tibble with one row per participant and the following columns.
 #' \describe{
 #'   \item{Participant}{Participant identifier.}
 #'   \item{n_A, n_B}{Number of data points in each condition.}
 #'   \item{deviation_A, deviation_B}{Median absolute deviation of the scores in each condition, scaled to be comparable with a standard deviation ([stats::mad()]).}
-#'   \item{deviation_A_likely_outlier}{`TRUE` if the participant's baseline is unusually variable, or `NA` if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of [metafor::influence.rma.uni()]. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
+#'   \item{deviation_A_likely_outlier}{`TRUE` if the participant's baseline is unusually variable, or `NA` if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of [metafor::influence.rma.uni()]. Participants are flagged if they are influential and their deviation is above average. It is a description, to be combined with inspection of the plot, and not a reason to exclude participants.}
 #'   \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within phase A and phase B (the first of each, if there are several). This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.}
 #'   \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of [sced_autocorrelation()] instead. `NA` if scores do not vary within phases.}
 #'   \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
@@ -78,9 +79,11 @@ sced_analysis <- function(data,
                           adjust_probability_ceiling = FALSE,
                           assess_deviation_outliers = FALSE,
                           seed = 1,
-                          interval = c("analytic", "bootstrap")) {
+                          interval = c("analytic", "bootstrap"),
+                          improvement = NULL) {
 
   interval <- match.arg(interval)
+  invert <- lower_is_improvement(improvement, invert_effect_sizes)
   if (interval == "bootstrap" && !requireNamespace("bootES", quietly = TRUE)) {
     stop("`interval = \"bootstrap\"` needs the bootES package. Install it with install.packages(\"bootES\"), ",
          "or use the default, `interval = \"analytic\"`.", call. = FALSE)
@@ -149,7 +152,7 @@ sced_analysis <- function(data,
     dplyr::left_join(effect_sizes, by = "Participant") |>
     dplyr::mutate(interval_method = interval)
 
-  if (invert_effect_sizes) {
+  if (invert) {
     results <- results |>
       dplyr::mutate(median_difference = -median_difference,
                     ruscios_A = 1 - ruscios_A,

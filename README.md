@@ -93,7 +93,7 @@ meta <- sced_meta_analysis(results)
 meta$meta_effect_size
 ```
 
-> Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004
+> Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio's A = 0.90, Hedges' g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004, not adjusted for time
 
 ```r
 metafor::forest(meta$model_fit, xlab = "Hedges' g", addpred = TRUE,
@@ -130,7 +130,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.12.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.13.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

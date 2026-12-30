@@ -20,7 +20,7 @@ test_that("each phase is compared with the one before it", {
   expect_equal(changes$hedges_g[3], alone$hedges_g)
   expect_equal(changes$hedges_g_ci_lwr[3], alone$hedges_g_ci_lwr)
 
-  inverted <- sced_changes(abab, invert_effect_sizes = TRUE)
+  inverted <- sced_changes(abab, improvement = "lower")
   expect_equal(inverted$hedges_g, -changes$hedges_g)
   expect_equal(inverted$ruscios_A, 1 - changes$ruscios_A)
   expect_equal(inverted$ruscios_A_ci_lwr, 1 - changes$ruscios_A_ci_upr)

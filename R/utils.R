@@ -348,3 +348,22 @@ flag_deviation_outliers <- function(deviation, n) {
   flagged[usable] <- influential & yi > as.numeric(fit$beta)
   flagged
 }
+
+
+# Whether results should be inverted so that positive values are improvements. `improvement` is NULL, "higher" or
+# "lower". `invert` is the deprecated argument `invert_effect_sizes`, whose TRUE is the same as "lower".
+lower_is_improvement <- function(improvement, invert = FALSE) {
+  if (!is.null(improvement)) {
+    improvement <- match.arg(improvement, c("higher", "lower"))
+  }
+  if (!is.logical(invert) || length(invert) != 1 || is.na(invert)) {
+    stop("`invert_effect_sizes` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (invert) {
+    if (identical(improvement, "higher")) {
+      stop("`invert_effect_sizes = TRUE` contradicts `improvement = \"higher\"`. Use only `improvement`.", call. = FALSE)
+    }
+    warning("`invert_effect_sizes` is deprecated. Use `improvement = \"lower\"` instead.", call. = FALSE)
+  }
+  invert || identical(improvement, "lower")
+}

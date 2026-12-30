@@ -152,9 +152,11 @@ These simulations used normally distributed scores without autocorrelation, so t
 
 # Baseline checks
 
-**Trend.** This is a regression of the ranked scores on the ranked timepoints. The package does not correct effect sizes for baseline trends, because this requires assuming that the trend would have continued unchanged. Any cutoff for exclusion is a convention, so choose it in advance.
+**Trend.** This is a regression of the ranked scores on the ranked timepoints. The package does not correct effect sizes for baseline trends, because this requires assuming that the trend would have continued unchanged.
 
-**Variability.** Participants are flagged if their baseline is much more variable than others'. Because this is relative to the sample, it cannot show whether baselines are stable in general. Excluding participants based on it is best kept to sensitivity analyses.
+**Variability.** Participants are flagged if their baseline is much more variable than others'. Because this is relative to the sample, it cannot show whether baselines are stable in general.
+
+**No exclusions.** Until version 0.13.0, `sced_meta_analysis()` could leave out participants with a baseline trend or an unusually variable baseline. We removed this. Any cutoff is a convention, the checks are imprecise when baselines are short, and choosing whom to leave out after seeing the data can bias the result. To deal with changes over time, include time in `sced_multilevel()`.
 
 # Power
 
