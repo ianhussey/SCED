@@ -72,7 +72,8 @@ exclude zero to judge whether there was a change overall. Use the diamond and it
 \item{limits}{An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.}
 
 \item{model}{An optional result of \code{\link[=sced_multilevel]{sced_multilevel()}} for the same \code{data}. The plot then draws this model instead of
-fitting its own, so that it always matches the results that you report. Its \code{time} is used, so leave out the \code{time}
+fitting its own, so that it always matches the results that you report. This is also how to draw a
+model with \code{effect = "gradual"}. Its \code{time} is used, so leave out the \code{time}
 argument, and so is its \code{improvement}, if it has one. If \code{NULL}, the model is fitted for the plot, with autocorrelation. It is the same as that of
 \code{sced_multilevel()} with the same \code{time}.}
 }

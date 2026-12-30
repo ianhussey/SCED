@@ -79,7 +79,8 @@
 #' @param label If `TRUE`, label points with the participant.
 #' @param limits An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.
 #' @param model An optional result of [sced_multilevel()] for the same `data`. The plot then draws this model instead of
-#' fitting its own, so that it always matches the results that you report. Its `time` is used, so leave out the `time`
+#' fitting its own, so that it always matches the results that you report. This is also how to draw a
+#' model with `effect = "gradual"`. Its `time` is used, so leave out the `time`
 #' argument, and so is its `improvement`, if it has one. If `NULL`, the model is fitted for the plot, with autocorrelation. It is the same as that of
 #' `sced_multilevel()` with the same `time`.
 #' @return A ggplot object, which can be modified with ggplot2's functions.
@@ -385,6 +386,12 @@ describe_time <- function(time) {
 }
 
 
+# Whether a result of sced_multilevel() lets the change grow during phase B, as text for a caption
+describe_gradual <- function(model) {
+  if (!is.null(model$slope)) "\nThe change could grow during phase B. This is its mean over phase B"
+}
+
+
 # Stop if a result of sced_multilevel() is not for this data, which is the output of check_sced_data()
 check_model_data <- function(model, data) {
   comparable <- function(x) {
@@ -433,7 +440,7 @@ pool_multilevel <- function(model, data, plot_data, time, warn = FALSE) {
              lwr = x + effect$ci_lwr, upr = x + effect$ci_upr,
              pi_lwr = x + effect$pi_lwr, pi_upr = x + effect$pi_upr,
              caption = paste0("Diamond: mean change from a multilevel model, 95% CI, ",
-                              describe_time(time)))
+                              describe_time(time), describe_gradual(model)))
 }
 
 

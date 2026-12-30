@@ -34,7 +34,8 @@
 #' @param show_trend If `TRUE`, draw the linear trend within each phase as a straight line. It describes the scores, and is
 #' not part of the multilevel model. Shown by default only with `level = "median"`.
 #' @param model An optional result of [sced_multilevel()] for the same `data`. The plot then draws this model instead of
-#' fitting its own, so that it always matches the results that you report. Its `time` is used, so leave out the `time`
+#' fitting its own, so that it always matches the results that you report. This is also how to draw a
+#' model with `effect = "gradual"`. Its `time` is used, so leave out the `time`
 #' argument.
 #' @return A ggplot object, which can be modified with ggplot2's functions.
 #' @seealso [sced_plot_brinley()] to compare all participants' changes in one plot.
@@ -156,7 +157,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
 
   caption <- switch(
     level,
-    multilevel = paste0("Blue lines: phase A mean, and phase B mean from a multilevel model, ", describe_time(time),
+    multilevel = paste0("Blue lines: phase A mean, and phase B mean from a multilevel model, ", describe_time(time), describe_gradual(model),
                         "\nShaded: 95% CI of each participant's change"),
     mean = "Blue lines: phase means, not adjusted for time",
     median = paste0("Dashed lines: phase medians, not adjusted for time",

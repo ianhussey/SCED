@@ -18,7 +18,9 @@ sced_power(
   time = c("linear", "calendar", "none"),
   n_studies = 200,
   alpha = 0.05,
-  seed = 1
+  seed = 1,
+  buildup = 1,
+  effect = c("immediate", "gradual")
 )
 }
 \arguments{
@@ -28,7 +30,8 @@ sced_power(
 
 \item{timepoints_b}{Number of timepoints in each phase B. Either one number, or one per participant.}
 
-\item{cohens_d}{The true mean effect to detect.}
+\item{cohens_d}{The true mean effect to detect. If \code{buildup} is more than 1, this is its full size, and the mean over
+phase B is smaller.}
 
 \item{autocorrelation}{Correlation between the errors of adjacent timepoints (first order autoregressive), between -1 and 1. The default of 0 means that timepoints are independent.}
 
@@ -51,6 +54,11 @@ The randomization test needs starts that differ between participants.}
 
 \item{seed}{Seed for the simulation. Your session's random number generator is left as it was. Use \code{NULL} to use the
 session's generator.}
+
+\item{buildup}{Number of timepoints until the effect reaches its full size, \code{cohens_d}, growing in equal steps from the start of each phase B. The default of 1 means that it does so at once.}
+
+\item{effect}{Whether the multilevel model assumes an \code{"immediate"} or a \code{"gradual"} effect. See \code{\link[=sced_multilevel]{sced_multilevel()}}.
+This is how the data are analysed. Use \code{buildup} for how they are simulated.}
 }
 \value{
 A data frame with one row per analysis, and the following columns.
@@ -74,8 +82,9 @@ intervention from other changes, and the power means nothing. This happens, e.g.
 
 All sizes are in units of the standard deviation of one participant's scores within a phase. Effects standardized in
 this way are often much larger than those of group designs. Results are only as good as these guesses, so try several,
-including pessimistic ones. In particular, \code{sd_effect} and \code{autocorrelation} are rarely 0 in real data. The simulated
-effect starts at once, and any change over time is a straight line, so real power is likely to be lower.
+including pessimistic ones. In particular, \code{sd_effect} and \code{autocorrelation} are rarely 0 in real data. If the
+effect is likely to build up gradually, set \code{buildup}, as this can greatly reduce power. Any change over time is a
+straight line, so real power is likely to be lower.
 
 With 200 simulated studies, estimates are accurate to about 7 percentage points. Use more for the final design. For 6
 participants with 20 timepoints, it takes roughly 10 seconds per 100 studies.

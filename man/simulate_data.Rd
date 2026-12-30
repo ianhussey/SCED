@@ -13,7 +13,8 @@ simulate_data(
   design = "AB",
   trend = 0,
   sd_baseline = 0,
-  sd_effect = 0
+  sd_effect = 0,
+  buildup = 1
 )
 }
 \arguments{
@@ -34,6 +35,8 @@ simulate_data(
 \item{sd_baseline}{Standard deviation of the baseline level between participants. The default of 0 means that all have the same level.}
 
 \item{sd_effect}{Standard deviation of the true effect between participants. The default of 0 means that all have the same effect.}
+
+\item{buildup}{Number of timepoints until the effect reaches its full size, \code{cohens_d}, growing in equal steps from the start of each phase B. The default of 1 means that it does so at once.}
 }
 \value{
 A tibble with the columns \code{Timepoint}, \code{Score}, \code{Participant}, and \code{Condition}, in the format required by \code{\link[=sced_analysis]{sced_analysis()}} and \code{\link[=sced_plot]{sced_plot()}}.

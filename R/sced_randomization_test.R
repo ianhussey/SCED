@@ -13,6 +13,9 @@
 #' started once their baseline looked stable, or once a therapist became available. It cannot be used if all participants
 #' started at the same timepoint. It does not rule out other reactions to starting an intervention, such as expectations.
 #'
+#' It compares phase means, so it has little power if the effect builds up gradually. See
+#' [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up).
+#'
 #' It is only for designs in which each participant changes once from phase A to phase B, and not for, e.g., ABAB.
 #'
 #' With few participants there are few possible assignments, which limits how small *p* can be. With different starts for

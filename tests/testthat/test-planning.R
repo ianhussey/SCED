@@ -66,3 +66,15 @@ test_that("designs that cannot be analysed are reported", {
   expect_error(sced_power(4, 5, 5, cohens_d = 1, n_studies = 0), "positive number")
   expect_error(sced_power(4, 5, 5, cohens_d = 1, alpha = 2), "between 0 and 1")
 })
+
+test_that("effects can build up in simulated data", {
+  with_seed <- function(...) with_local_seed(3, simulate_data(1, 3, 6, ..., design = "ABA")$Score)
+  gained <- with_seed(cohens_d = 4, buildup = 4) - with_seed(cohens_d = 0)
+  expect_equal(gained, c(0, 0, 0, 1, 2, 3, 4, 4, 4, 0, 0, 0))
+  expect_error(simulate_data(2, buildup = 0), "at least 1")
+
+  baseline <- c(5, 8, 11, 14)
+  result <- sced_power(4, baseline, 18 - baseline, cohens_d = 6, buildup = 3, effect = "gradual", n_studies = 3)
+  expect_match(result$analysis, "gradual")
+  expect_equal(result$failed, 0)
+})

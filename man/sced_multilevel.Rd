@@ -8,7 +8,8 @@ sced_multilevel(
   data,
   time = c("none", "linear", "calendar"),
   autocorrelation = TRUE,
-  improvement = NULL
+  improvement = NULL,
+  effect = c("immediate", "gradual")
 )
 }
 \arguments{
@@ -28,11 +29,16 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 \code{effect} and \code{participants} mean that scores were lower in phase B, so positive changes are always improvements. With
 \code{"higher"} or \code{NULL}, they mean that scores were higher in phase B. This does not affect the means in \code{participants},
 \code{code}, and \code{model_fit}, which always use the scores as they are.}
+
+\item{effect}{\code{"immediate"} assumes that scores change at once when phase B starts, and stay changed by the same
+amount. \code{"gradual"} lets the change grow in a straight line during phase B, and estimates its mean over phase B. See
+the section on effects that build up gradually.}
 }
 \value{
 A list with the following elements.
 \describe{
 \item{effect}{Data frame with the mean change from phase A to phase B, in the units of \code{Score}, its standard error, degrees of freedom, \emph{p} value, 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}). See the section on the prediction interval.}
+\item{slope}{With \code{effect = "gradual"}, a data frame with how much the change grows per timepoint in phase B, its standard error, degrees of freedom, and 95\% confidence interval. Otherwise \code{NULL}.}
 \item{standardized}{Data frame with the standardized mean change, its 95\% confidence interval (\code{ci_lwr}, \code{ci_upr}), and its 95\% prediction interval (\code{pi_lwr}, \code{pi_upr}), with one row per \code{denominator}: \code{"total"} and \code{"within"}. \code{sd} is the standard deviation that the change was divided by, in the units of \code{Score}, and \code{sd_df} its approximate degrees of freedom. See the section on the standardized change.}
 \item{participants}{Data frame with each participant's means and change, in the units of \code{Score}. \code{mean_A} and \code{mean_B} are the means of their scores in each condition. \code{adjusted_mean_B} is \code{mean_A} plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. \code{difference} is \code{mean_B} minus \code{mean_A}, which is not adjusted for time. \code{adjusted} is their own change with its 95\% confidence interval (\code{adjusted_ci_lwr}, \code{adjusted_ci_upr}), adjusted for time as set by \code{time}, and for autocorrelation. It is \code{NA} if the design cannot separate it from time. \code{standardized} is the same change divided by the standard deviation of the errors, with its 95\% confidence interval (\code{standardized_ci_lwr}, \code{standardized_ci_upr}). \code{multilevel} is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
@@ -61,6 +67,23 @@ models, and shows how often each gives false positives.
 As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 intervention caused it. See \code{vignette("uses-and-misuses")}.
 }
+\section{Effects that build up gradually}{
+
+By default, the model assumes that the intervention changes scores at once, and by the same amount from then on.
+\strong{If the effect builds up gradually and time is in the model, the change is then underestimated, often badly}, because
+much of the improvement is mistaken for the change over time. Leaving time out is not a solution, as natural recovery
+is then counted as part of the effect.
+
+\code{effect = "gradual"} lets the change grow (or shrink) in a straight line during phase B. All estimates are then of the
+mean change over phase B, and \code{slope} is how much the change grows per timepoint. The mean change is averaged over each
+participant's own phase B, and then across participants. The estimate is less precise, so if you
+have good reasons to expect an immediate effect, use the default. \strong{Choose before you look at the results}, from what is
+known about the intervention. If phase B is longer for some participants, or the effect levels off, the straight
+line is an approximation. See
+\href{https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up}{From SCED to multilevel modeling}
+for simulations.
+}
+
 \section{More than two phases}{
 
 In designs such as ABAB, the model estimates one change for each participant: the difference between condition A and

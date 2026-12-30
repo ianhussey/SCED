@@ -18,6 +18,21 @@
 #' As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 #' intervention caused it. See `vignette("uses-and-misuses")`.
 #'
+#' @section Effects that build up gradually:
+#' By default, the model assumes that the intervention changes scores at once, and by the same amount from then on.
+#' **If the effect builds up gradually and time is in the model, the change is then underestimated, often badly**, because
+#' much of the improvement is mistaken for the change over time. Leaving time out is not a solution, as natural recovery
+#' is then counted as part of the effect.
+#'
+#' `effect = "gradual"` lets the change grow (or shrink) in a straight line during phase B. All estimates are then of the
+#' mean change over phase B, and `slope` is how much the change grows per timepoint. The mean change is averaged over each
+#' participant's own phase B, and then across participants. The estimate is less precise, so if you
+#' have good reasons to expect an immediate effect, use the default. **Choose before you look at the results**, from what is
+#' known about the intervention. If phase B is longer for some participants, or the effect levels off, the straight
+#' line is an approximation. See
+#' [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up)
+#' for simulations.
+#'
 #' @section More than two phases:
 #' In designs such as ABAB, the model estimates one change for each participant: the difference between condition A and
 #' condition B. It assumes that this is the same each time that the intervention is introduced, and that scores return to
@@ -85,6 +100,9 @@
 #' concurrent multiple baseline design, i.e., participants measured at the same timepoints who start the intervention
 #' at different ones.
 #' If you leave `time` out, `"none"` is used, with a warning. Set `time = "none"` yourself if that is what you want.
+#' @param effect `"immediate"` assumes that scores change at once when phase B starts, and stay changed by the same
+#' amount. `"gradual"` lets the change grow in a straight line during phase B, and estimates its mean over phase B. See
+#' the section on effects that build up gradually.
 #' @param autocorrelation If `TRUE`, errors of adjacent timepoints are correlated (first order autoregressive). Requires
 #' whole number timepoints. Gaps between timepoints are taken into account.
 #' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. With `"lower"`, positive changes in
@@ -95,6 +113,7 @@
 #' @return A list with the following elements.
 #' \describe{
 #'   \item{effect}{Data frame with the mean change from phase A to phase B, in the units of `Score`, its standard error, degrees of freedom, *p* value, 95% confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval (`pi_lwr`, `pi_upr`). See the section on the prediction interval.}
+#'   \item{slope}{With `effect = "gradual"`, a data frame with how much the change grows per timepoint in phase B, its standard error, degrees of freedom, and 95% confidence interval. Otherwise `NULL`.}
 #'   \item{standardized}{Data frame with the standardized mean change, its 95% confidence interval (`ci_lwr`, `ci_upr`), and its 95% prediction interval (`pi_lwr`, `pi_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
 #'   \item{participants}{Data frame with each participant's means and change, in the units of `Score`. `mean_A` and `mean_B` are the means of their scores in each condition. `adjusted_mean_B` is `mean_A` plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. `difference` is `mean_B` minus `mean_A`, which is not adjusted for time. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `standardized` is the same change divided by the standard deviation of the errors, with its 95% confidence interval (`standardized_ci_lwr`, `standardized_ci_upr`). `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
 #'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
@@ -122,11 +141,12 @@
 #' multilevel$participants
 #' cat(multilevel$code)
 sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE,
-                            improvement = NULL) {
+                            improvement = NULL, effect = c("immediate", "gradual")) {
 
   invert <- lower_is_improvement(improvement)
   time_missing <- missing(time)
   time <- match.arg(time)
+  gradual <- match.arg(effect) == "gradual"
   data <- as.data.frame(check_sced_data(data))
   data$Participant <- factor(data$Participant)
   k <- nlevels(data$Participant)
@@ -150,6 +170,19 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
                   none = Score ~ Condition,
                   linear = Score ~ Condition + Timepoint,
                   calendar = Score ~ Condition + factor(Timepoint))
+  if (gradual) {
+    in_b <- time_in_b(data)
+    if (!any(in_b$centred != 0)) {
+      stop("`effect = \"gradual\"` needs more than one timepoint in phase B.", call. = FALSE)
+    }
+    data$Time_in_B <- in_b$centred
+    fixed <- stats::update(fixed, . ~ . + Time_in_B)
+    X <- stats::model.matrix(fixed, data)
+    if (qr(X)$rank < ncol(X)) {
+      stop("In this design, an effect that builds up gradually cannot be told apart from changes over time. ",
+           "It needs more timepoints in phase A, or participants who start phase B at different timepoints.", call. = FALSE)
+    }
+  }
   # keep the caller's search path out of the formula's environment
   environment(fixed) <- globalenv()
 
@@ -178,7 +211,7 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   effect$pi_upr <- estimate + pi_margin
 
   phase_means <- tapply(data$Score, list(data$Participant, data$Condition), mean)
-  own <- own_changes(data, time, autocorrelation)
+  own <- own_changes(data, time, autocorrelation, gradual)
   participants <- data.frame(Participant = levels(data$Participant),
                              mean_A = unname(phase_means[, "A"]),
                              mean_B = unname(phase_means[, "B"]),
@@ -186,6 +219,16 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
                              difference = unname(phase_means[, "B"] - phase_means[, "A"]),
                              own,
                              multilevel = estimate + nlme::ranef(fit)[levels(data$Participant), "ConditionB"])
+  slope <- NULL
+  if (gradual) {
+    growth <- nlme::fixef(fit)[["Time_in_B"]]
+    # the model's change is that at the average time in phase B, which differs between participants
+    participants$multilevel <- participants$multilevel + growth * in_b$own_mean
+    small_sample_slope <- kenward_roger(fit, "Time_in_B")
+    margin <- stats::qt(0.975, small_sample_slope$df) * small_sample_slope$se
+    slope <- data.frame(estimate = growth, se = small_sample_slope$se, df = small_sample_slope$df,
+                        ci_lwr = growth - margin, ci_upr = growth + margin)
+  }
 
   sds <- suppressWarnings(as.numeric(nlme::VarCorr(fit)[, "StdDev"]))
   variation <- data.frame(sd_baseline = sds[1], sd_change = sds[2], sd_error = sds[3],
@@ -218,7 +261,8 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   participants <- cbind(participants[names(participants) != "multilevel"], own_standardized,
                         participants["multilevel"])
 
-  code <- paste0("nlme::lme(", paste(deparse(fixed), collapse = " "), ",\n",
+  code <- paste0(if (gradual) paste0(time_in_b_code, "\n\n"),
+                 "nlme::lme(", paste(deparse(fixed), collapse = " "), ",\n",
                  "          random = list(Participant = nlme::pdDiag(~ Condition)),\n",
                  if (autocorrelation) "          correlation = nlme::corAR1(form = ~ Timepoint | Participant),\n",
                  "          data = data,\n",
@@ -226,7 +270,7 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 
   if (time_missing) warn_time_not_set(starts)
 
-  result <- list(effect = effect, standardized = standardized, participants = participants, variation = variation,
+  result <- list(effect = effect, slope = slope, standardized = standardized, participants = participants, variation = variation,
                  code = code, model_fit = fit,
                  improvement = if (is.null(improvement)) NA_character_ else improvement)
   if (invert) invert_multilevel(result) else result
@@ -241,6 +285,7 @@ invert_multilevel <- function(result) {
     x
   }
   result$effect <- invert(result$effect, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
+  if (!is.null(result$slope)) result$slope <- invert(result$slope, "estimate", "ci_lwr", "ci_upr")
   result$standardized <- invert(result$standardized, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
   result$participants <- invert(result$participants, c("difference", "adjusted", "standardized", "multilevel"),
                                 c("adjusted_ci_lwr", "standardized_ci_lwr"),
@@ -249,12 +294,38 @@ invert_multilevel <- function(result) {
 }
 
 
+# How long each score was after the start of its phase B, for effect = "gradual". `centred` is this minus its average, and
+# 0 in condition A, so that the coefficient of Condition is the mean change over phase B. The average is the mean across
+# participants of their own means, so that everyone counts equally. `own_mean` is each participant's own mean minus the
+# average.
+#
+# `data` must be sorted by timepoint within participants, with `Participant` as a factor.
+time_in_b <- function(data) {
+  in_b <- data$Condition == "B"
+  phase <- stats::ave(as.numeric(in_b), data$Participant, FUN = function(x) cumsum(c(1, diff(x) != 0)))
+  since <- data$Timepoint - stats::ave(data$Timepoint, data$Participant, phase, FUN = min)
+  own <- tapply(since[in_b], data$Participant[in_b], mean)
+  list(centred = ifelse(in_b, since - mean(own), 0),
+       own_centred = ifelse(in_b, since - as.numeric(own[as.integer(data$Participant)]), 0),
+       own_mean = as.numeric(own) - mean(own))
+}
+
+
+# The same as `centred`, as code for the user
+time_in_b_code <- 'data <- data[order(data$Participant, data$Timepoint), ]
+in_B <- data$Condition == "B"
+phase <- ave(as.numeric(in_B), data$Participant, FUN = function(x) cumsum(c(1, diff(x) != 0)))
+# timepoints since phase B started, minus their mean, and 0 in phase A
+since <- data$Timepoint - ave(data$Timepoint, data$Participant, phase, FUN = min)
+data$Time_in_B <- ifelse(in_B, since - mean(tapply(since[in_B], as.character(data$Participant[in_B]), mean)), 0)'
+
+
 # Each participant's own change, with a 95% interval: generalized least squares with a separate level and change for
 # each participant. The effect of time, the error variance, and the autocorrelation are shared. Standard errors and
 # degrees of freedom use the method of Kenward and Roger (1997), as in kenward_roger().
 #
 # `data` must be sorted by timepoint within participants, with `Participant` as a factor.
-own_changes <- function(data, time, autocorrelation) {
+own_changes <- function(data, time, autocorrelation, gradual = FALSE) {
 
   k <- nlevels(data$Participant)
   id <- as.integer(data$Participant)
@@ -262,7 +333,10 @@ own_changes <- function(data, time, autocorrelation) {
   X <- cbind(level * (data$Condition == "B"), level,
              switch(time,
                     linear = data$Timepoint - mean(data$Timepoint),
-                    calendar = stats::model.matrix(~ factor(Timepoint), data)[, -1]))
+                    calendar = stats::model.matrix(~ factor(Timepoint), data)[, -1]),
+             # the growth of the change is shared. Centred for each participant, so that theirs is the mean over their own
+             # phase B
+             if (gradual) time_in_b(data)$own_centred)
 
   result <- data.frame(adjusted = rep(NA_real_, k), adjusted_ci_lwr = NA_real_, adjusted_ci_upr = NA_real_)
 

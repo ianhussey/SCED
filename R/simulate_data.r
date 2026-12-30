@@ -13,6 +13,7 @@
 #' @param trend Change per timepoint that happens regardless of the intervention, such as natural recovery. The same for all participants.
 #' @param sd_baseline Standard deviation of the baseline level between participants. The default of 0 means that all have the same level.
 #' @param sd_effect Standard deviation of the true effect between participants. The default of 0 means that all have the same effect.
+#' @param buildup Number of timepoints until the effect reaches its full size, `cohens_d`, growing in equal steps from the start of each phase B. The default of 1 means that it does so at once.
 #' @return A tibble with the columns `Timepoint`, `Score`, `Participant`, and `Condition`, in the format required by [sced_analysis()] and [sced_plot()].
 #' @export
 #' @examples
@@ -26,7 +27,8 @@
 #' sced_plot(simulate_data(participants = 3, timepoints_a = c(5, 8, 11), timepoints_b = c(15, 12, 9),
 #'                         trend = 0.05, sd_baseline = 1, sd_effect = 0.5))
 simulate_data <- function(participants = 10, timepoints_a = 15, timepoints_b = 15, cohens_d = 1.5,
-                          autocorrelation = 0, design = "AB", trend = 0, sd_baseline = 0, sd_effect = 0) {
+                          autocorrelation = 0, design = "AB", trend = 0, sd_baseline = 0, sd_effect = 0,
+                          buildup = 1) {
 
   if (abs(autocorrelation) >= 1) {
     stop("`autocorrelation` must be between -1 and 1.", call. = FALSE)
@@ -41,6 +43,10 @@ simulate_data <- function(participants = 10, timepoints_a = 15, timepoints_b = 1
   }
   if (sd_baseline < 0 || sd_effect < 0) {
     stop("`sd_baseline` and `sd_effect` cannot be negative.", call. = FALSE)
+  }
+
+  if (!is.numeric(buildup) || length(buildup) != 1 || is.na(buildup) || buildup < 1) {
+    stop("`buildup` must be a single number of timepoints, and at least 1.", call. = FALSE)
   }
 
   phases <- strsplit(design, "")[[1]]
@@ -59,8 +65,12 @@ simulate_data <- function(participants = 10, timepoints_a = 15, timepoints_b = 1
     level <- if (sd_baseline > 0) stats::rnorm(1, 0, sd_baseline) else 0
     effect <- if (sd_effect > 0) stats::rnorm(1, cohens_d, sd_effect) else cohens_d
 
+    # proportion of the full effect at each timepoint
+    in_b <- condition == "B"
+    size <- in_b * pmin(sequence(rle(condition)$lengths) / buildup, 1)
+
     tibble::tibble(Timepoint = seq_len(timepoints),
-                   Score = round(errors + level + trend * Timepoint + effect * (condition == "B"), 2),
+                   Score = round(errors + level + trend * Timepoint + effect * size, 2),
                    Participant = participant,
                    Condition = condition)
   }

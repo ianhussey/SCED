@@ -95,7 +95,7 @@ This table shows the power for a mean effect of 1 SD, with the same guesses as a
 - **More participants usually help more than more timepoints**, because people differ in how much they benefit. Eight participants with 20 timepoints had about the same power as six with 40, from two thirds of the measurements.
 - **False positives** were 3-6% for the multilevel model with `time = "linear"`, and 5-9% for the randomization test. The test's highest values are for 8 and 10 participants. It tests whether the intervention affects *anyone*. In these simulations it affected people in different directions, and only the average was zero.
 
-The simulated trend is a straight line and the effect starts at once, so real studies are likely to have less power. The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/planning.R).
+The simulated trend is a straight line and the effect starts at once, so real studies are likely to have less power. **If you expect the effect to build up gradually, power can be far lower.** Set `buildup` to the number of timepoints that it needs, and `effect = "gradual"` to analyse it with a [model that allows for this](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up). The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/planning.R).
 
 # Assign participants to starts
 
@@ -114,6 +114,6 @@ Use as many different starts as you can. With few participants there are few way
 
 # Before you start
 
-- **Write down your analysis**, including the `time` option and the test's direction, and preregister it.
+- **Write down your analysis**, including the `time` and `effect` options and the test's direction, and preregister it.
 - **Keep to the assigned starts.** If one changes, report it.
 - **Get the data template** with `sced_template()`. See `vignette("enter-your-data")`.

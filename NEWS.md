@@ -1,3 +1,13 @@
+# sced 0.19.0
+
+Effects that build up gradually can now be analysed. Results are unchanged unless you use the new options.
+
+* **`sced_multilevel()` underestimates effects that build up gradually if time is in the model**, because it assumes that they start at once. In simulations of an effect that grew over 10 timepoints, with a true mean change of 0.78 SD, it estimated 0.19-0.21. The documentation now says so. If you used it for an intervention whose effect may be gradual, consider the new option.
+* The new argument `effect = "gradual"` lets the change grow during phase B, and estimates its mean over phase B. In the same simulations, it estimated 0.81-0.82, and its 95% intervals contained the true change in 97% of studies. It is less precise, so `"immediate"` is still the default. The growth per timepoint is returned as `slope`.
+* `sced_plot()` and `sced_plot_brinley()` draw such a model if you give it to them as `model`.
+* `simulate_data()` and `sced_power()` have a new argument, `buildup`, to simulate gradual effects. `sced_power()` also has `effect`, to choose the model.
+* See [Effects that build up](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up) for an example and the simulations.
+
 # sced 0.18.1
 
 * The app of `sced_app()` is now also [on the website](https://ianhussey.github.io/sced/app/), so people can use it without installing R. It runs entirely in the browser, and data never leaves the user's computer.
