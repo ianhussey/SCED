@@ -1,4 +1,4 @@
-# Builds the website from master and publishes it to the gh-pages branch.
+# Builds the website and the app from master, and publishes them to the gh-pages branch.
 on:
   push:
     branches: [main, master]
@@ -25,7 +25,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          extra-packages: any::pkgdown, any::shinylive, local::.
           needs: website
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
@@ -36,3 +36,13 @@ jobs:
           clean: false
           branch: gh-pages
           folder: docs
+      # after the website, so that a problem with the app does not hold it back
+      - name: Build app
+        run: Rscript .github/build-app.R app-site
+      - name: Publish app
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          clean: true
+          branch: gh-pages
+          folder: app-site
+          target-folder: app
