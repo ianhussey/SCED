@@ -80,7 +80,7 @@ ui <- page_navbar(
             textInput("y_label", "Label of the vertical axis", "Score")
           ),
           accordion_panel(
-            "Phase A and B compared",
+            "Modified Brinley plot",
             checkboxInput("labels", "Label participants", TRUE),
             checkboxInput("scores", "Show every score", FALSE),
             checkboxInput("baseline", "Check for change during the baseline instead", FALSE)
@@ -108,6 +108,10 @@ ui <- page_navbar(
       conditionalPanel(
         "output.has_data",
         h4(textOutput("brinley_title", inline = TRUE)),
+        p(textOutput("brinley_help", inline = TRUE), "See",
+          a("Blampied (2017)", href = "https://doi.org/10.1016/j.beth.2016.09.002", target = "_blank"), "and",
+          a("Manolov and Tanious (2022)", href = "https://doi.org/10.1177/0145445520982969", target = "_blank", .noWS = "after"),
+          "."),
         uiOutput("brinley_notes"),
         plotOutput("brinley", height = "560px"),
         p(downloadButton("save_brinley", "Download plot"))
@@ -328,7 +332,14 @@ server <- function(input, output, session) {
     lapply(brinley()$notes, note)
   })
   output$brinley_title <- renderText({
-    if (input$baseline) "Were scores already changing during the baseline?" else "Phase A and B compared"
+    if (input$baseline) "Modified Brinley plot of the baseline" else "Modified Brinley plot"
+  })
+  output$brinley_help <- renderText({
+    paste("Each point is a participant.", if (input$baseline) {
+      "Points on the diagonal did not change from the first to the second half of phase A."
+    } else {
+      "Points on the diagonal did not change from phase A to phase B."
+    })
   })
   output$brinley <- renderPlot(brinley()$value, res = 96, alt = paste(
     "Modified Brinley plot. Each point is a participant, and points on the diagonal did not change"))

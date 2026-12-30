@@ -1,3 +1,7 @@
+# sced 0.18.2
+
+* The app now calls the modified Brinley plot by its name, says how to read it, and refers to Blampied (2017) and Manolov and Tanious (2022). These references are also in the help page, README, `vignette("sced")`, and downloaded R code.
+
 # sced 0.18.1
 
 * The app of `sced_app()` is now also [on the website](https://ianhussey.github.io/sced/app/), so people can use it without installing R. It runs entirely in the browser, and data never leaves the user's computer.
