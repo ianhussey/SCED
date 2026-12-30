@@ -70,6 +70,8 @@
 
 <p>sced is an R package to plot, analyse, and meta-analyse data from A-B Single Case Experimental Designs, where each participant is measured repeatedly before (A) and after (B) an intervention.</p>
 <p><strong>A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.</strong> Read <a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html">uses and misuses of SCED</a> before you use this package.</p>
+<p><img src="reference/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and lines show the median and trend of each phase"></p>
+<p><em>Example data from six simulated participants, plotted with <code><a href="reference/sced_plot.html">sced_plot()</a></code>. Dotted lines mark the start of the intervention, dashed lines are the median of each phase, and straight solid lines are the trend within each phase.</em></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -80,90 +82,108 @@
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
-<p>Data needs one row per participant per timepoint, with the columns <code>Participant</code>, <code>Timepoint</code>, <code>Score</code>, and <code>Condition</code> (“A” or “B”).</p>
+<p>Data needs one row per participant per timepoint, with the columns <code>Participant</code>, <code>Timepoint</code>, <code>Score</code>, and <code>Condition</code> (“A” or “B”). The package includes an example, <code>simulated_data</code>.</p>
+<p>Plot each participant, as above:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ianhussey/sced" class="external-link">sced</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># plot each participant</span></span>
-<span><span class="fu"><a href="reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># permutation test and effect sizes for each participant</span></span>
-<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># random effects meta-analysis across participants</span></span>
-<span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
-<span><span class="va">meta</span><span class="op">$</span><span class="va">meta_effect_size</span></span>
-<span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="reference/figures/plot.png" alt="Plot of six participants’ scores over time, with the start of the intervention marked"><div class="figcaption">Plot of six participants’ scores over time, with the start of the intervention marked</div>
-</div>
-<p>See the <a href="https://ianhussey.github.io/sced/articles/sced.html">worked example</a> for a full analysis, and <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html">analytic choices</a> for the reasoning behind the methods and their limits. <a href="https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html">Pooling Ruscio’s A</a> compares ways of combining Ruscio’s A across participants.</p>
-</div>
-<div class="section level2">
-<h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
-</h2>
+<span><span class="fu"><a href="reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
+<p>Run a permutation test and calculate effect sizes for each participant:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
+<p>These are the main columns of the results, rounded, with 95% confidence intervals in brackets. Ruscio’s A is the chance that a randomly selected score from phase B is higher than one from phase A.</p>
 <table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
 <thead><tr>
-<th>Function</th>
-<th>Purpose</th>
+<th>Participant</th>
+<th><em>p</em></th>
+<th>Median difference</th>
+<th>Ruscio’s A</th>
+<th>Hedges’ g</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><code><a href="reference/sced_plot.html">sced_plot()</a></code></td>
-<td>Plot each participant’s scores, with medians and trends for each phase</td>
+<td>1</td>
+<td>.0118</td>
+<td>1.81</td>
+<td>0.80 [0.47, 0.94]</td>
+<td>1.04 [-0.02, 2.13]</td>
 </tr>
 <tr>
-<td><code><a href="reference/sced_analysis.html">sced_analysis()</a></code></td>
-<td>For each participant: permutation test, median difference, Ruscio’s A, Hedges’ g, and baseline trend and variability</td>
+<td>2</td>
+<td>&lt; .0001</td>
+<td>2.42</td>
+<td>0.89 [0.49, 0.98]</td>
+<td>1.89 [0.67, 3.22]</td>
 </tr>
 <tr>
-<td><code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code></td>
-<td>Random effects meta-analysis of Hedges’ g, and mean Ruscio’s A, across participants</td>
+<td>3</td>
+<td>&lt; .0001</td>
+<td>1.59</td>
+<td>0.92 [0.75, 0.98]</td>
+<td>1.71 [0.99, 2.37]</td>
 </tr>
 <tr>
-<td><code><a href="reference/sced_autocorrelation.html">sced_autocorrelation()</a></code></td>
-<td>Estimate autocorrelation, pooled across participants</td>
+<td>4</td>
+<td>.0022</td>
+<td>1.67</td>
+<td>0.84 [0.60, 0.95]</td>
+<td>1.16 [0.22, 2.06]</td>
 </tr>
 <tr>
-<td><code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code></td>
-<td>Check how strong autocorrelation would have to be to change each participant’s result</td>
+<td>5</td>
+<td>&lt; .0001</td>
+<td>2.75</td>
+<td>0.96 [0.78, 1.00]</td>
+<td>2.17 [1.34, 2.91]</td>
 </tr>
 <tr>
-<td><code><a href="reference/power_meta.html">power_meta()</a></code></td>
-<td>Approximate power of the meta-analysis</td>
-</tr>
-<tr>
-<td><code><a href="reference/simulate_data.html">simulate_data()</a></code></td>
-<td>Simulate data to try out an analysis</td>
-</tr>
-<tr>
-<td><code><a href="reference/ruscios_A_boot.html">ruscios_A_boot()</a></code></td>
-<td>Ruscio’s A and its bootstrapped interval, for one participant</td>
-</tr>
-<tr>
-<td>
-<code><a href="reference/format_pval_better.html">format_pval_better()</a></code>, <code><a href="reference/round_df.html">round_df()</a></code>
-</td>
-<td>Format results for reporting</td>
+<td>6</td>
+<td>&lt; .0001</td>
+<td>2.15</td>
+<td>0.95 [0.80, 0.99]</td>
+<td>2.17 [1.24, 3.20]</td>
 </tr>
 </tbody>
 </table>
+<p>Combine the participants in a random effects meta-analysis:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span>
+<span><span class="va">meta</span><span class="op">$</span><span class="va">meta_effect_size</span></span></code></pre></div>
+<blockquote>
+<p>Meta analysis: N = 6, unstandardized effect size (median median-difference) = 1.98, median Ruscio’s A = 0.90, Hedges’ g = 1.68, 95% CI [1.17, 2.20], 95% PI [0.90, 2.47], p = .0004</p>
+</blockquote>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span>, xlab <span class="op">=</span> <span class="st">"Hedges' g"</span>, addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/forest.png" width="100%" alt="Forest plot of Hedges' g for the six participants, with a meta-analysed effect of 1.68, 95% CI 1.17 to 2.20"></p>
+<p>The intervals for each participant differ from those in the table because the meta-analysis calculates them in another way.</p>
 <p><strong>The tests and intervals assume that measurements within a phase are independent.</strong> Repeated measurements of one person are often autocorrelated, which makes <em>p</em> values too small. Use <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code> to check how much your results depend on this, and see <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#autocorrelation">analytic choices</a>. To model autocorrelation, trends, and variation between participants together, use the <a href="https://jepusto.github.io/scdhlm/" class="external-link">scdhlm</a> package.</p>
+<p>Most analyses need only <code><a href="reference/sced_plot.html">sced_plot()</a></code>, <code><a href="reference/sced_analysis.html">sced_analysis()</a></code>, <code><a href="reference/sced_meta_analysis.html">sced_meta_analysis()</a></code>, and <code><a href="reference/sced_sensitivity.html">sced_sensitivity()</a></code>. The <a href="https://ianhussey.github.io/sced/reference/">reference page</a> lists every function, including those for power analysis and simulating data.</p>
+</div>
+<div class="section level2">
+<h2 id="which-page-do-i-need">Which page do I need?<a class="anchor" aria-label="anchor" href="#which-page-do-i-need"></a>
+</h2>
+<ul>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html">Uses and misuses of SCED</a>: what an A-B design can and cannot show. Read this first.</li>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/sced.html">Worked example</a>: a full analysis, from formatting your data to the meta-analysis.</li>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/analytic-choices.html">Analytic choices</a>: the reasoning behind the methods, and their limits.</li>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html">Pooling Ruscio’s A</a>: how Ruscio’s A is combined across participants, and why.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="upgrading">Upgrading<a class="anchor" aria-label="anchor" href="#upgrading"></a>
 </h2>
-<p>The package was called <code>SCED</code> until version 0.5.0. If you have the old version, run <code>remove.packages("SCED")</code> before you install this one.</p>
-<p>Version 0.3.0 changes some results, including the default meta-analysis. Versions 0.2 and 0.2.1 reported Ruscio’s A in the wrong direction. See the <a href="https://ianhussey.github.io/sced/news/">changelog</a> before comparing results between versions.</p>
+<p><strong>Versions 0.2 and 0.2.1 reported Ruscio’s A in the wrong direction</strong>, and version 0.3.0 changed other results, so see the <a href="https://ianhussey.github.io/sced/news/">changelog</a> before comparing versions. If you have a version from before 0.5.0, when the package was called <code>SCED</code>, run <code>remove.packages("SCED")</code> first.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2025). sced: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs. <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of A-B Single Case Experimental Designs (Version 0.6.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Give the version that you used, which <code>packageVersion("sced")</code> returns.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
