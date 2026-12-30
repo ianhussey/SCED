@@ -1,3 +1,13 @@
+# sced 0.11.0
+
+`sced_analysis()` no longer returns *p* values for individual participants. Effect sizes, their default intervals, and the results of `sced_multilevel()` and `sced_meta_analysis()` are unchanged.
+
+* The permutation test and its `p` column were removed from `sced_analysis()`. **We advise against calculating *p* values for individual participants in another way.** They invite people to count how many participants had a significant result, and to use the count to judge whether scores changed overall. This is vote counting, and it is invalid. See [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html#counting-p-values).
+* To summarize the change across participants, or to generalize beyond them, use the multilevel model, `sced_multilevel()`. If you cannot use it, fall back on the two steps of `sced_analysis()` and `sced_meta_analysis()`, which do not control for changes over time. The documentation now presents them in this order.
+* `sced_plot_brinley()` no longer has the `significance` argument, which marked participants by these *p* values.
+* The coin package is no longer needed. The bootES package is now optional, and is needed only for `sced_analysis(interval = "bootstrap")`, which tells you how to install it. With that option, the standard error and interval of Hedges' g differ slightly from those of earlier versions, because they use different random numbers.
+* `n_boots` and `seed` now affect `sced_analysis()` only if `interval = "bootstrap"`.
+
 # sced 0.10.1
 
 * Rounding now uses the roundwork package instead of janitor. Rounded results are the same, except that small negative numbers in formatted text are now shown as, e.g., "0.00" instead of "-0.00".

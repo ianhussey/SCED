@@ -1,11 +1,10 @@
 #' Analyse each participant's data
 #'
-#' Calculates a permutation test, effect sizes, and descriptive statistics for each participant in a
-#' Single Case Experimental Design with two conditions, such as A-B or ABAB.
+#' Calculates effect sizes and descriptive statistics for each participant in a Single Case Experimental Design with two conditions, such as A-B or ABAB.
 #'
-#' All inferential statistics assume that the data points within a phase are independent of one another. Repeated
-#' measurements of one person are often autocorrelated. Positive autocorrelation makes *p* values too small and
-#' intervals too narrow; see `vignette("analytic-choices")` for how large this effect can be. Use [sced_sensitivity()]
+#' All intervals assume that the data points within a phase are independent of one another. Repeated
+#' measurements of one person are often autocorrelated. Positive autocorrelation makes intervals
+#' too narrow; see `vignette("analytic-choices")` for how large this effect can be. Use [sced_sensitivity()]
 #' to check how strong autocorrelation would have to be to change each participant's result.
 #'
 #' The interval of Ruscio's A is Newcombe's (2006) method 5. It contains the values of A that the estimate does not
@@ -16,8 +15,22 @@
 #' the alternatives in simulations, and with the results of the SingleCaseES package.
 #'
 #' The results describe how much each participant's scores changed, and not why. They take no account of changes over
-#' time that would have happened anyway. If participants started phase B at different timepoints, use [sced_multilevel()]
-#' to estimate the effect across participants.
+#' time that would have happened anyway.
+#'
+#' @section Why there are no *p* values:
+#' Versions before 0.11.0 returned the *p* value of a permutation test for each participant. This was removed, and we
+#' advise against calculating *p* values for individual participants in another way. They invite people to count how
+#' many participants had a significant result, and to use that count to judge whether scores changed overall. This is
+#' vote counting, and it is invalid: a non-significant result does not show that a participant did not change, and
+#' adding participants can make the wrong conclusion more likely. Counting the intervals that exclude zero change is the
+#' same mistake. See `vignette("uses-and-misuses")`.
+#'
+#' To summarize the change across participants, or to generalize beyond them, analyse them together:
+#'
+#' 1. Use the multilevel model, [sced_multilevel()]. Set its `time` argument to account for changes over time.
+#' 2. Only if you cannot use that model, fall back on two steps: `sced_analysis()`, and then [sced_meta_analysis()].
+#'    **This does not control for time**, so it counts anything that changes scores over time, such as natural recovery,
+#'    as part of the effect.
 #'
 #' @section More than two phases:
 #' In designs that withdraw and reintroduce the intervention, such as ABAB, phases are numbered from the changes in
@@ -27,12 +40,12 @@
 #' Use [sced_changes()] to see what happened at each change of phase, which is what these designs are for.
 #'
 #' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
-#' @param n_boots The permutation test uses `10 * n_boots` permutations. With `interval = "bootstrap"`, this is also the number of bootstrapped resamples.
+#' @param n_boots Number of bootstrapped resamples. Only used if `interval = "bootstrap"`.
 #' @param invert_effect_sizes By default, positive effects mean that scores are higher in phase B than in phase A. Set this to `TRUE` if the intervention is expected to decrease scores, so that positive effects mean that scores are lower in phase B. This applies to `median_difference`, `ruscios_A`, and `hedges_g`. It does not affect the trends.
 #' @param adjust_probability_ceiling Deprecated, and has no effect.
 #' @param assess_deviation_outliers If `TRUE`, flag participants whose baseline is unusually variable relative to that of the other participants. See `deviation_A_likely_outlier` below.
-#' @param seed Seed for the permutations and bootstraps, so that results are reproducible. Your session's random number generator is left as it was. Use `NULL` to use the session's generator.
-#' @param interval How to calculate the standard errors and 95% confidence intervals of Ruscio's A and Hedges' g. `"analytic"` uses formulas (see Details). `"bootstrap"` uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short.
+#' @param seed Seed for the bootstraps, so that results are reproducible. Only used if `interval = "bootstrap"`. Your session's random number generator is left as it was. Use `NULL` to use the session's generator.
+#' @param interval How to calculate the standard errors and 95% confidence intervals of Ruscio's A and Hedges' g. `"analytic"` uses formulas (see Details). `"bootstrap"` uses bias corrected and accelerated bootstrapped intervals, as versions before 0.8.0 did. These are too narrow when phases are short, and need the bootES package to be installed.
 #'
 #' @return A tibble with one row per participant and the following columns.
 #' \describe{
@@ -42,26 +55,22 @@
 #'   \item{deviation_A_likely_outlier}{`TRUE` if the participant's baseline is unusually variable, or `NA` if this was not assessed. It is determined by a random effects meta-analysis of the log median absolute deviations in phase A, with the influence diagnostics of [metafor::influence.rma.uni()]. Participants are flagged if they are influential and their deviation is above average. This should be combined with inspection of the plot and judgement, and not used to exclude participants thoughtlessly.}
 #'   \item{trend_A, trend_B}{Slope of the ranked scores on the ranked timepoints within phase A and phase B (the first of each, if there are several). This equals Spearman's correlation when there are no tied scores. Trends in phase A make differences between phases difficult to interpret. The `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.}
 #'   \item{autocorrelation}{Estimated correlation between the errors of adjacent measurements, corrected for bias in short phases and limited to the range from -.95 to .95. This is very imprecise for one participant, so interpret the pooled estimate of [sced_autocorrelation()] instead. `NA` if scores do not vary within phases.}
-#'   \item{p}{Two-sided *p* value from a Monte Carlo permutation test of the difference in mean scores between phases. `NA` if all scores are identical.}
 #'   \item{median_difference}{Median score in phase B minus median score in phase A. This is useful alongside Ruscio's A, which cannot distinguish between large and very large effects once the phases no longer overlap.}
 #'   \item{ruscios_A}{Ruscio's (2008) A: the probability that a randomly selected data point in phase B is higher than a randomly selected data point in phase A, with ties counted as half. Ranges from 0 to 1, where 0.5 is no effect. Also known as the Non-overlap of All Pairs, the area under the curve, the common language effect size, and the probability of superiority. For normal data with equal variances, a Cohen's d of 1.5 corresponds to an A of about .86. The `_se` column is its standard error and `_ci_lwr` and `_ci_upr` its 95% confidence interval.}
 #'   \item{hedges_g}{Hedges' g: the difference in means divided by the pooled within-phase standard deviation, corrected for bias in small samples. It is standardized by variation within one person, so it is not comparable with a Cohen's d from a group design, and Cohen's cutoffs for small, medium and large do not apply. The `_se` column is its standard error and `_ci_lwr` and `_ci_upr` its 95% confidence interval. Returned as 0 with no interval if all scores are identical, and as `NA` if scores do not vary within either phase but differ between them.}
 #'   \item{interval_method}{The value of `interval`, for your records.}
 #' }
-#' @seealso [sced_changes()] for designs with more than two phases, [sced_plot()] and [sced_plot_brinley()] to plot the data, [sced_meta_analysis()] to combine participants, and the article
+#' @seealso [sced_multilevel()] to analyse all participants together, [sced_changes()] for designs with more than two phases, [sced_plot()] and [sced_plot_brinley()] to plot the data, [sced_meta_analysis()] to combine participants if a multilevel model cannot be used, and the article
 #' [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html) for how Ruscio's A is combined.
 #' @references
 #' Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. *Journal of Educational Statistics, 6*(2), 107-128. \doi{10.3102/10769986006002107}
 #'
 #' Newcombe, R. G. (2006). Confidence intervals for an effect size measure based on the Mann-Whitney statistic. Part 2: Asymptotic methods and evaluation. *Statistics in Medicine, 25*(4), 559-573. \doi{10.1002/sim.2324}
 #'
-#' Phipson, B., & Smyth, G. K. (2010). Permutation P-values should never be zero. *Statistical Applications in Genetics and Molecular Biology, 9*(1). \doi{10.2202/1544-6115.1585}
-#'
 #' Ruscio, J. (2008). A probability-based measure of effect size: Robustness to base rates and other factors. *Psychological Methods, 13*(1), 19-30. \doi{10.1037/1082-989X.13.1.19}
 #' @export
 #' @examples
-#' # fewer resamples than the default, so that the example runs quickly
-#' results <- sced_analysis(data = simulated_data, n_boots = 200)
+#' results <- sced_analysis(data = simulated_data)
 #' round_df(results, 2)
 sced_analysis <- function(data,
                           n_boots = 2000,
@@ -72,6 +81,10 @@ sced_analysis <- function(data,
                           interval = c("analytic", "bootstrap")) {
 
   interval <- match.arg(interval)
+  if (interval == "bootstrap" && !requireNamespace("bootES", quietly = TRUE)) {
+    stop("`interval = \"bootstrap\"` needs the bootES package. Install it with install.packages(\"bootES\"), ",
+         "or use the default, `interval = \"analytic\"`.", call. = FALSE)
+  }
 
   if (!isFALSE(adjust_probability_ceiling)) {
     warning("`adjust_probability_ceiling` is deprecated and has no effect.", call. = FALSE)
@@ -108,18 +121,15 @@ sced_analysis <- function(data,
     dplyr::rename(trend_A = trend_A_estimate,
                   trend_B = trend_B_estimate)
 
-  resampled <- with_local_seed(seed, {
+  effect_sizes <- with_local_seed(seed, {
 
-    p_and_g <- data |>
+    hedges_g <- data |>
       dplyr::group_by(Participant) |>
-      dplyr::group_modify(~ dplyr::bind_cols(
-        p = permutation_p(.x$Score, .x$Condition, n_permutations = n_boots * 10),
-        if (interval == "analytic") {
-          hedges_g_analytic(.x$Score, .x$Condition, participant = .y$Participant)
-        } else {
-          hedges_g_boot(.x$Score, .x$Condition, n_boots = n_boots, participant = .y$Participant)
-        }
-      )) |>
+      dplyr::group_modify(~ if (interval == "analytic") {
+        hedges_g_analytic(.x$Score, .x$Condition, participant = .y$Participant)
+      } else {
+        hedges_g_boot(.x$Score, .x$Condition, n_boots = n_boots, participant = .y$Participant)
+      }) |>
       dplyr::ungroup()
 
     ruscios_A <- data |>
@@ -131,12 +141,12 @@ sced_analysis <- function(data,
       }) |>
       dplyr::ungroup()
 
-    dplyr::left_join(p_and_g, ruscios_A, by = "Participant")
+    dplyr::left_join(hedges_g, ruscios_A, by = "Participant")
   })
 
   results <- descriptives |>
     dplyr::left_join(trends, by = "Participant") |>
-    dplyr::left_join(resampled, by = "Participant") |>
+    dplyr::left_join(effect_sizes, by = "Participant") |>
     dplyr::mutate(interval_method = interval)
 
   if (invert_effect_sizes) {
@@ -158,7 +168,7 @@ sced_analysis <- function(data,
                 trend_A, trend_A_ci_lwr, trend_A_ci_upr,
                 trend_B, trend_B_ci_lwr, trend_B_ci_upr,
                 autocorrelation,
-                p, median_difference,
+                median_difference,
                 ruscios_A, ruscios_A_se, ruscios_A_ci_lwr, ruscios_A_ci_upr,
                 hedges_g, hedges_g_se, hedges_g_ci_lwr, hedges_g_ci_upr,
                 interval_method)

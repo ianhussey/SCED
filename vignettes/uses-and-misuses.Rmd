@@ -52,7 +52,7 @@ results <- sced_analysis(recovery, invert_effect_sizes = TRUE)
 meta <- sced_meta_analysis(results)
 ```
 
-The difference between phases is significant for `r sum(results$p < .05)` of the `r nrow(results)` participants, and the meta-analysis finds a large improvement:
+Participants' Hedges' g ranges from `r sprintf("%.2f", min(results$hedges_g))` to `r sprintf("%.2f", max(results$hedges_g))`, where positive values are improvements, and the meta-analysis finds a large improvement:
 
 - `r meta$meta_effect_size`
 
@@ -123,7 +123,7 @@ results_selected <- sced_analysis(selected, invert_effect_sizes = TRUE)
 meta_selected <- sced_meta_analysis(results_selected)
 ```
 
-The average baseline trend was close to zero (`r sprintf("%.2f", mean(results_selected$trend_A))`), on a scale from -1 to 1. Even so, `r sum(results_selected$p < .05 & results_selected$hedges_g > 0)` of the `r nrow(results_selected)` participants improved significantly, `r sum(results_selected$p < .05 & results_selected$hedges_g < 0)` got significantly worse, and the meta-analysis finds an average improvement:
+The average baseline trend was close to zero (`r sprintf("%.2f", mean(results_selected$trend_A))`), on a scale from -1 to 1. Even so, the meta-analysis of the `r nrow(results_selected)` participants finds an average improvement:
 
 - `r meta_selected$meta_effect_size`
 
@@ -187,13 +187,19 @@ It is tempting to summarize a study as "the intervention worked for 4 out of 10 
 - **More participants make it worse.** In the same example, the chance that most participants are significant is `r majority(10)`% with 10 participants, and `r majority(50)`% with 50. The more data you have, the more certain you are to reach the wrong conclusion ([Hedges & Olkin, 1980](https://doi.org/10.1037/0033-2909.88.2.359)).
 - **Some significant results are expected by chance.** If there was no change for anyone, there would still be up to a `r round(100 * (1 - .95^10))`% chance of at least one significant result among 10 participants.
 - **It does not identify who responded.** A significant result for one person and a non-significant one for another does not show that they differ ([Gelman & Stern, 2006](https://doi.org/10.1198/000313006X152649)).
+- **Counting intervals is the same mistake.** A 95% interval that excludes zero is the same as a significant result.
 - **It ignores what matters**, i.e., how large the changes were, and how precisely they were estimated.
 
 The Cochrane Handbook describes vote counting based on statistical significance as unacceptable ([McKenzie & Brennan, 2024](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-12)).
 
-**Use a meta-analysis instead.** It combines the size of each participant's change, takes its precision into account, and estimates how much the change differs between participants. This is what `sced_meta_analysis()` does. Report the prediction interval as well as the mean, because it describes how much the change is likely to vary from person to person.
+**This is why `sced_analysis()` does not return *p* values.** It did before version 0.11.0. We advise against calculating them for each participant in another way, because once they are in a table, you or your readers are likely to count them.
 
-If participants started the intervention at different timepoints, `sced_multilevel()` is better still. It also combines participants, and can account for changes over time that a meta-analysis would count as part of the effect.
+**To summarize the change across participants, or to generalize beyond them, analyse them together:**
+
+1. **Use the multilevel model, `sced_multilevel()`.** It estimates the mean change and how much the change differs between participants, and its `time` argument can account for changes over time. See `vignette("multilevel-models")`.
+2. **Only if you cannot use that model, fall back on two steps**: `sced_analysis()`, and then `sced_meta_analysis()`. This also combines the size of each participant's change, and takes its precision into account. But **it does not control for time**, so natural recovery and anything else that changes scores over time is counted as part of the effect, as in example 1.
+
+Report the prediction interval as well as the mean, because it describes how much the change is likely to vary from person to person.
 
 Classic introductions to meta-analysis are Hedges and Olkin (1985), Borenstein et al. (2009), and Cooper et al. (2019). All are listed below.
 
@@ -202,7 +208,7 @@ Classic introductions to meta-analysis are Hedges and Olkin (1985), Borenstein e
 - **Pooling everyone's data in one test.** Measurements from the same person are not independent, so 6 people measured 20 times are not 120 participants.
 - **Reporting only the participants who improved**, or choosing exclusions after seeing the results.
 - **Comparing effect sizes with those of RCTs.** Here, Hedges' g is the change within a person relative to how much that person's scores vary. In an RCT, it is the difference between groups relative to how much people vary. They are not on the same scale, and only the RCT's is adjusted for what would have happened anyway. For similar reasons, [Cuijpers et al. (2017)](https://doi.org/10.1017/S2045796016000809) argue that pre-post effect sizes should not be used in meta-analyses of treatments.
-- **Treating the meta-analysis as evidence of efficacy.** Meta-analysis is the right way to combine participants, but it inherits the limits of the design. The examples above show this.
+- **Treating the meta-analysis as evidence of efficacy.** Combining participants gives a better description of the change, but it inherits the limits of the design. The examples above show this.
 
 For the reasoning behind this package's own methods, and their weaknesses, see `vignette("analytic-choices")`.
 

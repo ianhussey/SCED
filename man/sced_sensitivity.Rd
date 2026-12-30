@@ -31,9 +31,11 @@ A list with the following elements.
 Recalculates each participant's \emph{p} value and Hedges' g under a range of assumed autocorrelations, and finds how strong autocorrelation would have to be for the difference between phases to no longer be significant.
 }
 \details{
-\code{\link[=sced_analysis]{sced_analysis()}} assumes that measurements are independent. If they are positively autocorrelated, its \emph{p} values are too small. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare the tipping points with \code{\link[=sced_autocorrelation]{sced_autocorrelation()}}, and with what is plausible for your measure and the time between measurements.
+\code{\link[=sced_analysis]{sced_analysis()}} assumes that measurements are independent. If they are positively autocorrelated, its intervals are too narrow. One participant's autocorrelation can rarely be estimated well enough to correct for it, so this function shows the results for several values instead. Compare the tipping points with \code{\link[=sced_autocorrelation]{sced_autocorrelation()}}, and with what is plausible for your measure and the time between measurements.
 
-The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The \emph{p} values and intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, the intervals are those of \code{sced_analysis()}, and the \emph{p} values are those of a t test, so they differ somewhat from its permutation \emph{p} values. Measurements are treated as evenly spaced, and trends are not modelled.
+The phases are compared by generalized least squares, for a first order autoregressive process with the assumed autocorrelation. The \emph{p} values and intervals are exact if scores are normally distributed and the assumed value is correct. At an autocorrelation of 0, the intervals are those of \code{sced_analysis()}, and the \emph{p} values are those of a t test. Measurements are treated as evenly spaced, and trends are not modelled.
+
+\strong{Use the \emph{p} values and tipping points only to judge how robust each participant's result is.} Do not count how many participants are significant to judge whether scores changed overall. This is vote counting, and it is invalid. See the section on \emph{p} values in \code{\link[=sced_analysis]{sced_analysis()}}.
 
 For a model that estimates autocorrelation along with trends and the variation between participants, see \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }

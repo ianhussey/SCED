@@ -15,9 +15,9 @@ An A-B design has one change of phase per participant. Anything else that change
 
 # Autocorrelation
 
-All of the package's tests and intervals treat the measurements within a phase as independent. Measurements of one person close together in time are often similar, i.e., positively autocorrelated. There is then less information in the data than the number of timepoints suggests, and *p* values are too small.
+All of the package's tests and intervals treat the measurements within a phase as independent. Measurements of one person close together in time are often similar, i.e., positively autocorrelated. There is then less information in the data than the number of timepoints suggests, so *p* values are too small and intervals are too narrow.
 
-This table shows how often the permutation test in `sced_analysis()` is significant (p ≤ .05) when there is no effect. It should be 5%.
+This table shows how often a permutation test of one participant's data is significant (p ≤ .05) when there is no effect. It should be 5%. `sced_analysis()` returned this test before version 0.11.0.
 
 | Autocorrelation | 10 timepoints per phase | 20 timepoints per phase |
 |---:|---:|---:|
@@ -77,7 +77,7 @@ The recommended approach is therefore:
 1. Estimate autocorrelation with `sced_autocorrelation()`, and consider its confidence interval, which was itself too narrow with 5 timepoints per phase and strong autocorrelation.
 2. Report each participant's tipping point from `sced_sensitivity()`, i.e., the lowest autocorrelation at which the result is no longer significant.
 3. Be cautious about results whose tipping point is within the plausible range for your measure.
-4. Put more weight on the meta-analysis than on participants' *p* values.
+4. Base conclusions about the participants as a group on `sced_multilevel()`, which estimates autocorrelation, and not on how many participants have a significant result.
 
 Autocorrelation also makes Hedges' g too large, because scores within a short phase then vary less than they would over a longer time. With an autocorrelation of 0.6 and 5 timepoints per phase, a true effect of 1.5 was estimated as 1.95 on average when autocorrelation was ignored. The meta-analysis uses the uncorrected values, so this applies to its pooled effect too.
 
@@ -88,6 +88,14 @@ These methods assume that measurements are evenly spaced, and that autocorrelati
 If autocorrelation is a central concern, or if there are trends, use a model that estimates these together with the variation between participants. `sced_multilevel()` does this, and `vignette("multilevel-models")` introduces it. The [scdhlm](https://jepusto.github.io/scdhlm/) package has more options. Its effect sizes are also designed to be comparable with those of group designs, unlike the Hedges' g in this package. It needs several participants, and more decisions about the model.
 
 When you design a study, leaving more time between measurements can reduce autocorrelation. You can use the `autocorrelation` argument of `simulate_data()` to check how your design would be affected.
+
+# No *p* values for each participant
+
+Until version 0.11.0, `sced_analysis()` returned the *p* value of a permutation test for each participant. We removed it, and advise against calculating such *p* values in another way, because they invite people to count how many participants had a significant result. That is vote counting, and it is invalid. `vignette("uses-and-misuses")` explains why. The table above shows a second problem: with autocorrelation, these tests are significant far too often.
+
+To summarize the change across participants, or to generalize beyond them, use the multilevel model, `sced_multilevel()`. If you cannot use it, fall back on the two steps of `sced_analysis()` and `sced_meta_analysis()`. **The two steps do not control for time**, so they count anything that changes scores over time as part of the effect.
+
+`sced_sensitivity()` still reports *p* values, to show how each participant's result depends on autocorrelation. Do not count those either.
 
 # Effect sizes for each participant
 
