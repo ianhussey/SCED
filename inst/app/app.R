@@ -47,58 +47,60 @@ ui <- page_navbar(
   ),
 
   nav_panel(
-    "2. Plot", value = "plot",
-    layout_sidebar(
-      sidebar = sidebar(
-        width = 300,
-        radioButtons("level", "Show each phase's", c("Mean, from the multilevel model" = "model", "Median and trend" = "median",
-                                                     "Scores only" = "none")),
-        conditionalPanel("input.level == 'median'",
-                         checkboxInput("spread", "Shade the spread around each median", FALSE)),
-        checkboxInput("stepped", "Join the phase changes into one stepped line", FALSE),
-        textInput("x_label", "Label of the horizontal axis", "Timepoint"),
-        textInput("y_label", "Label of the vertical axis", "Score"),
-        downloadButton("save_plot", "Download plot")
-      ),
-      uiOutput("plot_notes"),
-      plotOutput("plot", height = "auto")
-    )
-  ),
-
-  nav_panel(
-    "3. Mean change", value = "change",
+    "2. Results", value = "results",
     layout_sidebar(
       sidebar = sidebar(
         width = 320,
+        downloadButton("save_tables", "Download tables (Excel)"),
         radioButtons("improvement", "Which scores are an improvement?",
                      c("Do not mark" = "unset", "Higher scores" = "higher", "Lower scores" = "lower")),
         numericInput("important", "Smallest change that matters, in points (optional)", NA, min = 0),
         p(class = "text-muted small", "Choose this before you look at the results, from previous research or clinical",
           "judgement."),
-        checkboxInput("labels", "Label participants", TRUE),
-        checkboxInput("scores", "Show every score", FALSE),
-        checkboxInput("baseline", "Check for change during the baseline instead", FALSE),
-        downloadButton("save_brinley", "Download plot"),
-        downloadButton("save_tables", "Download tables (Excel)")
+        accordion(
+          open = FALSE,
+          accordion_panel(
+            "Scores over time",
+            radioButtons("level", "Show each phase's", c("Mean, from the multilevel model" = "model",
+                                                         "Median and trend" = "median", "Scores only" = "none")),
+            conditionalPanel("input.level == 'median'",
+                             checkboxInput("spread", "Shade the spread around each median", FALSE)),
+            checkboxInput("stepped", "Join the phase changes into one stepped line", FALSE),
+            textInput("x_label", "Label of the horizontal axis", "Timepoint"),
+            textInput("y_label", "Label of the vertical axis", "Score")
+          ),
+          accordion_panel(
+            "Phase A and B compared",
+            checkboxInput("labels", "Label participants", TRUE),
+            checkboxInput("scores", "Show every score", FALSE),
+            checkboxInput("baseline", "Check for change during the baseline instead", FALSE)
+          ),
+          accordion_panel(
+            "More tables",
+            checkboxInput("unadjusted", "Effect sizes that are not adjusted for time: medians, Ruscio's A, and Hedges' g",
+                          FALSE)
+          )
+        )
       ),
-      uiOutput("result"),
-      uiOutput("brinley_notes"),
-      plotOutput("brinley", height = "560px")
-    )
-  ),
 
-  nav_panel(
-    "4. Each person", value = "person",
-    h4("Each person's change"),
-    uiOutput("person_change"),
-    h4("Effect sizes, not adjusted for time"),
-    p("These describe each person's data alone. They count any change over time as part of the difference between A and B,",
-      "so they can disagree with the table above."),
-    uiOutput("effect_sizes"),
-    p(class = "text-muted", "Ruscio's A is the probability that a random score from B is higher than one from A, and 0.5 means",
-      "no difference. Hedges' g is the difference in means, in standard deviations of that person's scores."),
-    p("Do not count how many people changed to judge whether there was a change overall. Use the mean change for that."),
-    p(downloadButton("save_tables_too", "Download tables (Excel)"))
+      uiOutput("model_note"),
+      uiOutput("result"),
+
+      conditionalPanel(
+        "output.has_data",
+        h4("Scores over time"),
+        plotOutput("plot", height = "auto"),
+        p(downloadButton("save_plot", "Download plot")),
+
+        h4(textOutput("brinley_title", inline = TRUE)),
+        uiOutput("brinley_notes"),
+        plotOutput("brinley", height = "560px"),
+        p(downloadButton("save_brinley", "Download plot"))
+      ),
+
+      uiOutput("person_change"),
+      uiOutput("effect_sizes")
+    )
   ),
 
   nav_spacer(),
@@ -175,9 +177,9 @@ server <- function(input, output, session) {
 
   output$data_next <- renderUI({
     req(loaded()$value)
-    tagList(p("Check that the table is what you expect."), actionButton("to_plot", "Next: plot", class = "btn-primary"))
+    tagList(p("Check that the table is what you expect."), actionButton("to_results", "See the results", class = "btn-primary"))
   })
-  observeEvent(input$to_plot, nav_select("screen", "plot"))
+  observeEvent(input$to_results, nav_select("screen", "results"))
 
   # Plot ----------------------------------------------------------------------------------------------------------------
 
@@ -196,7 +198,6 @@ server <- function(input, output, session) {
     collect(do.call(sced::sced_plot, options))$value + ggplot2::labs(x = input$x_label, y = input$y_label)
   })
 
-  output$plot_notes <- renderUI(if (input$level == "model") model_note())
 
   output$plot <- renderPlot(sced_plot_now(), res = 96, height = function() {
     if (is.null(loaded()$value)) 100 else plot_height(loaded()$value)
@@ -223,6 +224,8 @@ server <- function(input, output, session) {
   })
   observeEvent(input$to_question, nav_select("screen", "data"))
 
+  output$model_note <- renderUI(model_note())
+
   output$time_help <- renderUI({
     question <- time_question(req(loaded()$value))
     if (is.null(model_problem(loaded()$value)) && !is.null(question$help)) note(question$help, type = "warning")
@@ -230,7 +233,9 @@ server <- function(input, output, session) {
 
   # there is nothing to ask if the model cannot be used, or before there is data
   output$can_model <- reactive(!is.null(loaded()$value) && is.null(model_problem(loaded()$value)))
+  output$has_data <- reactive(!is.null(loaded()$value))
   outputOptions(output, "can_model", suspendWhenHidden = FALSE)
+  outputOptions(output, "has_data", suspendWhenHidden = FALSE)
 
   # fitted once, for both the text and the plot
   model <- reactive({
@@ -240,13 +245,15 @@ server <- function(input, output, session) {
   })
 
   output$result <- renderUI({
-    if (!is.null(model_note())) return(model_note())
+    req(loaded()$value)
+    req(is.null(model_note()))
     text <- describe_effect(model()$value$effect, input$time)
     tagList(
       if (input$time == "none") {
         note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
              " of this change.", type = "warning")
       },
+      h4("Mean change"),
       card(card_body(
         p(strong(text[1])),
         lapply(text[-1], p),
@@ -285,7 +292,10 @@ server <- function(input, output, session) {
   output$brinley_notes <- renderUI({
     # if there is no plot, the space for it says why
     req(tryCatch(brinley(), error = function(e) NULL))
-    tagList(if (input$baseline) h5("Were scores already changing during the baseline?"), lapply(brinley()$notes, note))
+    lapply(brinley()$notes, note)
+  })
+  output$brinley_title <- renderText({
+    if (input$baseline) "Were scores already changing during the baseline?" else "Phase A and B compared"
   })
   output$brinley <- renderPlot(brinley()$value, res = 96, alt = paste(
     "Modified Brinley plot. Each point is a participant, and points on the diagonal did not change"))
@@ -293,23 +303,36 @@ server <- function(input, output, session) {
   # Each person ---------------------------------------------------------------------------------------------------------
 
   output$person_change <- renderUI({
-    if (!is.null(model_note())) return(model_note())
+    req(loaded()$value)
+    req(is.null(model_note()))
     table <- person_change_table(model()$value$participants)
     tagList(
+      h4("Each person's change"),
       p(paste0("Positive changes mean that scores were higher in B than in A. From the same multilevel model as the mean",
                " change, ", describe_adjustment(input$time), ".")),
       renderTable(show_table(table, model()$value$effect$se), striped = TRUE),
       p(class = "text-muted", "The standardized change is the change divided by the standard deviation of one person's scores.",
-        "The one on the mean change screen is divided by the standard deviation between people, so do not compare the two."),
+        "The one for the mean change is divided by the standard deviation between people, so do not compare the two."),
+      p("Do not count how many people changed to judge whether there was a change overall. Use the mean change for that."),
       if (anyNA(table$Change)) note("Changes without a number cannot be separated from time in this design.")
     )
   })
 
+  # the older method, which ignores time, is only used if asked for
   effect_sizes <- reactive(collect(sced::sced_analysis(data())))
   output$effect_sizes <- renderUI({
+    req(loaded()$value, input$unadjusted)
     result <- effect_sizes()
     if (!is.null(result$error)) return(note(result$error, type = "danger"))
-    tagList(renderTable(show_table(effect_size_table(result$value)), striped = TRUE), lapply(result$notes, note))
+    tagList(
+      h4("Effect sizes, not adjusted for time"),
+      p("These describe each person's data alone. They count any change over time as part of the difference between A and B,",
+        "so they can disagree with the results of the model."),
+      renderTable(show_table(effect_size_table(result$value)), striped = TRUE),
+      p(class = "text-muted", "Ruscio's A is the probability that a random score from B is higher than one from A, and 0.5",
+        "means no difference. Hedges' g is the difference in means, in standard deviations of that person's scores."),
+      lapply(result$notes, note)
+    )
   })
 
   # Downloads of the results --------------------------------------------------------------------------------------------
@@ -320,12 +343,12 @@ server <- function(input, output, session) {
       `Mean change` = if (!is.null(fit)) mean_change_table(fit$effect),
       Standardized = if (!is.null(fit)) standardized_table(fit$standardized),
       `Each person` = if (!is.null(fit)) person_change_table(fit$participants),
-      `Effect sizes` = if (!is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
+      `Effect sizes` = if (isTRUE(input$unadjusted) && !is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
       Variation = if (!is.null(fit)) variation_table(fit$variation),
-      About = about_table(loaded()$source, if (!is.null(fit)) input$time))
+      About = about_table(loaded()$source, if (!is.null(fit)) input$time, isTRUE(input$unadjusted)))
     result[!vapply(result, is.null, logical(1))]
   })
-  output$save_tables <- output$save_tables_too <- downloadHandler("sced_results.xlsx", function(file) {
+  output$save_tables <- downloadHandler("sced_results.xlsx", function(file) {
     writexl::write_xlsx(tables(), file)
   })
 

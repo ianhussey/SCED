@@ -4,13 +4,13 @@
 #' mean change across participants with a multilevel model and a modified Brinley plot. It covers the package's defaults
 #' and the most common options. For anything else, use the functions directly.
 #'
-#' The app has four screens:
+#' The app has two screens:
 #'
 #' * **Data:** download the template, and load your file. This uses [sced_template()] and [sced_read()]. You also say how
-#' to handle changes over time, because this can change the conclusion. All plots and tables use your answer.
-#' * **Plot:** each participant's scores over time, and their means from the model, from [sced_plot()].
-#' * **Mean change:** the model of [sced_multilevel()] and the plot of [sced_plot_brinley()].
-#' * **Each person:** each participant's change from the same model, and the effect sizes of [sced_analysis()].
+#' to handle changes over time, because this can change the conclusion.
+#' * **Results:** the mean change and each participant's change, as tables and in the plots of [sced_plot()] and
+#' [sced_plot_brinley()]. All of these come from one multilevel model, fitted with [sced_multilevel()]. The effect sizes of
+#' [sced_analysis()], which are not adjusted for time, are left out unless you ask for them.
 #'
 #' Plots can be downloaded as images, and all tables of results as one Excel file.
 #'

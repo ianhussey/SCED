@@ -195,7 +195,7 @@ show_table <- function(table, se = 1) {
 }
 
 # What someone needs to know to report or repeat the results
-about_table <- function(source, time = NULL) {
+about_table <- function(source, time = NULL, unadjusted = FALSE) {
   about <- c("Data" = source,
              "Results of the model" = if (!is.null(time)) {
                paste0("Multilevel model, ", describe_adjustment(time), ". In R: sced_multilevel(data, time = \"", time, "\")")
@@ -206,8 +206,10 @@ about_table <- function(source, time = NULL) {
                paste("Mean change: divided by the standard deviation between single scores of different people. Each person:",
                      "divided by the standard deviation of one person's scores")
              },
-             "Effect sizes" = "Each participant's data alone, not adjusted for changes over time. In R: sced_analysis(data)",
-             "Direction" = "Positive changes and effect sizes, and Ruscio's A above 0.5, mean that scores were higher in B than in A",
+             "Effect sizes" = if (unadjusted) {
+               "Each participant's data alone, not adjusted for changes over time. In R: sced_analysis(data)"
+             },
+             "Direction" = "Positive changes mean that scores were higher in B than in A",
              "Limits" = "These results do not by themselves show that the intervention caused the change",
              "sced version" = as.character(utils::packageVersion("sced")))
   data.frame(Item = names(about), Description = unname(about))

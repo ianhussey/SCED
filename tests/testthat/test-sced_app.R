@@ -87,7 +87,7 @@ test_that("the app fits the chosen model, and plots it", {
     expect_equal(nrow(data()), 45)
     expect_equal(sced_plot_now()$labels$y, "Mood")
     expect_null(sced_plot_now()$labels$caption)
-    expect_match(output$result$html, "answer the question")
+    expect_match(output$model_note$html, "answer the question")
     expect_error(brinley())
 
     session$setInputs(time = "calendar")
@@ -123,7 +123,7 @@ test_that("the app explains data that do not fit", {
 
     data <- as.data.frame(staggered())
     session$setInputs(file = upload(data[data$Participant != data$Participant[1], ]))
-    expect_match(output$result$html, "at least three participants")
+    expect_match(output$model_note$html, "at least three participants")
     expect_match(sced_plot_now()$labels$caption, "phase means, not adjusted")
     expect_s3_class(brinley()$value, "ggplot")
 
@@ -156,23 +156,28 @@ test_that("tables have the results of the package's functions", {
   expect_equal(shown[["95% CI"]], c("[-2.00, -0.50]", "NA"))
 })
 
-test_that("tables can be downloaded, with or without the model", {
+test_that("tables can be downloaded, and unadjusted effect sizes are left out unless asked for", {
   shiny::testServer(app, {
-    session$setInputs(file = upload(staggered()))
-    expect_match(output$person_change$html, "answer the question")
-    expect_equal(readxl::excel_sheets(output$save_tables), c("Effect sizes", "About"))
+    session$setInputs(file = upload(staggered()), unadjusted = FALSE)
+    expect_equal(readxl::excel_sheets(output$save_tables), "About")
 
     session$setInputs(time = "calendar")
-    sheets <- c("Mean change", "Standardized", "Each person", "Effect sizes", "Variation", "About")
+    sheets <- c("Mean change", "Standardized", "Each person", "Variation", "About")
     expect_equal(readxl::excel_sheets(output$save_tables), sheets)
     saved <- readxl::read_excel(output$save_tables, sheet = "Mean change")
     expect_equal(saved$Change, model()$value$effect$estimate)
     saved <- readxl::read_excel(output$save_tables, sheet = "Standardized")
     expect_equal(saved[["Standardized change"]], model()$value$standardized$estimate[1])
-    expect_match(helpers$about_table("x", "calendar")$Description[2], "adjusted for changes at each timepoint")
     expect_match(output$person_change$html, "same multilevel model")
+    expect_error(output$effect_sizes)
+
+    session$setInputs(unadjusted = TRUE)
+    expect_match(output$effect_sizes$html, "not adjusted for time")
+    expect_true("Effect sizes" %in% readxl::excel_sheets(output$save_tables))
     expect_equal(effect_sizes()$value$hedges_g, sced_analysis(data())$hedges_g)
   })
+  expect_match(helpers$about_table("x", "calendar")$Description[2], "adjusted for changes at each timepoint")
+  expect_false("Effect sizes" %in% helpers$about_table("x")$Item)
 })
 
 test_that("the sheet called Data is read, unless another is chosen", {

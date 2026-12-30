@@ -15,13 +15,13 @@ mean change across participants with a multilevel model and a modified Brinley p
 and the most common options. For anything else, use the functions directly.
 }
 \details{
-The app has four screens:
+The app has two screens:
 \itemize{
 \item \strong{Data:} download the template, and load your file. This uses \code{\link[=sced_template]{sced_template()}} and \code{\link[=sced_read]{sced_read()}}. You also say how
-to handle changes over time, because this can change the conclusion. All plots and tables use your answer.
-\item \strong{Plot:} each participant's scores over time, and their means from the model, from \code{\link[=sced_plot]{sced_plot()}}.
-\item \strong{Mean change:} the model of \code{\link[=sced_multilevel]{sced_multilevel()}} and the plot of \code{\link[=sced_plot_brinley]{sced_plot_brinley()}}.
-\item \strong{Each person:} each participant's change from the same model, and the effect sizes of \code{\link[=sced_analysis]{sced_analysis()}}.
+to handle changes over time, because this can change the conclusion.
+\item \strong{Results:} the mean change and each participant's change, as tables and in the plots of \code{\link[=sced_plot]{sced_plot()}} and
+\code{\link[=sced_plot_brinley]{sced_plot_brinley()}}. All of these come from one multilevel model, fitted with \code{\link[=sced_multilevel]{sced_multilevel()}}. The effect sizes of
+\code{\link[=sced_analysis]{sced_analysis()}}, which are not adjusted for time, are left out unless you ask for them.
 }
 
 Plots can be downloaded as images, and all tables of results as one Excel file.
