@@ -1,0 +1,236 @@
+#' Modified Brinley plot (experimental)
+#'
+#' Plots every participant's phase B score against their phase A score, one point per participant. Points on the solid
+#' diagonal did not change. Points above it had higher scores in phase B, and points below it had lower scores.
+#'
+#' **This function is a prototype. Its arguments and appearance may change.**
+#'
+#' The diamond is the mean of the participants' changes, giving each participant equal weight. It is placed at the
+#' participants' mean phase A score. The vertical line through it is the 95% confidence interval of the mean change, from
+#' a one-sample *t* test of the participants' changes. The interval includes zero change if the line crosses the
+#' diagonal. It is in the units of `Score`, so it is not the standardized estimate of [sced_meta_analysis()].
+#'
+#' `important_change` and `significance` answer different questions. The first asks whether a change is large enough to
+#' matter, and is one distance from the diagonal for everyone, so it is drawn as lines. The second asks whether a
+#' participant's change could be due to chance. It depends on how variable their scores are and on how many there are,
+#' so it differs between participants and is shown by their point.
+#'
+#' @section Why "improvement" and not "benefit":
+#' The sides of the diagonal are labelled "Improvement" and "Deterioration", and not "Benefit" and "Harm", on purpose.
+#' Improvement and deterioration describe what happened to the scores. Benefit and harm say that the intervention caused
+#' it, which a single baseline A-B design cannot show. Scores can also change because of natural recovery, regression to
+#' the mean, or something else that happened at the same time. A participant in the improvement area may have improved
+#' without the intervention, and one in the deterioration area may have got worse despite it.
+#'
+#' Use the same wording when you describe the plot: "7 of 10 participants improved", not "7 of 10 participants
+#' benefited". See [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html), or
+#' `vignette("uses-and-misuses")`, for the reasons and for designs that can support causal claims.
+#'
+#' @section Checking the baseline:
+#' The plot does not show time, so a trend that began in the baseline can look like a change between phases. Inspect
+#' [sced_plot()] too.
+#' `compare = "baseline"` plots the second half of phase A against the first half, to check whether scores were already
+#' changing before the intervention. Points should be scattered around the diagonal. If most are on one side of it, the
+#' change between phases may be a continuation of that trend. With an odd number of timepoints, the middle one is in the
+#' second half. Participants with only one timepoint in phase A are left out, with a warning.
+#'
+#' Points near the diagonal do not prove that there was no trend, especially when baselines are short. The two halves are
+#' also closer together in time than phases A and B are, so a steady trend looks smaller in this plot than in the plot of
+#' the phases.
+#'
+#' @inheritParams sced_analysis
+#' @param compare Plot phase B against phase A (`"phases"`), or the second half of phase A against the first half
+#' (`"baseline"`). See the section on checking the baseline.
+#' @param summary Use the `"median"` or `"mean"` of each phase, or of each half of phase A.
+#' @param pooled If `TRUE`, draw the mean change as a diamond with its 95% confidence interval.
+#' @param improvement Whether `"higher"` or `"lower"` scores are an improvement. If given, the sides of the diagonal are
+#' labelled as improvement and deterioration. If `NULL`, they are labelled only as higher and lower.
+#' @param important_change An optional number: the smallest change, in the units of `Score`, that would matter in
+#' practice. Dashed lines are drawn this far either side of the diagonal. If `improvement` is also given, the areas
+#' beyond them are shaded. Choose it before seeing the results, from previous research or clinical judgement.
+#' @param cutoff An optional score to mark on both axes, such as a clinical cutoff.
+#' @param significance An optional result of [sced_analysis()] for the same data. Points are then filled for participants
+#' whose permutation test had *p* < .05, and hollow for the others. These tests assume that there is no autocorrelation.
+#' They compare the phases, so this cannot be used with `compare = "baseline"`. Do not count the filled points to
+#' judge whether there was a change overall, as this is vote counting. Use the diamond and its interval.
+#' @param show_MAD_interval If `TRUE`, draw a cross on each point that extends one median absolute deviation either side,
+#' to show how much that participant's scores varied within each phase or half. It does not show whether they changed.
+#' @param label If `TRUE`, label points with the participant.
+#' @param limits An optional pair of numbers for the ends of both axes, such as the lowest and highest possible scores.
+#' @return A ggplot object, which can be modified with ggplot2's functions.
+#' @references
+#' Blampied, N. M. (2017). Analyzing therapeutic change using modified Brinley plots: History, construction, and
+#' interpretation. *Behavior Therapy, 48*(1), 115-127. \doi{10.1016/j.beth.2016.09.002}
+#' @export
+#' @examples
+#' sced_plot_brinley(simulated_data)
+#'
+#' sced_plot_brinley(simulated_data, improvement = "higher", important_change = 1)
+#'
+#' # were scores already changing during the baseline?
+#' sced_plot_brinley(simulated_data, compare = "baseline")
+sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary = c("median", "mean"), pooled = TRUE,
+                              improvement = NULL, important_change = NULL, cutoff = NULL, significance = NULL,
+                              show_MAD_interval = FALSE, label = TRUE, limits = NULL) {
+
+  compare <- match.arg(compare)
+  summary <- match.arg(summary)
+  centre <- switch(summary, median = stats::median, mean = mean)
+  if (!is.null(improvement)) {
+    improvement <- match.arg(improvement, c("higher", "lower"))
+  }
+  if (!is.null(important_change) &&
+      !(is.numeric(important_change) && length(important_change) == 1 && isTRUE(important_change > 0))) {
+    stop("`important_change` must be a single number above zero, or NULL.", call. = FALSE)
+  }
+  if (!is.null(limits) && !(is.numeric(limits) && length(limits) == 2 && isTRUE(limits[1] < limits[2]))) {
+    stop("`limits` must be two increasing numbers, or NULL.", call. = FALSE)
+  }
+
+  if (compare == "baseline" && !is.null(significance)) {
+    stop("`significance` tests the change between phases, so it cannot be used with `compare = \"baseline\"`.",
+         call. = FALSE)
+  }
+
+  data <- check_sced_data(data)
+  if (compare == "baseline") {
+    data <- split_baseline(data)
+  }
+
+  plot_data <- data |>
+    dplyr::group_by(Participant) |>
+    dplyr::summarize(score_A = centre(Score[Condition == "A"]),
+                     score_B = centre(Score[Condition == "B"]),
+                     mad_A = stats::mad(Score[Condition == "A"]),
+                     mad_B = stats::mad(Score[Condition == "B"]),
+                     .groups = "drop")
+
+  plot_data$significant <- TRUE
+  if (!is.null(significance)) {
+    if (!is.data.frame(significance) || !all(c("Participant", "p") %in% names(significance)) ||
+        !all(plot_data$Participant %in% significance$Participant)) {
+      stop("`significance` must be the output of sced_analysis() for the same participants.", call. = FALSE)
+    }
+    p_values <- significance$p[match(plot_data$Participant, significance$Participant)]
+    # p is NA only if a participant's scores were all identical, which is no change
+    plot_data$significant <- !is.na(p_values) & p_values < .05
+  }
+
+  mean_change <- if (pooled) pool_changes(plot_data$score_A, plot_data$score_B)
+
+  if (is.null(limits)) {
+    # the same limits on both axes, so that the diagonal is at 45 degrees
+    margin_A <- if (show_MAD_interval) plot_data$mad_A else 0
+    margin_B <- if (show_MAD_interval) plot_data$mad_B else 0
+    limits <- range(plot_data$score_A - margin_A, plot_data$score_A + margin_A,
+                    plot_data$score_B - margin_B, plot_data$score_B + margin_B,
+                    mean_change$y, mean_change$lwr, mean_change$upr, cutoff, na.rm = TRUE)
+    limits <- limits + c(-1, 1) * 0.08 * max(diff(limits), 1e-8)
+  }
+
+  plot <- ggplot2::ggplot(plot_data, ggplot2::aes(x = score_A, y = score_B))
+
+  if (!is.null(important_change)) {
+    if (!is.null(improvement)) {
+      colours <- c(higher = "#2a78d6", lower = "#eb6834")
+      if (improvement == "lower") colours <- c(higher = "#eb6834", lower = "#2a78d6")
+      # polygons that reach beyond the plot, which are clipped at its edges
+      far <- limits + c(-2, 2) * diff(limits)
+      plot <- plot +
+        ggplot2::annotate("polygon", x = far[c(1, 2, 1)], y = c(far + important_change, far[2] + important_change),
+                          fill = colours[["higher"]], alpha = 0.12) +
+        ggplot2::annotate("polygon", x = far[c(1, 2, 2)], y = c(far - important_change, far[1] - important_change),
+                          fill = colours[["lower"]], alpha = 0.12)
+    }
+    plot <- plot +
+      ggplot2::geom_abline(slope = 1, intercept = c(-1, 1) * important_change, linetype = "dashed", colour = "grey40")
+  }
+
+  plot <- plot + ggplot2::geom_abline(slope = 1, intercept = 0)
+
+  if (!is.null(cutoff)) {
+    plot <- plot +
+      ggplot2::geom_hline(yintercept = cutoff, linetype = "dotted") +
+      ggplot2::geom_vline(xintercept = cutoff, linetype = "dotted")
+  }
+  if (show_MAD_interval) {
+    plot <- plot +
+      ggplot2::geom_segment(ggplot2::aes(x = score_A - mad_A, xend = score_A + mad_A, yend = score_B),
+                            colour = "grey60") +
+      ggplot2::geom_segment(ggplot2::aes(y = score_B - mad_B, yend = score_B + mad_B, xend = score_A),
+                            colour = "grey60")
+  }
+
+  plot <- plot +
+    ggplot2::geom_point(ggplot2::aes(fill = significant), shape = 21, size = 2.2) +
+    ggplot2::scale_fill_manual(values = c(`TRUE` = "black", `FALSE` = "white"),
+                               breaks = c(TRUE, FALSE), labels = c("p < .05", "p \u2265 .05"), name = NULL,
+                               guide = if (is.null(significance)) "none" else "legend")
+
+  if (pooled) {
+    if (!is.na(mean_change$lwr)) {
+      plot <- plot + ggplot2::annotate("segment", x = mean_change$x, xend = mean_change$x,
+                                       y = mean_change$lwr, yend = mean_change$upr, linewidth = 0.8)
+    }
+    plot <- plot + ggplot2::annotate("point", x = mean_change$x, y = mean_change$y, shape = 23, size = 4.5,
+                                     fill = "#eda100")
+  }
+  if (label) {
+    plot <- plot +
+      ggplot2::geom_text(ggplot2::aes(label = Participant), hjust = -0.6, vjust = -0.5, size = 3)
+  }
+
+  sides <- if (is.null(improvement)) {
+    if (compare == "phases") c("Higher in phase B", "Lower in phase B") else c("Rising baseline", "Falling baseline")
+  } else if (improvement == "higher") {
+    c("Improvement", "Deterioration")
+  } else {
+    c("Deterioration", "Improvement")
+  }
+
+  axes <- if (compare == "phases") c("Phase A", "Phase B") else c("First half of phase A,", "Second half of phase A,")
+
+  plot +
+    ggplot2::annotate("text", x = c(-Inf, Inf), y = c(Inf, -Inf), label = sides, hjust = c(-0.1, 1.1),
+                      vjust = c(1.6, -0.9), size = 3.3, fontface = "italic", colour = "grey30") +
+    ggplot2::coord_equal(xlim = limits, ylim = limits, expand = FALSE) +
+    ggplot2::labs(x = paste(axes[1], summary), y = paste(axes[2], summary)) +
+    ggplot2::theme_classic() +
+    ggplot2::theme(legend.position = "top")
+}
+
+
+# The mean of the participants' changes with a t interval, as a position on the
+# plot. The interval is NA with one participant.
+pool_changes <- function(score_A, score_B) {
+  change <- score_B - score_A
+  k <- length(change)
+  half_width <- if (k > 1) stats::qt(0.975, k - 1) * stats::sd(change) / sqrt(k) else NA_real_
+  x <- mean(score_A)
+  data.frame(x = x, y = x + mean(change), change = mean(change),
+             lwr = x + mean(change) - half_width, upr = x + mean(change) + half_width)
+}
+
+
+# Keep only phase A, and recode its first half as condition A and its second half
+# as condition B. An odd timepoint goes to the second half. `data` is the output
+# of check_sced_data(), so it is sorted by timepoint.
+split_baseline <- function(data) {
+  baseline <- data |>
+    dplyr::filter(Condition == "A") |>
+    dplyr::group_by(Participant) |>
+    dplyr::mutate(n_A = dplyr::n(),
+                  Condition = ifelse(dplyr::row_number() <= n_A / 2, "A", "B")) |>
+    dplyr::ungroup()
+
+  too_short <- unique(baseline$Participant[baseline$n_A < 2])
+  baseline <- dplyr::filter(baseline, n_A >= 2)
+  if (nrow(baseline) == 0) {
+    stop("No participant has two or more timepoints in phase A, so their baselines cannot be split.", call. = FALSE)
+  }
+  if (length(too_short) > 0) {
+    warning("Participant(s) with only one timepoint in phase A were left out: ",
+            paste(too_short, collapse = ", "), ".", call. = FALSE)
+  }
+  dplyr::select(baseline, -n_A)
+}
