@@ -149,15 +149,17 @@ with_followup <- rbind(simulated_data[columns], followup)
 sced_plot(with_followup, model = multilevel, stepped_phase_change = TRUE)
 ```
 
-`sced_followup()` compares the follow-up with phase A, and with phase B:
+`sced_followup()` estimates the mean change from the baseline to the follow-up:
 
 ```{r}
-sced_followup(with_followup)$effect[c("comparison", "estimate", "ci_lwr", "ci_upr")] |>
+sced_followup(with_followup)$effect |>
   round_df(2) |>
-  knitr::kable(col.names = c("Comparison", "Change", "Lower", "Upper"))
+  knitr::kable(row.names = FALSE)
 ```
 
-**These changes are not adjusted for time, and cannot be**, because everyone's follow-up comes last. Natural recovery is counted as part of them. If the interval from phase B to follow-up includes zero, that does not show that the effect lasted. Look at whether it includes losses that would matter.
+**This change is not adjusted for time**, because everyone's follow-up comes last. Natural recovery is counted as part of it. `time = "linear"` adjusts for a straight trend, but only by assuming that it continued until the follow-up. Decide before you look at the results.
+
+Reporting guidelines recommend reporting a follow-up ([Kratochwill et al., 2026](https://doi.org/10.1016/j.jsp.2025.101528)), but we know of none that says how to analyse it. `?sced_followup` explains the choice.
 
 # Check the model
 

@@ -114,7 +114,7 @@ Use as many different starts as you can. With few participants there are few way
 
 # Before you start
 
-- **Plan any follow-up**, including when it takes place and what you will compare it with. `sced_followup()` estimates the change from phase A, and from phase B, but cannot separate it from other changes over time. Try to measure everyone, because those who drop out may have done worse.
+- **Plan any follow-up**, including when it takes place and how you will analyse it. `sced_followup()` estimates the change from the baseline, but this includes other changes over time unless you assume that they follow a straight line. Try to measure everyone, because those who drop out may have done worse.
 - **Give a reason for the length of each phase**, because reporting guidelines ask for one ([Kratochwill et al., 2026](https://doi.org/10.1016/j.jsp.2025.101528)). The What Works Clearinghouse's highest rating for a multiple baseline study needs at least three different starts, 6 scores in each first baseline, and 5 in each later phase. After the study, `sced_design()` shows what you achieved.
 - **Write down your analysis**, including the `time`, `effect`, and `exclude_baseline_trend` options and the test's direction, and preregister it.
 - **Keep to the assigned starts.** If one changes, report it.
