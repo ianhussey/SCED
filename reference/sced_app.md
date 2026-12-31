@@ -24,8 +24,10 @@ The app has two screens:
   [`sced_template()`](https://ianhussey.github.io/sced/reference/sced_template.md)
   and
   [`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md).
-  You also say how to handle changes over time, because this can change
-  the conclusion.
+  You also say how to handle changes over time, and whether you expect
+  scores to change at once or gradually, because this can change the
+  conclusion. Decide before you look at the results. If you look at more
+  than one model, the app lists them all.
 
 - **Results:** the mean change and each participant's change, as tables
   and in the plots of

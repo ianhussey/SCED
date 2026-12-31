@@ -319,7 +319,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.19.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.20.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

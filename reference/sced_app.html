@@ -11,7 +11,7 @@ and the most common options. For anything else, use the functions directly."><me
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,8 @@ and the most common options. For anything else, use the functions directly.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The app has two screens:</p><ul><li><p><strong>Data:</strong> download the template, and load your file. This uses <code><a href="sced_template.html">sced_template()</a></code> and <code><a href="sced_read.html">sced_read()</a></code>. You also say how
-to handle changes over time, because this can change the conclusion.</p></li>
+to handle changes over time, and whether you expect scores to change at once or gradually, because this can change the
+conclusion. Decide before you look at the results. If you look at more than one model, the app lists them all.</p></li>
 <li><p><strong>Results:</strong> the mean change and each participant's change, as tables and in the plots of <code><a href="sced_plot.html">sced_plot()</a></code> and
 <code><a href="sced_plot_brinley.html">sced_plot_brinley()</a></code>. All of these come from one multilevel model, fitted with <code><a href="sced_multilevel.html">sced_multilevel()</a></code>. The effect sizes of
 <code><a href="sced_analysis.html">sced_analysis()</a></code>, which are not adjusted for time, are left out unless you ask for them.</p></li>
