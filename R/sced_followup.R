@@ -91,21 +91,31 @@
 #' cat(followup$report, sep = "\n\n")
 #'
 #' sced_plot(with_followup, time = "calendar")
-sced_followup <- function(data, time = c("none", "linear"), autocorrelation = TRUE, improvement = NULL) {
+sced_followup <- function(data, time = c("none", "linear"), autocorrelation = TRUE, improvement = NULL,
+                          exclude_baseline_trend = c("none", "increasing", "decreasing")) {
 
   invert <- lower_is_improvement(improvement)
   time <- match.arg(time)
+  exclude_baseline_trend <- match.arg(exclude_baseline_trend)
+  check_trend_direction(exclude_baseline_trend, improvement)
   data <- as.data.frame(check_sced_data(data, followup = TRUE))
   if (!any(data$Condition == "FU")) {
     stop("There is no follow-up in `data`. Use \"FU\" as the `Condition` of these scores.", call. = FALSE)
   }
+
+  trends <- baseline_trends(data)
+  excluded <- trends$Participant[exclude_baseline_trend != "none" & trends$trend %in% exclude_baseline_trend]
+  if (exclude_baseline_trend != "none") message_unchecked(trends$Participant[is.na(trends$trend)])
+  data <- data[!data$Participant %in% excluded, ]
 
   all_participants <- unique(data$Participant)
   followed <- unique(data$Participant[data$Condition == "FU"])
   left_out <- setdiff(all_participants, followed)
   k <- length(followed)
   if (k < 3) {
-    stop("At least three participants with a follow-up are needed.", call. = FALSE)
+    stop("At least three participants with a follow-up are needed", if (length(excluded) > 0) {
+      ", and too few are left without those with a baseline trend"
+    }, ".", call. = FALSE)
   }
   if (length(left_out) > 0) {
     message("Participant(s) without a follow-up were left out: ", paste(left_out, collapse = ", "), ".")
@@ -139,12 +149,13 @@ sced_followup <- function(data, time = c("none", "linear"), autocorrelation = TR
                              mean_A = unname(means[, "A"]), mean_B = unname(means[, "B"]), mean_FU = unname(means[, "FU"]))
 
   list(effect = effect, participants = participants, code = fitted$code, model_fit = fit,
-       report = report_followup(effect, participants, length(all_participants), time, improvement, autocorrelation))
+       report = report_followup(effect, participants, length(all_participants), time, improvement, autocorrelation,
+                                excluded))
 }
 
 
 # Text for a method and a results section. `n` is the number of participants, including those without a follow-up.
-report_followup <- function(effect, participants, n, time, improvement, autocorrelation) {
+report_followup <- function(effect, participants, n, time, improvement, autocorrelation, excluded = character()) {
   digits <- report_decimals(effect$se)
   method <- paste0(
     "Scores at follow-up were compared with those in the baseline (phase A) in a further multilevel model of the scores of ",
@@ -160,7 +171,7 @@ report_followup <- function(effect, participants, n, time, improvement, autocorr
     "Reporting guidelines recommend reporting a follow-up, but do not say how to analyse it (Kratochwill et al., 2026). ",
     "[Say when the follow-up took place, and whether you planned this analysis in advance.]")
   results <- paste0(
-    nrow(participants), " of ", n, " participants had a follow-up, with ", sum(participants$n_FU), " scores in total. ",
+    nrow(participants), " of ", n, " participants", if (length(excluded) > 0) " without a baseline trend", " had a follow-up, with ", sum(participants$n_FU), " scores in total. ",
     if (nrow(participants) < n) "[Say why the others had none.] ",
     "The mean change from phase A to follow-up was ", format_number(effect$estimate, digits), " points, 95% CI [",
     format_number(effect$ci_lwr, digits), ", ", format_number(effect$ci_upr, digits), "], t(", format_number(effect$df, 1),

@@ -1,7 +1,18 @@
-# sced 0.22.1
+# sced 0.23.1
 
 * New article, [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html): where sced follows reporting guidelines such as SCRIBE and recent recommendations for the analysis, where it departs from them and why, what is missing, and what you have to report yourself. The README, help pages, other articles, and the app link to it. It also discusses how much of visual analysis is quantitative analysis by hand.
 * The README, package description, and website mention the other names of these designs: single-case, single-subject, and N-of-1.
+
+# sced 0.23.0
+
+You can now choose what to do about participants whose scores were already improving in phase A. Results are unchanged unless you ask for something else.
+
+* New function `sced_baseline_trend()` checks each participant's baseline with the method of the What Works Clearinghouse (2022): a nonoverlap of all pairs above .85 between the last three scores and all earlier ones.
+* `sced_multilevel()` reports the results of this check in `baseline_trend` and in the text for an article. It keeps everyone by default, because the Clearinghouse gives such studies a lower rating but does not remove participants.
+* New argument `exclude_baseline_trend` in `sced_multilevel()`, `sced_followup()`, and `sced_meta_analysis()` leaves these participants out. Preregister this choice, and report the results with everyone too. It replaces `baseline_trend_exclusion_criterion`, which was removed in version 0.13.0. The plots show who was left out of a model.
+* `sced_analysis()` has a new column, `baseline_nap`.
+* The app asks about this too, and lists the results with and without these participants if you looked at both.
+* [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends) has simulations of how often such checks are wrong, and of what leaving participants out does to the results.
 
 # sced 0.22.0
 

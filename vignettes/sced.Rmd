@@ -239,7 +239,17 @@ results[c("Participant", "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "deviati
                              "Baseline median absolute deviation"))
 ```
 
-Intervals on trends are wide when there are few timepoints, so a baseline without a clear trend is not evidence that there was no trend. Use these columns to interpret the results, and not to decide whom to leave out after you have seen the data. That can bias the result.
+Intervals on trends are wide when there are few timepoints, so a baseline without a clear trend is not evidence that there was no trend. Do not use these columns to decide whom to leave out after you have seen the data. That can bias the result.
+
+The What Works Clearinghouse checks baselines in another way. It compares the last three scores with all earlier ones, and considers it a trend if almost all of them are better:
+
+```{r}
+sced_baseline_trend(simulated_data) |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Baseline scores", "Nonoverlap", "Trend"))
+```
+
+`sced_multilevel()` reports this too, and keeps everyone, as the Clearinghouse does. To leave out participants whose baseline was already improving, use `exclude_baseline_trend = "increasing"`, or `"decreasing"` if lower scores are better. **Preregister this choice**, and report the results with everyone too. This check is often wrong in short baselines, as the [simulations](https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends) show.
 
 ## Check for autocorrelation
 

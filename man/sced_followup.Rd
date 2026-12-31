@@ -8,7 +8,8 @@ sced_followup(
   data,
   time = c("none", "linear"),
   autocorrelation = TRUE,
-  improvement = NULL
+  improvement = NULL,
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
 )
 }
 \arguments{
@@ -25,6 +26,11 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 \item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. With \code{"lower"}, a positive change means that
 scores were lower at follow-up, so positive changes are always improvements. With \code{"higher"} or \code{NULL}, it means that
 scores were higher at follow-up. This does not affect the means in \code{participants}, \code{code}, and \code{model_fit}.}
+
+\item{exclude_baseline_trend}{Which participants to leave out because of a trend in their first phase A. \code{"none"} keeps
+everyone. \code{"increasing"} leaves out those whose scores were already increasing: use this if higher scores are an
+improvement. \code{"decreasing"} leaves out those whose scores were already decreasing: use this if lower scores are. See the
+section on baseline trends.}
 }
 \value{
 A list with the following elements.

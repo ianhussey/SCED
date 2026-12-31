@@ -43,6 +43,7 @@ For most users of sced, **SCRIBE is the checklist to complete**, and Kratochwill
 | Mean change, unstandardized and standardized, with intervals, and what it was standardized by | Kratochwill | `effect`, `standardized`, and `report` |
 | If the effect grows, the time that the estimate refers to, and the change in slope | Kratochwill | `effect = "gradual"` returns the mean change over phase B, and `slope` |
 | Each participant's change with an interval, and how it was estimated | Kratochwill | `participants` |
+| Trends in the baseline | Kratochwill | `sced_multilevel()$baseline_trend`, and `report` |
 | How much participants differ, with intervals | Kratochwill | `variation`, and `sced_variation()` for the intervals |
 | Randomization, and how it was done | SCRIBE item 8, Kratochwill | `sced_assign_starts()` returns a seed to report |
 | Number of participants and power | Kratochwill | `sced_power()` |
@@ -118,9 +119,11 @@ Tests for single participants, such as randomization tests, are common in this f
 
 ## The model accounts for time, and does not ask for stable baselines
 
-A common practice is to start the intervention once the baseline is stable, or to leave out participants with a trend in the baseline. The What Works Clearinghouse lowers a study's rating if its check for baseline trends fails. sced does neither by default. It asks you whether to include time in the model instead.
+A common practice is to start the intervention once the baseline is stable, or to leave out participants with a trend in the baseline. sced does neither by default. It reports who had an improving baseline, by the What Works Clearinghouse's check, keeps everyone, and asks you whether to include time in the model.
 
-**Why:** whether a baseline looks stable is hard to tell from a few scores, and starting phase B after seeing them makes a randomization test invalid. Leaving participants out after seeing their data can bias the result. Staggered, random starts and a model with time deal with shared changes directly. The limit is that sced assumes **one time trend for everyone**. If participants have different trends of their own, their changes can be wrong, and so can the interval of the mean change.
+**Why:** whether a baseline looks stable is hard to tell from a few scores, and starting phase B after seeing them makes a randomization test invalid. Leaving participants out did not make results more accurate in [our simulations](https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends), and choosing to do so after seeing the data can bias them. The Clearinghouse does not remove participants either: it gives the study a lower rating. Staggered, random starts and a model with time deal with shared changes directly. The limit is that sced assumes **one time trend for everyone**. If participants have different trends of their own, the model does not capture these, so their own changes can be wrong.
+
+If you still want to leave out participants who were already improving, use `exclude_baseline_trend`. Preregister this, and report the results with everyone too.
 
 ## The analysis is chosen in advance, not by fit
 

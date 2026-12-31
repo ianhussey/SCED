@@ -9,7 +9,8 @@ sced_multilevel(
   time = c("none", "linear", "calendar"),
   autocorrelation = TRUE,
   improvement = NULL,
-  effect = c("immediate", "gradual")
+  effect = c("immediate", "gradual"),
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
 )
 }
 \arguments{
@@ -33,6 +34,11 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 \item{effect}{\code{"immediate"} assumes that scores change at once when phase B starts, and stay changed by the same
 amount. \code{"gradual"} lets the change grow in a straight line during phase B, and estimates its mean over phase B. See
 the section on effects that build up gradually.}
+
+\item{exclude_baseline_trend}{Which participants to leave out because of a trend in their first phase A. \code{"none"} keeps
+everyone. \code{"increasing"} leaves out those whose scores were already increasing: use this if higher scores are an
+improvement. \code{"decreasing"} leaves out those whose scores were already decreasing: use this if lower scores are. See the
+section on baseline trends.}
 }
 \value{
 A list with the following elements.
@@ -45,6 +51,7 @@ A list with the following elements.
 \item{code}{The code of the model, as text.}
 \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
 \item{improvement}{The value of \code{improvement}, for your records and for the plots, or \code{NA} if it was not set.}
+\item{baseline_trend}{The result of \code{\link[=sced_baseline_trend]{sced_baseline_trend()}} for all participants, with the column \code{excluded} for whether they were left out. All other elements are about the participants who were not.}
 \item{report}{Text for your article, as a character vector with the elements \code{method} and \code{results}. \strong{Edit it before you use it}: replace "points" with the units of your scores, and complete the part in square brackets. Report the design (\code{\link[=sced_design]{sced_design()}}) and the checks of the model (\code{\link[=sced_plot_residuals]{sced_plot_residuals()}}) as well.}
 }
 }
@@ -163,6 +170,20 @@ Neither has a \emph{p} value, on purpose. Do not count the participants whose in
 was a change overall. Use \code{effect}, which is about all of them.
 }
 
+\section{Baseline trends}{
+
+If someone's scores were already improving in phase A, their change is hard to interpret. \code{baseline_trend} shows who this
+may apply to, by the check of the What Works Clearinghouse (2022). By default everyone is kept, as the Clearinghouse gives
+a study with such baselines a lower rating, but does not remove participants. \code{exclude_baseline_trend} leaves
+them out instead.
+
+\strong{Choose before you look at the data, and preregister the choice.} If you leave participants out, report the
+results with everyone too. The check is imprecise in short baselines, so it leaves out people without a trend, and keeps
+people with one. See \code{\link[=sced_baseline_trend]{sced_baseline_trend()}}. Including \code{time} in the model deals with changes that all participants share,
+without leaving anyone out. In simulations, leaving participants out did not make the results more accurate, and the
+estimates became slightly too large. See \code{vignette("analytic-choices")}.
+}
+
 \examples{
 multilevel <- sced_multilevel(simulated_data, time = "calendar")
 multilevel$effect
@@ -181,6 +202,9 @@ Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects 
 Pustejovsky, J. E., Hedges, L. V., & Shadish, W. R. (2014). Design-comparable effect sizes in multiple baseline
 designs: A general modeling framework. \emph{Journal of Educational and Behavioral Statistics, 39}(5), 368-393.
 \doi{10.3102/1076998614547577}
+
+What Works Clearinghouse. (2022). \emph{What Works Clearinghouse procedures and standards handbook, version 5.0}. U.S.
+Department of Education, Institute of Education Sciences.
 }
 \seealso{
 \code{\link[=sced_randomization_test]{sced_randomization_test()}} for a test that needs no model of time, if starts were randomly assigned, and
