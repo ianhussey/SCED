@@ -15,6 +15,8 @@
 - [Standardized effects from the multilevel
   model](https://ianhussey.github.io/sced/articles/standardized-effects.md):
 - [ABAB designs](https://ianhussey.github.io/sced/articles/abab.md):
+- [Guidelines and best
+  practice](https://ianhussey.github.io/sced/articles/guidelines.md):
 - [Analytic
   choices](https://ianhussey.github.io/sced/articles/analytic-choices.md):
 - [Intervals for effect

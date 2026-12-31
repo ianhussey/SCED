@@ -198,6 +198,10 @@ the effect started and wore off at once. The code is in the
 
 ## What is not supported
 
+- **Effects that carry over into the next phase.** The model assumes
+  that scores return to the baseline level at once. This matters most
+  for N-of-1 trials in medicine: see [what their guidelines ask
+  for](https://ianhussey.github.io/sced/articles/guidelines.html#n-of-1-trials-in-medicine).
 - **More than two conditions**, such as ABAC, or a different
   intervention in each phase B.
 - **Designs that alternate between conditions from one timepoint to the

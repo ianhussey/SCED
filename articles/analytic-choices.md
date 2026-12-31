@@ -1,8 +1,10 @@
 # Analytic choices
 
 This article explains why the package uses the methods that it does, and
-where they are weak. The simulations can be reproduced with the scripts
-in the [`simulations`
+where they are weak.
+[`vignette("guidelines")`](https://ianhussey.github.io/sced/articles/guidelines.md)
+compares them with reporting guidelines and common practice. The
+simulations can be reproduced with the scripts in the [`simulations`
 folder](https://github.com/ianhussey/sced/tree/master/simulations).
 
 ## What an A-B design can show

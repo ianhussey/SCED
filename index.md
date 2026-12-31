@@ -3,7 +3,8 @@
 sced is an R package to plot, analyse, and meta-analyse data from Single
 Case Experimental Designs, where each participant is measured repeatedly
 in different phases, e.g., before (A) and after (B) the start of an
-intervention.
+intervention. These are also called single-case, single-subject, or
+N-of-1 designs.
 
 **A single baseline A-B design cannot tell you whether an intervention
 works, only whether scores changed.** Read [uses and misuses of
@@ -167,7 +168,9 @@ and left out of the main analysis.
 makes a table of the phases, and
 [`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
 checks the model. See the [worked
-example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model).
+example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model),
+and [what reporting guidelines ask
+for](https://ianhussey.github.io/sced/articles/guidelines.html).
 
 The same numbers as in the plots, for each participant, and their change
 divided by the SD within participants:
@@ -315,6 +318,10 @@ every function, including those for power analysis and simulating data.
 - [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html):
   how to analyse designs that withdraw the intervention and start it
   again.
+- [Guidelines and best
+  practice](https://ianhussey.github.io/sced/articles/guidelines.html):
+  where sced follows reporting guidelines and recommendations, where it
+  departs from them, and why.
 - [Analytic
   choices](https://ianhussey.github.io/sced/articles/analytic-choices.html):
   the reasoning behind the methods, and their limits.
@@ -338,7 +345,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.24.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.24.2). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

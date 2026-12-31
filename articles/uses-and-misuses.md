@@ -356,6 +356,8 @@ below.
 For the reasoning behind this package’s own methods, and their
 weaknesses, see
 [`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md).
+For where it departs from guidelines and common practice, see
+[`vignette("guidelines")`](https://ianhussey.github.io/sced/articles/guidelines.md).
 
 ## References
 

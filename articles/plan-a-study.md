@@ -199,6 +199,10 @@ small *p* value. There is a warning if it could not go below .05.
   `exclude_baseline_trend` options and the test’s direction, and
   preregister it.
 - **Keep to the assigned starts.** If one changes, report it.
+- **Read what you will have to report**, because some of it, such as
+  dates and the reasons for changes, has to be recorded during the
+  study. See
+  [`vignette("guidelines")`](https://ianhussey.github.io/sced/articles/guidelines.md).
 - **Get the data template** with
   [`sced_template()`](https://ianhussey.github.io/sced/reference/sced_template.md).
   See

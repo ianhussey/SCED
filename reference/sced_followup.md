@@ -108,7 +108,10 @@ We know of no guideline for single case designs that does. This function
 compares the follow-up with the baseline, in one model of all phases, as
 Videler et al. (2018) did. Others also compare each phase with the one
 before it (e.g., Shin et al., 2024). Say in your article how you
-analysed the follow-up, and that you planned it, if you did.
+analysed the follow-up, and that you planned it, if you did. [Guidelines
+and best
+practice](https://ianhussey.github.io/sced/articles/guidelines.html) has
+more on reporting.
 
 ## Changes over time
 

@@ -585,6 +585,9 @@ package does this for models without autocorrelation.
 
 ### Where to go next
 
+To report your analysis, see what guidelines ask for in
+[`vignette("guidelines")`](https://ianhussey.github.io/sced/articles/guidelines.md).
+
 - [lme4](https://CRAN.R-project.org/package=lme4) is the most widely
   used package for multilevel models, but cannot model autocorrelation.
 - [glmmTMB](https://CRAN.R-project.org/package=glmmTMB) can, and also
