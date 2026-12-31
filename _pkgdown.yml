@@ -5,6 +5,9 @@ template:
 
 home:
   title: Analyse Single Case Experimental Designs in R
+  description: >
+    An R package and web app to plot, analyse, and meta-analyse Single Case Experimental Designs (SCEDs), also called
+    single-case, single-subject, or N-of-1 designs, with multilevel models.
   sidebar:
     structure: [app, links, license, community, citation, authors, dev]
     components:

@@ -1,6 +1,7 @@
 # sced 0.22.1
 
-* New article, [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html): where sced follows reporting guidelines such as SCRIBE and recent recommendations for the analysis, where it departs from them and why, what is missing, and what you have to report yourself. The README, help pages, other articles, and the app link to it.
+* New article, [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html): where sced follows reporting guidelines such as SCRIBE and recent recommendations for the analysis, where it departs from them and why, what is missing, and what you have to report yourself. The README, help pages, other articles, and the app link to it. It also discusses how much of visual analysis is quantitative analysis by hand.
+* The README, package description, and website mention the other names of these designs: single-case, single-subject, and N-of-1.
 
 # sced 0.22.0
 

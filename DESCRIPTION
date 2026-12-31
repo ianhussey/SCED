@@ -7,7 +7,8 @@ Authors@R: c(
     person("John", "Ruscio", role = c("ctb", "cph"), comment = "ruscios_A_boot() is adapted from his code"))
 Description: Plots and statistical tests for Single Case Experimental Designs
     (SCEDs), in which each participant is measured repeatedly in different
-    phases, e.g., before and after the start of an intervention. Analyses all
+    phases, e.g., before and after the start of an intervention. These are also
+    called single-case, single-subject, or N-of-1 designs. Analyses all
     participants together with a multilevel model that can account for changes
     over time, using the method of Kenward and Roger (1997)
     <doi:10.2307/2533558>, and multiple baseline designs also with the

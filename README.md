@@ -4,7 +4,7 @@
 [![R-CMD-check](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-sced is an R package to plot, analyse, and meta-analyse data from Single Case Experimental Designs, where each participant is measured repeatedly in different phases, e.g., before (A) and after (B) the start of an intervention.
+sced is an R package to plot, analyse, and meta-analyse data from Single Case Experimental Designs, where each participant is measured repeatedly in different phases, e.g., before (A) and after (B) the start of an intervention. These are also called single-case, single-subject, or N-of-1 designs.
 
 **A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html) before you use this package.
 

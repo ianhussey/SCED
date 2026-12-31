@@ -19,7 +19,7 @@ There is no extension of PRISMA for reviews of SCEDs that we know of. These cove
 |---|---|---|
 | [SCRIBE 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/) | Reports of SCEDs in the behavioural sciences | A consensus of experts, with a checklist of 26 items |
 | [Kratochwill et al. (2026)](https://doi.org/10.1016/j.jsp.2025.101528) | The analysis section, in more detail than SCRIBE | The views of three experts, and not a consensus, as they say themselves. Builds on SCRIBE and the standards of the American Psychological Association |
-| [CENT 2015](https://doi.org/10.1136/bmj.h1738) | Medical N-of-1 trials, in which a participant crosses over between treatments several times | An extension of CONSORT |
+| [CENT 2015](https://doi.org/10.1136/bmj.h1738) | Medical N-of-1 trials, in which a participant crosses over between treatments several times | An extension of CONSORT. sced can analyse designs such as ABAB, but does not model effects that carry over into the next phase |
 | [SPENT 2019](https://doi.org/10.1136/bmj.m122) | Protocols of N-of-1 trials | An extension of SPIRIT |
 
 The [What Works Clearinghouse (2022)](#references) is different: it rates the quality of finished studies, and is not a reporting guideline.
@@ -86,6 +86,30 @@ Visual analysis is traditionally the main way to judge a SCED. Recent guidance k
 
 **Why:** an estimate with an interval says how large a change was and how uncertain it is, and others can reproduce it. But this is a matter of emphasis: `sced_plot()` draws every score, and you should look at it, because plots show what a model may miss, such as a delayed effect. If a guideline or journal requires a visual analysis, describe level, trend, variability, overlap, and how soon scores changed, and who judged this. The package does not do this for you.
 
+### Much of visual analysis is quantitative analysis by hand
+
+Visual and quantitative analysis are often presented as two different kinds of evidence. This deserves more scrutiny than it gets, because many forms of visual analysis are quantitative. What differs is whether a person with a pencil or a computer does the calculation:
+
+| Visual analysis | The quantity |
+|---|---|
+| Level | A mean or median |
+| Trend, e.g., a split-middle line drawn by hand | A slope |
+| Variability | A range or standard deviation |
+| Overlap, e.g., counting the points above the highest baseline score | A nonoverlap statistic, such as the Percentage of Nonoverlapping Data (PND) |
+| Counting the points above lines that extend the baseline's level and trend (the dual criteria method) | A test against a criterion |
+
+The last one shows how thin the line is. [Fisher et al. (2003)](https://doi.org/10.1901/jaba.2003.36-387) present it as a refinement of visual inspection, and evaluated its Type I error and power in simulations, as one would for any statistical test.
+
+Ease of calculation by hand has been put forward as an advantage of such methods. [Parker et al. (2011)](https://doi.org/10.1177/0145445511399147) point out that all nine nonoverlap techniques that they review can be calculated with a pencil and straightedge from a plot. This was useful when computers and raw data were hard to come by. **We see no scientific benefit in it today.** It says nothing about whether a statistic answers the question, and it has costs:
+
+- **Simple statistics can have poor properties.** PND depends on a single baseline score, the most extreme one. It therefore tends to be lower the longer the baseline is, even if the effect is the same ([Pustejovsky, 2019](https://doi.org/10.1037/met0000179)).
+- **What is hard to do by hand gets left out**: the uncertainty of the estimate, autocorrelation, and changes over time that participants share.
+- **People make errors and disagree.** In a meta-analysis, the average agreement between visual analysts was 76% ([Ninci et al., 2015](https://doi.org/10.1177/0145445515581327)). Code gives the same result each time, and others can check it.
+
+The useful question is therefore not whether to use a visual or a quantitative analysis, but which quantity to estimate, how well, and whether others can reproduce it. sced includes a nonoverlap statistic too: Ruscio's A is the same as the Nonoverlap of All Pairs, which [Parker and Vannest (2009)](https://doi.org/10.1016/j.beth.2008.10.006) showed how to count by hand from a graph. Here, the computer counts, and adds an interval.
+
+Not all of visual analysis is a calculation. Looking at the data can reveal what nobody thought to quantify, such as an outlier, a data entry error, or an unexpected pattern. That is a reason to plot the data in any analysis, and not a separate method of inference.
+
 ## No *p* values for individual participants
 
 Tests for single participants, such as randomization tests, are common in this field, and guidelines accept them. sced gives each participant's change with an interval, but no *p* value.
@@ -147,6 +171,8 @@ The [development roadmap](https://github.com/ianhussey/sced/blob/master/ROADMAP.
 
 # References
 
+Fisher, W. W., Kelley, M. E., & Lomas, J. E. (2003). Visual aids and structured criteria for improving visual inspection and interpretation of single-case designs. *Journal of Applied Behavior Analysis, 36*(3), 387-406. <https://doi.org/10.1901/jaba.2003.36-387>
+
 Kratochwill, T. R., Ferron, J. M., & Levin, J. R. (2026). *Journal of School Psychology, 115*, 101528. <https://doi.org/10.1016/j.jsp.2025.101528>
 
 Li, H., & Luo, W. (2025). Analyzing count data in single case experimental designs with generalized linear mixed models: Does serial dependency matter? *Multivariate Behavioral Research, 61*(1), 136-160. <https://doi.org/10.1080/00273171.2025.2561945>
@@ -155,7 +181,15 @@ Li, H., Luo, W., Baek, E., Thompson, C. G., & Lam, K. H. (2025). Multilevel mode
 
 Manolov, R., & Moeyaert, M. (2025). Multilevel model selection applied to single-case experimental design data. *Journal of Behavioral Education, 35*(3), 1501-1516. <https://doi.org/10.1007/s10864-025-09593-9>
 
+Ninci, J., Vannest, K. J., Willson, V., & Zhang, N. (2015). Interrater agreement between visual analysts of single-case data: A meta-analysis. *Behavior Modification, 39*(4), 510-541. <https://doi.org/10.1177/0145445515581327>
+
+Parker, R. I., & Vannest, K. (2009). An improved effect size for single-case research: Nonoverlap of all pairs. *Behavior Therapy, 40*(4), 357-367. <https://doi.org/10.1016/j.beth.2008.10.006>
+
+Parker, R. I., Vannest, K. J., & Davis, J. L. (2011). Effect size in single-case research: A review of nine nonoverlap techniques. *Behavior Modification, 35*(4), 303-322. <https://doi.org/10.1177/0145445511399147>
+
 Porcino, A. J., et al. (2020). SPIRIT extension and elaboration for n-of-1 trials: SPENT 2019 checklist. *BMJ, 368*, m122. <https://doi.org/10.1136/bmj.m122>
+
+Pustejovsky, J. E. (2019). Procedural sensitivities of effect sizes for single-case designs with directly observed behavioral outcome measures. *Psychological Methods, 24*(2), 217-235. <https://doi.org/10.1037/met0000179>
 
 Tate, R. L., et al. (2016). The Single-Case Reporting Guideline In BEhavioural Interventions (SCRIBE) 2016 statement. <https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/>
 
