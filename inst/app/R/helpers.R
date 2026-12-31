@@ -62,12 +62,6 @@ describe_data <- function(data) {
   table
 }
 
-# Do participants start phase B at different timepoints?
-starts_differ <- function(data) {
-  in_b <- data$Condition == "B"
-  length(unique(tapply(data$Timepoint[in_b], data$Participant[in_b], min))) > 1
-}
-
 # Why the multilevel model cannot be used, or NULL if it can
 model_problem <- function(data) {
   data <- main_phases(data)
@@ -410,7 +404,7 @@ qmd_code <- function(settings) {
   level <- if (settings$level != "model") settings$level else if (is.null(model)) "mean"
   plot <- call_text("sced_plot", data, model = if (is.null(level)) model, level = level,
                     show_MAD_interval = only_if(settings$level == "median" && settings$spread),
-                    stepped_phase_change = only_if(settings$stepped))
+                    stepped_phase_change = if (!settings$stepped) FALSE)
   brinley <- call_text("sced_plot_brinley", data, compare = only_if(settings$baseline, "baseline"),
                        model = if (!settings$baseline) model, pooled = if (is.null(model)) "none",
                        improvement = settings$improvement, important_change = settings$important,

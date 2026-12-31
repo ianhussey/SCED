@@ -20,7 +20,7 @@ join_positions <- function(plot) {
 test_that("the stepped line joins each panel's phase change to the next", {
   # phase changes at 8.5, 3.5 and 5.5, so the panels are not in the order of the data
   data <- rbind(make_case(1:8, 1:4, "c"), make_case(1:3, 1:9, "a"), make_case(1:5, 1:7, "b"))
-  plot <- sced_plot(data, level = "median", stepped_phase_change = TRUE)
+  plot <- sced_plot(data, level = "median")
 
   # ggplot2 says that the plot's own scale is replaced
   suppressMessages({
@@ -32,9 +32,10 @@ test_that("the stepped line joins each panel's phase change to the next", {
   expect_equal(join_positions(reversed), list(1 - c(3.5, 5.5) / 12, 1 - c(5.5, 8.5) / 12))
 })
 
-test_that("panels are only joined when asked, and when there are several", {
-  expect_length(join_positions(sced_plot(simulated_data, level = "median")), 0)
-  expect_length(join_positions(sced_plot(make_case(1:4, 4:7), level = "median", stepped_phase_change = TRUE)), 0)
+test_that("panels are joined unless asked not to, and only when there are several", {
+  expect_length(join_positions(sced_plot(simulated_data, level = "median")), 5)
+  expect_length(join_positions(sced_plot(simulated_data, level = "median", stepped_phase_change = FALSE)), 0)
+  expect_length(join_positions(sced_plot(make_case(1:4, 4:7), level = "median")), 0)
 })
 
 # The images are in _snaps/sced_plot. If a plot changes on purpose, or because of
@@ -59,9 +60,10 @@ test_that("plots look the same as the saved images", {
   vdiffr::expect_doppelganger("modified with ggplot2",
                               sced_plot(make_case(1:4, 4:7), level = "median") + ggplot2::ylab("Symptom severity"))
 
-  vdiffr::expect_doppelganger("stepped phase change", sced_plot(simulated_data, level = "median", stepped_phase_change = TRUE))
+  vdiffr::expect_doppelganger("separate phase changes",
+                              sced_plot(simulated_data, level = "median", stepped_phase_change = FALSE))
   vdiffr::expect_doppelganger("stepped phase change with wide gaps",
-                              sced_plot(simulated_data, level = "median", stepped_phase_change = TRUE) +
+                              sced_plot(simulated_data, level = "median") +
                                 ggplot2::theme(panel.spacing = ggplot2::unit(25, "pt")))
 })
 

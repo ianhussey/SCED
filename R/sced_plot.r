@@ -1,7 +1,7 @@
 #' Plot each participant's data
 #'
 #' Each panel is a participant, labelled on the right. Participants are ordered by the timepoint at which phase B first
-#' starts. Points and the line through them are scores, and vertical dotted lines mark the changes of phase. If any
+#' starts. Points and the line through them are scores, and dotted lines mark the changes of phase. If any
 #' participant has more than two phases, as in an ABAB design, or a follow-up (`"FU"`), each phase is labelled with its
 #' condition. The multilevel model does not include the follow-up. See [sced_followup()].
 #'
@@ -40,7 +40,7 @@
 #'
 #' @inheritParams sced_analysis
 #' @param show_MAD_interval If `TRUE`, shade the interval of one median absolute deviation either side of each phase's median. This draws medians instead of the multilevel model.
-#' @param stepped_phase_change If `TRUE`, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the lines. If you add your own facets to the plot, the panels are no longer joined.
+#' @param stepped_phase_change If `TRUE`, the default, the vertical lines of neighbouring panels are joined, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. With `FALSE`, each panel has its own separate line. It changes only the lines. If you add your own facets to the plot, the panels are no longer joined.
 #' @param level What to draw as the level of each phase. `"multilevel"` is the multilevel model, which needs at least
 #' three participants. If it cannot be fitted, `"mean"` is used instead, with a warning. `"mean"` and `"median"` describe
 #' the scores of each phase, and are not adjusted for time. `"none"` draws only the scores.
@@ -64,12 +64,12 @@
 #' sced_plot(simulated_data, model = multilevel) +
 #'   ggplot2::ylab("Symptom severity")
 #'
-#' # one line through all panels, for multiple baseline designs
-#' sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
+#' # a separate line in each panel for the change of phase
+#' sced_plot(simulated_data, model = multilevel, stepped_phase_change = FALSE)
 #'
 #' # describe the scores of each phase, without a model
 #' sced_plot(simulated_data, level = "median")
-sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FALSE,
+sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = TRUE,
                       level = c("multilevel", "mean", "median", "none"), time = c("none", "linear", "calendar"),
                       show_trend = level == "median", model = NULL) {
 

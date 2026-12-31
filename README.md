@@ -8,9 +8,9 @@ sced is an R package to plan, plot, and analyse Single Case Experimental Designs
 
 **A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.** Read [uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html) before you use this package.
 
-<img src="man/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B" />
+<img src="man/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A stepped dotted line through all panels marks the start of each participant's intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B" />
 
-*Example data from six simulated participants, plotted with `sced_plot()`. Dotted lines mark the start of the intervention. Blue lines are each participant's mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change.*
+*Example data from six simulated participants, plotted with `sced_plot()`. The dotted line marks the start of each participant's intervention. Blue lines are each participant's mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change.*
 
 ## Installation
 
@@ -183,7 +183,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: Planning and analysis of Single Case Experimental Designs (Version 0.24.4). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: Planning and analysis of Single Case Experimental Designs (Version 0.24.5). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 
