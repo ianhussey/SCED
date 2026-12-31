@@ -24,17 +24,43 @@
 #' The app needs the shiny, bslib, and zip packages, which are not installed with sced:
 #' `install.packages(c("shiny", "bslib", "zip"))`.
 #'
-#' @return A Shiny app object, which opens the app when it is printed.
+#' @param app Name of the app to run. `list_apps()` gives the apps that are available. sced has one, `"sced"`.
+#' @param ... Passed to [shiny::runApp()], e.g. `launch.browser` or `port`.
+#'
+#' @return `run_app()` is called to start the app, and returns what [shiny::runApp()] returns once the app is closed.
+#' `list_apps()` returns a character vector of app names.
 #' @seealso `vignette("sced")` for the same steps in R code.
 #' @export
-#' @examplesIf interactive()
-#' sced_app()
-sced_app <- function() {
+#' @examples
+#' list_apps()
+#' if (interactive()) {
+#'   run_app()
+#' }
+run_app <- function(app = "sced", ...) {
+  app <- match.arg(app, list_apps())
   needed <- c("shiny", "bslib", "zip")
   absent <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
   if (length(absent) > 0) {
     stop("The app needs more packages. Install them with install.packages(c(",
          paste0("\"", absent, "\"", collapse = ", "), ")), and try again.", call. = FALSE)
   }
-  shiny::shinyAppDir(system.file("app", package = "sced", mustWork = TRUE))
+  shiny::runApp(system.file("apps", app, package = "sced", mustWork = TRUE), display.mode = "normal", ...)
+}
+
+#' @rdname run_app
+#' @export
+list_apps <- function() {
+  list.files(system.file("apps", package = "sced"))
+}
+
+#' Open the app (deprecated)
+#'
+#' `sced_app()` was renamed to [run_app()]. It still opens the app, with a warning.
+#'
+#' @return See [run_app()].
+#' @keywords internal
+#' @export
+sced_app <- function() {
+  .Deprecated("run_app")
+  run_app()
 }

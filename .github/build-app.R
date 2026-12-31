@@ -1,4 +1,4 @@
-# Builds the app of sced_app() as a website that runs in the browser, with no server. It uses shinylive, i.e., R compiled
+# Builds the app of run_app() as a website that runs in the browser, with no server. It uses shinylive, i.e., R compiled
 # to WebAssembly. Run by the pkgdown workflow, after installing sced:
 #   Rscript .github/build-app.R <output folder>
 
@@ -7,7 +7,7 @@ stopifnot(!is.na(output))
 
 # sced is not in the repository of packages for the browser, so shinylive warns that it cannot find it
 withCallingHandlers(
-  shinylive::export(system.file("app", package = "sced", mustWork = TRUE), output,
+  shinylive::export(system.file("apps", "sced", package = "sced", mustWork = TRUE), output,
                     template_params = list(title = "sced: analyse single case experimental designs")),
   warning = function(w) if (grepl("sced", conditionMessage(w))) invokeRestart("muffleWarning"))
 

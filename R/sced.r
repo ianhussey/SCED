@@ -4,7 +4,7 @@
 #' plot, [sced_multilevel()] to analyse all participants together, [sced_analysis()] to describe each participant's change,
 #' [sced_design()] to describe the design, [sced_plot_residuals()] to check the model, [sced_changes()] to compare consecutive phases in designs such as ABAB, and [sced_meta_analysis()] to combine
 #' participants if a multilevel model cannot be used. The included dataset [simulated_data] shows the format that data must be in.
-#' See `vignette("sced")` for a worked example, or use [sced_app()] to plot and analyse data without writing code.
+#' See `vignette("sced")` for a worked example, or use [run_app()] to plot and analyse data without writing code.
 #' @keywords internal
 #' @importFrom utils globalVariables
 "_PACKAGE"
