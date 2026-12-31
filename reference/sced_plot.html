@@ -13,7 +13,7 @@ condition. The multilevel model does not include the follow-up. See sced_followu
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,6 +139,21 @@ between the line and the scores is what the model attributes to time. To draw th
 without the model, use <code>level = "mean"</code>.</p>
 <p>Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 <code>effect</code> from <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-to-use-the-plot-for">What to use the plot for<a class="anchor" aria-label="anchor" href="#what-to-use-the-plot-for"></a></h2>
+
+
+<p><strong>Answer questions about the data with estimates, and not by eye.</strong> The plot shows what the numbers describe. For the
+usual questions of visual analysis, use these:</p><ul><li><p><strong>Change in level:</strong> <code>effect</code> and <code>participants</code> in <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.</p></li>
+<li><p><strong>Trend in phase A:</strong> <code><a href="sced_baseline_trend.html">sced_baseline_trend()</a></code>, and <code>trend_A</code> in <code><a href="sced_analysis.html">sced_analysis()</a></code>.</p></li>
+<li><p><strong>Changes that everyone shares over time:</strong> <code>time</code> in <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.</p></li>
+<li><p><strong>A change that builds up:</strong> <code>slope</code> in <code><a href="sced_multilevel.html">sced_multilevel()</a></code>, with <code>effect = "gradual"</code>.</p></li>
+<li><p><strong>Overlap between phases:</strong> <code>ruscios_A</code> in <code><a href="sced_analysis.html">sced_analysis()</a></code>.</p></li>
+<li><p><strong>Variability:</strong> <code>sd_error</code> in <code><a href="sced_variation.html">sced_variation()</a></code>, and <code>deviation_A</code> and <code>deviation_B</code> in <code><a href="sced_analysis.html">sced_analysis()</a></code>.</p></li>
+</ul><p>Use the plot to find what no metric was planned for, such as errors in the data, unusual scores, and unexpected
+patterns. Do not remove a score only because it is extreme. If you notice something that matters, quantify it, and
+report that you did so after seeing the data. See <a href="https://ianhussey.github.io/sced/articles/sced.html#read-the-plots">Read the plots</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

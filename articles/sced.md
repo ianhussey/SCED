@@ -264,6 +264,46 @@ for a simpler plot, `cutoff` to mark a clinical cutoff, and see
 [`?sced_plot_brinley`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 for the other options.
 
+## Read the plots
+
+**Answer questions about the data with estimates, and not by eye.** The
+plots show the data and the model’s results, so that you and your
+readers can see what the numbers describe. People who judge plots by eye
+often disagree, and cannot say how uncertain their judgement is. [Much
+of visual analysis is quantitative analysis by
+hand](https://ianhussey.github.io/sced/articles/guidelines.html#much-of-visual-analysis-is-quantitative-analysis-by-hand),
+and each of its usual questions has a metric:
+
+| Question | Metric |
+|----|----|
+| Did the level of the scores change? | `effect` in [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md), and `participants` for each person |
+| Were scores already changing in phase A? | [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md), and `trend_A` with its interval in [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md) |
+| Did scores change for everyone at the same time, whatever the phase? | `time` in [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md) adjusts for this |
+| Did the change build up during phase B? | `slope` in [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md) with `effect = "gradual"` |
+| How much do the scores of the two phases overlap? | `ruscios_A` in [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md) |
+| How much do one person’s scores vary? | `sd_error` in [`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md), and `deviation_A` and `deviation_B` in [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md) |
+| Did people change by different amounts? | `sd_change` in [`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md), and the prediction interval in `effect` |
+
+Choose the options of the model before you see the results or the plots.
+In short phases, metrics such as the baseline trend are imprecise.
+Looking at the plot does not solve this, because it shows the same few
+scores.
+
+**Use the plots for what no metric was planned for**, and to check that
+the numbers make sense:
+
+- **Errors in the data**, such as a score that is impossible, or a phase
+  that starts at the wrong timepoint.
+- **Unusual scores.** Find out what happened. Do not remove a score only
+  because it is extreme.
+- **Unexpected patterns**, such as scores that all reach the end of the
+  scale.
+
+If you notice something that matters, quantify it, and report that you
+did so after seeing the data. Report the analysis that you planned as
+well. No pattern in an A-B design can show that the intervention caused
+the change.
+
 ## Add a follow-up
 
 If you measured participants again some time after phase B, write `FU`
@@ -370,7 +410,7 @@ cat(paste(">", multilevel$report), sep = "\n\n")
 
 > All participants’ scores were analysed with one multilevel model,
 > fitted by restricted maximum likelihood with the R packages sced
-> (version 0.24.2) and nlme (version 3.1.171). It estimated the mean
+> (version 0.24.3) and nlme (version 3.1.171). It estimated the mean
 > change from phase A to phase B, and allowed participants to differ in
 > their baseline level and in their change. It was adjusted for changes
 > over time that were the same for all participants, with a separate

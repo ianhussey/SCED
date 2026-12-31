@@ -137,23 +137,24 @@ and
 [`vignette("estimating-efficacy")`](https://ianhussey.github.io/sced/articles/estimating-efficacy.md)
 for how to add a control arm.
 
-### Statistics come first, and visual analysis is not taught
+### Statistics come first, and visual analysis second
 
 Visual analysis is traditionally the main way to judge a SCED. Recent
 guidance keeps it in every analysis plan ([Wolfe & Ferron,
 2026](https://doi.org/10.1007/s40614-026-00522-3)), with statistics as a
 complement (Kratochwill et al., 2026). sced leads with the estimates of
-a multilevel model, and says little about how to judge a plot.
+a multilevel model, and uses plots to show the data and to check them.
 
 **Why:** an estimate with an interval says how large a change was and
-how uncertain it is, and others can reproduce it. But this is a matter
-of emphasis:
+how uncertain it is, and others can reproduce it. If a guideline or
+journal asks for level, trend, variability, overlap, or how soon scores
+changed, report the metric for each and not a judgement by eye. The
+worked example [lists
+them](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
 [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
-draws every score, and you should look at it, because plots show what a
-model may miss, such as a delayed effect. If a guideline or journal
-requires a visual analysis, describe level, trend, variability, overlap,
-and how soon scores changed, and who judged this. The package does not
-do this for you.
+draws every score, so that readers can see what the numbers describe,
+and to find errors in the data and patterns that nobody planned for.
+sced has no protocol for a formal visual analysis with several raters.
 
 #### Much of visual analysis is quantitative analysis by hand
 
@@ -344,7 +345,6 @@ because such a test would say little in short phases.
   2025](https://doi.org/10.1080/00273171.2025.2561945)). Consider
   another package, especially if events are rare or scores are close to
   0% or 100%.
-- **Help with visual analysis**, as described above.
 - **Comparing models side by side.** You can fit several models and
   report them all, but no function puts them in one table. The app does
   list every model that you looked at.
@@ -360,7 +360,7 @@ because such a test would say little in short phases.
 
 The [development
 roadmap](https://github.com/ianhussey/sced/blob/master/ROADMAP.md) has
-details about the first two.
+details about counts and about comparing models.
 
 ## References
 

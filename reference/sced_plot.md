@@ -119,6 +119,42 @@ Do not count how many participants' intervals exclude zero change to
 judge whether there was a change overall. Use `effect` from
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
 
+## What to use the plot for
+
+**Answer questions about the data with estimates, and not by eye.** The
+plot shows what the numbers describe. For the usual questions of visual
+analysis, use these:
+
+- **Change in level:** `effect` and `participants` in
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+
+- **Trend in phase A:**
+  [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md),
+  and `trend_A` in
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+
+- **Changes that everyone shares over time:** `time` in
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+
+- **A change that builds up:** `slope` in
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md),
+  with `effect = "gradual"`.
+
+- **Overlap between phases:** `ruscios_A` in
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+
+- **Variability:** `sd_error` in
+  [`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md),
+  and `deviation_A` and `deviation_B` in
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+
+Use the plot to find what no metric was planned for, such as errors in
+the data, unusual scores, and unexpected patterns. Do not remove a score
+only because it is extreme. If you notice something that matters,
+quantify it, and report that you did so after seeing the data. See [Read
+the
+plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
+
 ## See also
 
 [`sced_plot_brinley()`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)

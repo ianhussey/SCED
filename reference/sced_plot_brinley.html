@@ -9,7 +9,7 @@ diagonal did not change. Points above it had higher scores in phase B, and point
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -185,6 +185,18 @@ plus their adjusted change, which is <code>adjusted</code> in the <code>particip
 means of phase B as they were, use <code>time = "none"</code>.</p>
 <p>Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 is vote counting. Use the diamond and its interval. See the section on <em>p</em> values in <code><a href="sced_analysis.html">sced_analysis()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-to-use-the-plot-for">What to use the plot for<a class="anchor" aria-label="anchor" href="#what-to-use-the-plot-for"></a></h2>
+
+
+<p><strong>Answer questions about the data with estimates, and not by eye.</strong> The plot shows what the numbers describe:</p><ul><li><p><strong>Mean change</strong> (the diamond and its interval): <code>effect</code> in <code><a href="sced_multilevel.html">sced_multilevel()</a></code>. If the interval crosses the diagonal,
+no change on average is compatible with the data. This does not show that there was no change.</p></li>
+<li><p><strong>How much people differ in their change</strong> (the spread of the points around a line parallel to the diagonal):
+<code>sd_change</code> in <code><a href="sced_variation.html">sced_variation()</a></code>, and the prediction interval. Some of the spread is always chance.</p></li>
+<li><p><strong>Each person's change</strong> (the points and grey lines): <code>participants</code> in <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.</p></li>
+</ul><p>Points at the extremes of phase A are often further from the diagonal. Regression to the mean alone can cause this, so it does
+not show that the intervention works better for some people. Use the plot to find errors in the data and unusual participants.</p>
     </div>
     <div class="section level2">
     <h2 id="why-improvement-and-not-benefit-">Why "improvement" and not "benefit"<a class="anchor" aria-label="anchor" href="#why-improvement-and-not-benefit-"></a></h2>

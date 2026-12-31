@@ -44,6 +44,10 @@ model](#analyse-all-participants) below, which estimates one change for
 each participant and adjusts it for a linear trend over time. The shaded
 area is its 95% confidence interval.
 
+Use the plot to check the data, and the estimates below to judge whether
+scores followed the intervention each time. See [how to read the
+plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
+
 ## Look at each change
 
 [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
