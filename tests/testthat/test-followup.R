@@ -17,15 +17,14 @@ test_that("a follow-up does not change the results of the main analyses", {
                sced_randomization_test(example, max_assignments = 50))
 })
 
-test_that("sced_followup() compares the follow-up with each phase", {
+test_that("sced_followup() estimates the change from baseline", {
   data <- add_followup(example)
   result <- sced_followup(data)
-  expect_equal(result$effect$comparison, c("A to FU", "B to FU"))
-
-  # the same as fitting the model to the two phases
-  pair <- subset(data, Condition != "A")
-  pair$Condition <- ifelse(pair$Condition == "FU", "B", "A")
-  expect_equal(result$effect$estimate[2], sced_multilevel(pair, time = "none")$effect$estimate)
+  # everyone has the same number of scores at follow-up, and the model is not adjusted for time
+  difference <- with(result$participants, mean(mean_FU - mean_A))
+  expect_equal(result$effect$estimate, difference, tolerance = 0.05)
+  expect_match(result$report[["method"]], "not adjusted for changes over time")
+  expect_match(result$report[["method"]], "do not say how to analyse it (Kratochwill et al., 2026)", fixed = TRUE)
 
   lower <- sced_followup(data, improvement = "lower")
   expect_equal(lower$effect$estimate, -result$effect$estimate)
@@ -35,19 +34,40 @@ test_that("sced_followup() compares the follow-up with each phase", {
   expect_equal(result$participants$mean_FU[1], mean(data$Score[data$Participant == 1 & data$Condition == "FU"]))
 })
 
-test_that("sced_followup() uses the last phase B, and one score per participant is enough", {
+test_that("sced_followup() can adjust for a linear trend", {
+  set.seed(5)
+  scores <- data.frame(Participant = rep(1:6, each = 3), Timepoint = max(example$Timepoint) + 10:12, Score = rnorm(18, 1),
+                       Condition = "FU")
+  data <- rbind(example[names(scores)], scores)
+  trend <- transform(data, Score = Score + 0.1 * Timepoint)
+  # adding a trend changes only the unadjusted result
+  expect_equal(sced_followup(trend, time = "linear")$effect$estimate, sced_followup(data, time = "linear")$effect$estimate,
+               tolerance = 1e-3)
+  expect_gt(sced_followup(trend)$effect$estimate, sced_followup(data)$effect$estimate + 1)
+  expect_match(sced_followup(data, time = "linear")$report[["method"]], "assumed to continue until the follow-up")
+})
+
+test_that("standard errors and degrees of freedom are those of lmerTest", {
+  # from lmerTest::lmer(Score ~ B + FU + Timepoint + (1 + B + FU || Participant)) with ddf = "Kenward-Roger"
+  set.seed(1)
+  scores <- data.frame(Participant = rep(1:6, each = 3), Timepoint = max(example$Timepoint) + 10:12, Score = rnorm(18, 1),
+                       Condition = "FU")
+  data <- rbind(example[names(scores)], scores)
+  effect <- sced_followup(data, time = "linear", autocorrelation = FALSE)$effect
+  expect_equal(c(effect$estimate, effect$se, effect$df), c(0.20436561, 0.57585945, 87.53861), tolerance = 2e-3)
+})
+
+test_that("one score per participant is enough, also after an ABAB design", {
   set.seed(1)
   abab <- as.data.frame(simulate_data(participants = 3, timepoints_a = 5, timepoints_b = 5, design = "ABAB"))
   result <- sced_followup(add_followup(abab, n = 1))
-  last <- abab$Participant == abab$Participant[1] & abab$Timepoint > 15
-  expect_equal(result$participants$mean_B[1], mean(abab$Score[last]))
-  expect_true(all(is.finite(unlist(result$effect[-1]))))
+  expect_true(all(is.finite(unlist(result$effect))))
 })
 
 test_that("participants without a follow-up are left out with a message", {
   data <- add_followup(example, who = c(1, 3, 5, 6))
   expect_message(result <- sced_followup(data), "without a follow-up were left out: 2, 4")
-  expect_equal(result$effect$k, c(4, 4))
+  expect_equal(result$effect$k, 4)
   expect_match(result$report[["results"]], "4 of 6 participants had a follow-up, with 8 scores")
   expect_error(sced_followup(add_followup(example, who = 1:2)), "At least three")
   expect_error(sced_followup(example), "no follow-up")

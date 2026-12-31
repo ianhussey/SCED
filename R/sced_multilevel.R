@@ -160,12 +160,7 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   if (k < 3) {
     stop("At least three participants are needed for a multilevel model.", call. = FALSE)
   }
-  if (autocorrelation && any(data$Timepoint != round(data$Timepoint))) {
-    stop("`Timepoint` must contain whole numbers to estimate autocorrelation.", call. = FALSE)
-  }
-  if (autocorrelation && any(duplicated(data[c("Participant", "Timepoint")]))) {
-    stop("Timepoints must be unique within participants to estimate autocorrelation.", call. = FALSE)
-  }
+  check_autocorrelation_data(data, autocorrelation)
   starts <- tapply(data$Timepoint[data$Condition == "B"], data$Participant[data$Condition == "B"], min)
   if (time == "calendar" && !any(tapply(data$Condition, data$Timepoint, function(x) length(unique(x))) == 2)) {
     stop("`time = \"calendar\"` needs participants to change phase at different timepoints, so that some are in ",
@@ -192,14 +187,8 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   # keep the caller's search path out of the formula's environment
   environment(fixed) <- globalenv()
 
-  fit <- tryCatch(
-    do.call(nlme::lme, list(
-      fixed = fixed,
-      random = list(Participant = nlme::pdDiag(~ Condition)),
-      correlation = if (autocorrelation) nlme::corAR1(form = ~ Timepoint | Participant),
-      data = data,
-      control = nlme::lmeControl(opt = "optim", maxIter = 200, msMaxIter = 500))),
-    error = function(e) stop("The multilevel model could not be fitted: ", conditionMessage(e), call. = FALSE))
+  fitted <- fit_multilevel(fixed, data, autocorrelation)
+  fit <- fitted$fit
 
   estimate <- nlme::fixef(fit)[["ConditionB"]]
   small_sample <- kenward_roger(fit, "ConditionB")
@@ -267,12 +256,7 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   participants <- cbind(participants[names(participants) != "multilevel"], own_standardized,
                         participants["multilevel"])
 
-  code <- paste0(if (gradual) paste0(time_in_b_code, "\n\n"),
-                 "nlme::lme(", paste(deparse(fixed), collapse = " "), ",\n",
-                 "          random = list(Participant = nlme::pdDiag(~ Condition)),\n",
-                 if (autocorrelation) "          correlation = nlme::corAR1(form = ~ Timepoint | Participant),\n",
-                 "          data = data,\n",
-                 "          control = nlme::lmeControl(opt = \"optim\", maxIter = 200, msMaxIter = 500))\n")
+  code <- paste0(if (gradual) paste0(time_in_b_code, "\n\n"), fitted$code)
 
   if (time_missing) warn_time_not_set(starts)
 
@@ -282,6 +266,42 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   if (invert) result <- invert_multilevel(result)
   result$report <- report_multilevel(result, time)
   result
+}
+
+
+# Stop if autocorrelation cannot be estimated from these timepoints
+check_autocorrelation_data <- function(data, autocorrelation) {
+  if (autocorrelation && any(data$Timepoint != round(data$Timepoint))) {
+    stop("`Timepoint` must contain whole numbers to estimate autocorrelation.", call. = FALSE)
+  }
+  if (autocorrelation && any(duplicated(data[c("Participant", "Timepoint")]))) {
+    stop("Timepoints must be unique within participants to estimate autocorrelation.", call. = FALSE)
+  }
+}
+
+
+# Fit a multilevel model in which participants differ in their baseline level and in their change to each other condition.
+# If the first of the `optimizers` fails, the next one is used. Returns the fit, and its code as text.
+fit_multilevel <- function(fixed, data, autocorrelation, optimizers = c("optim", "nlminb")) {
+  for (optimizer in optimizers) {
+    fit <- tryCatch(
+      do.call(nlme::lme, list(
+        fixed = fixed,
+        random = list(Participant = nlme::pdDiag(~ Condition)),
+        correlation = if (autocorrelation) nlme::corAR1(form = ~ Timepoint | Participant),
+        data = data,
+        control = nlme::lmeControl(opt = optimizer, maxIter = 200, msMaxIter = 500))),
+      error = function(e) conditionMessage(e))
+    if (is.list(fit)) break
+  }
+  if (!is.list(fit)) stop("The multilevel model could not be fitted: ", fit, call. = FALSE)
+
+  code <- paste0("nlme::lme(", paste(deparse(fixed), collapse = " "), ",\n",
+                 "          random = list(Participant = nlme::pdDiag(~ Condition)),\n",
+                 if (autocorrelation) "          correlation = nlme::corAR1(form = ~ Timepoint | Participant),\n",
+                 "          data = data,\n",
+                 "          control = nlme::lmeControl(opt = \"", optimizer, "\", maxIter = 200, msMaxIter = 500))\n")
+  list(fit = fit, code = code)
 }
 
 
@@ -519,8 +539,8 @@ warn_time_not_set <- function(starts) {
 # Standard error and degrees of freedom of one fixed effect by the method of Kenward and Roger (1997, Biometrics).
 # For a single effect, the degrees of freedom are the same as Satterthwaite's.
 #
-# `fit` must be a model from sced_multilevel(), whose covariance parameters are the variances of the baseline level,
-# of the change, and of the errors, and the autocorrelation.
+# `fit` must be a model from sced_multilevel() or sced_followup(), whose covariance parameters are the variances of the
+# baseline level, of the change to each other condition, and of the errors, and the autocorrelation.
 kenward_roger <- function(fit, term) {
 
   data <- fit$data
@@ -531,7 +551,13 @@ kenward_roger <- function(fit, term) {
   rho <- if (autocorrelated) stats::coef(fit$modelStruct$corStruct, unconstrained = FALSE)[[1]] else 0
 
   n_x <- ncol(X)
-  n_theta <- if (autocorrelated) 4 else 3
+  # columns of the random effects, i.e., the baseline level and the change to each other condition
+  Z <- X[, names(random), drop = FALSE]
+  n_random <- ncol(Z)
+  # positions of the error variance and of the autocorrelation
+  e <- n_random + 1
+  r <- n_random + 2
+  n_theta <- if (autocorrelated) r else e
   XVX <- matrix(0, n_x, n_x)
   P <- replicate(n_theta, matrix(0, n_x, n_x), simplify = FALSE)
   Q <- S <- replicate(n_theta, P, simplify = FALSE)
@@ -541,8 +567,6 @@ kenward_roger <- function(fit, term) {
   for (rows in split(seq_len(nrow(data)), data$Participant)) {
 
     x <- X[rows, , drop = FALSE]
-    in_b <- as.numeric(data$Condition[rows] == "B")
-    ones <- matrix(1, length(rows), length(rows))
     lag <- if (autocorrelated) {
       abs(outer(data$Timepoint[rows], data$Timepoint[rows], "-"))
     } else {
@@ -551,14 +575,14 @@ kenward_roger <- function(fit, term) {
     correlation <- rho^lag
 
     # derivatives of the covariance matrix with respect to each parameter
-    first <- list(ones, outer(in_b, in_b), correlation)
+    first <- c(lapply(seq_len(n_random), function(i) outer(Z[rows, i], Z[rows, i])), list(correlation))
     if (autocorrelated) {
       slope <- ifelse(lag >= 1, lag * rho^pmax(lag - 1, 0), 0)
       curvature <- ifelse(lag >= 2, lag * (lag - 1) * rho^pmax(lag - 2, 0), 0)
-      first[[4]] <- sigma2 * slope
+      first[[r]] <- sigma2 * slope
     }
 
-    V <- random[1] * first[[1]] + random[2] * first[[2]] + sigma2 * correlation
+    V <- Reduce(`+`, Map(`*`, random, first[seq_len(n_random)])) + sigma2 * correlation
     V_inverse <- chol2inv(chol(V))
     Vx <- V_inverse %*% x
     products <- lapply(first, function(d) V_inverse %*% d)
@@ -573,9 +597,9 @@ kenward_roger <- function(fit, term) {
     }
     if (autocorrelated) {
       mixed <- crossprod(Vx, slope %*% Vx)
-      S[[3]][[4]] <- S[[3]][[4]] + mixed
-      S[[4]][[3]] <- S[[4]][[3]] + mixed
-      S[[4]][[4]] <- S[[4]][[4]] + crossprod(Vx, sigma2 * curvature %*% Vx)
+      S[[e]][[r]] <- S[[e]][[r]] + mixed
+      S[[r]][[e]] <- S[[r]][[e]] + mixed
+      S[[r]][[r]] <- S[[r]][[r]] + crossprod(Vx, sigma2 * curvature %*% Vx)
     }
   }
 
@@ -604,7 +628,7 @@ kenward_roger <- function(fit, term) {
   gradient <- vapply(P, function(p) (phi %*% p %*% phi)[position, position], numeric(1))
   list(se = sqrt(adjusted[position, position]),
        df = 2 * phi[position, position]^2 / as.numeric(t(gradient) %*% W %*% gradient),
-       # of the variances of the baseline level, of the change, and of the errors, and of the autocorrelation
+       # of the variances of the baseline level, of each change, and of the errors, and of the autocorrelation
        variance_vcov = W)
 }
 

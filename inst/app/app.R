@@ -128,7 +128,13 @@ ui <- page_navbar(
       ),
 
       uiOutput("result"),
-      uiOutput("followup"),
+      conditionalPanel(
+        "output.has_followup",
+        h4("Follow-up"),
+        checkboxInput("followup_linear", paste("Adjust for a straight trend over time that continues until the follow-up.",
+                                               "Decide before you look at the results"), FALSE, width = "100%"),
+        uiOutput("followup")
+      ),
 
       conditionalPanel(
         "output.has_report",
@@ -380,29 +386,34 @@ server <- function(input, output, session) {
 
   # Follow-up -----------------------------------------------------------------------------------------------------------
 
+  output$has_followup <- reactive(!is.null(loaded()$value) && is.null(model_note()) && any(data()$Condition == "FU"))
+  outputOptions(output, "has_followup", suspendWhenHidden = FALSE)
+
   # NULL if there is no follow-up
+  followup_time <- reactive(if (isTRUE(input$followup_linear)) "linear" else "none")
   followup <- reactive({
-    if (any(data()$Condition == "FU")) collect(sced::sced_followup(data()))
+    if (any(data()$Condition == "FU")) collect(sced::sced_followup(data(), time = followup_time()))
   })
   output$followup <- renderUI({
     req(loaded()$value)
     req(is.null(model_note()), followup())
     effect <- followup()$value$effect
+    if (is.null(effect)) return(note(followup()$error, type = "warning"))
     tagList(
-      h4("Follow-up"),
-      if (is.null(effect)) note(followup()$error, type = "warning") else tagList(
-        p("How much the average participant's scores at follow-up differed from the other phases. Positive changes mean that",
-          "scores were higher at follow-up. If there were several phases B, the last one is used."),
-        two_header_table(show_table(followup_table(effect), min(effect$se))[-2],
-                         list(Comparison = NULL, `Estimated mean change` = c("Estimate", "SE", "df", "p", "95% CI", "95% PI"))),
-        p(class = "text-muted small", paste0("From ", effect$k[1], " participants.")),
-        p(downloadButton("save_followup", "Download table (CSV)")),
-        note("These changes are not adjusted for time. Anything that happened in the meantime, such as natural",
-             " recovery, is counted as part of them.", type = "warning"),
-        p("If the interval from B to follow-up includes no change, this does not show that the effect lasted. Look at whether",
-          "it includes losses that would matter."),
-        lapply(followup()$notes, note))
-    )
+      p(paste0("How much the average participant's scores at follow-up differed from the baseline (phase A), ",
+               describe_followup_time(followup_time()), ". A positive change means that scores were higher at follow-up.")),
+      two_header_table(show_table(mean_change_table(effect), effect$se)[-1],
+                       list(`Estimated mean change` = c("Estimate", "SE", "df", "p", "95% CI", "95% PI"))),
+      p(class = "text-muted small", paste0("From ", effect$k, " participants.")),
+      p(downloadButton("save_followup", "Download table (CSV)")),
+      if (followup_time() == "none") {
+        note("Not adjusted for time. Anything else that happened since the baseline, such as natural recovery, is counted as",
+             " part of the change.", type = "warning")
+      } else {
+        note("These data cannot check that the trend continued in a straight line until the follow-up. If you looked at the",
+             " result with and without this adjustment, report both.", type = "warning")
+      },
+      lapply(followup()$notes, note))
   })
 
   # Writing up ----------------------------------------------------------------------------------------------------------
@@ -548,7 +559,7 @@ server <- function(input, output, session) {
       `Mean change` = if (!is.null(fit)) cbind(mean_change_table(fit$effect), standardized_table(fit$standardized)),
       Growth = if (!is.null(fit$slope)) growth_table(fit$slope),
       Variation = if (!is.null(fit)) variation_now(),
-      `Follow-up` = if (!is.null(fit) && !is.null(followup()$value)) followup_table(followup()$value$effect),
+      `Follow-up` = if (!is.null(fit) && !is.null(followup()$value)) mean_change_table(followup()$value$effect),
       Design = if (has_results()) design_table(design()$phases),
       About = about_table(loaded()$source, if (!is.null(fit)) input$time, if (!is.null(fit)) input$effect,
                           isTRUE(input$unadjusted)),
@@ -574,7 +585,7 @@ server <- function(input, output, session) {
       improvement = if (input$improvement != "unset") input$improvement,
       important = if (isTRUE(is.finite(input$important))) input$important,
       labels = input$labels, scores = input$scores, baseline = input$baseline, unadjusted = isTRUE(input$unadjusted),
-      variation_ci = isTRUE(input$variation_ci), followup = !is.null(fit) && !is.null(followup()$value),
+      variation_ci = isTRUE(input$variation_ci), followup = if (!is.null(fit) && !is.null(followup()$value)) followup_time(),
       digits = if (is.null(fit)) 2 else decimals(fit$effect$se))
     writeLines(enc2utf8(qmd_code(c(loaded()$read, settings))), file, useBytes = TRUE)
   })

@@ -122,6 +122,13 @@ describe_adjustment <- function(time) {
          none = "not adjusted for changes over time")
 }
 
+# The same for sced_followup()
+describe_followup_time <- function(time) {
+  switch(time,
+         none = "not adjusted for changes over time",
+         linear = "adjusted for a straight trend over time that is assumed to continue until the follow-up")
+}
+
 # What the model assumes about how the change starts
 describe_buildup <- function(effect) {
   switch(effect,
@@ -172,12 +179,6 @@ mean_change_table <- function(effect) {
              `95% CI, lower` = effect$ci_lwr, `95% CI, upper` = effect$ci_upr,
              `95% prediction interval, lower` = effect$pi_lwr, `95% prediction interval, upper` = effect$pi_upr,
              check.names = FALSE)
-}
-
-# `effect` is from sced_followup()
-followup_table <- function(effect) {
-  data.frame(Comparison = c(`A to FU` = "From A to follow-up", `B to FU` = "From B to follow-up")[effect$comparison],
-             mean_change_table(effect), check.names = FALSE, row.names = NULL)
 }
 
 # `slope` is from sced_multilevel()
@@ -350,7 +351,7 @@ save_csv <- function(table, file) utils::write.csv(table, file, row.names = FALS
 #   level, spread, stepped, x_label, y_label, height     for sced_plot(), with the height in pixels
 #   improvement, important, labels, scores, baseline     for sced_plot_brinley(), with NULL for what was not set
 #   variation_ci   whether to include the results of sced_variation()
-#   followup       whether to include the results of sced_followup()
+#   followup       `time` for sced_followup(), or NULL if there is no follow-up
 #   unadjusted     whether to include the results of sced_analysis()
 #   digits         decimals of the tables
 qmd_code <- function(settings) {
@@ -437,9 +438,10 @@ qmd_code <- function(settings) {
           c("With 95% confidence intervals:", "",
             chunk(paste0("knitr::kable(round_df(sced_variation(model), ", digits, "))")))
         },
-        if (isTRUE(settings$followup)) {
-          c("# Follow-up", "", "These changes are not adjusted for time.", "",
-            chunk("followup <- sced_followup(data)", "followup$effect$p <- sub(\"^= \", \"\", format_pval_better(followup$effect$p))",
+        if (!is.null(settings$followup)) {
+          c("# Follow-up", "", paste0("The mean change from phase A to follow-up, ", describe_followup_time(settings$followup), "."), "",
+            chunk(paste("followup <-", call_text("sced_followup", data, time = settings$followup)),
+                  "followup$effect$p <- sub(\"^= \", \"\", format_pval_better(followup$effect$p))",
                   paste0("knitr::kable(round_df(followup$effect, ", digits, "))")))
         },
         "These results do not by themselves show that the intervention caused the change.", "",
@@ -448,7 +450,7 @@ qmd_code <- function(settings) {
         chunk("sced_plot_residuals(model)", options = c("fig-width: 6", "fig-height: 7.5")),
         "# Text for an article", "",
         "Edit this before you use it. Replace \"points\" with the units of your scores, and complete the part in brackets.", "",
-        chunk("cat(model$report, sep = \"\\n\\n\")", if (isTRUE(settings$followup)) {
+        chunk("cat(model$report, sep = \"\\n\\n\")", if (!is.null(settings$followup)) {
           "cat(\"\", followup$report, sep = \"\\n\\n\")"
         }, options = "results: asis"))
     },
