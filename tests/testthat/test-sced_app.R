@@ -87,7 +87,7 @@ test_that("the app fits the chosen model, and plots it", {
     expect_equal(nrow(data()), 45)
     expect_equal(sced_plot_now()$labels$y, "Mood")
     expect_null(sced_plot_now()$labels$caption)
-    expect_match(output$model_note$html, "answer both questions")
+    expect_match(output$model_note$html, "answer the questions")
     expect_error(brinley())
 
     session$setInputs(effect = "immediate", time = "calendar")
@@ -164,7 +164,7 @@ test_that("tables can be downloaded, and unadjusted effect sizes are left out un
     session$setInputs(effect = "immediate", time = "calendar")
     expect_true(has_results())
     files <- zip::zip_list(output$save_tables)$filename
-    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "design.csv", "about.csv"))
+    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "baseline_trend.csv", "design.csv", "about.csv"))
     saved <- read.csv(output$save_mean_change, check.names = FALSE)
     expect_equal(saved[["Estimated mean change"]], model()$value$effect$estimate)
     expect_equal(saved[["Design-comparable d"]], model()$value$standardized$estimate[1])
@@ -253,7 +253,7 @@ test_that("the change can be immediate or gradual, and looking at both is report
                       file = upload(staggered()), time = "linear")
     # both questions have to be answered
     expect_false(has_results())
-    expect_match(output$model_note$html, "answer both questions")
+    expect_match(output$model_note$html, "answer the questions")
 
     # an answer that is changed before the results are shown does not count
     session$setInputs(effect = "gradual")
@@ -333,5 +333,30 @@ test_that("the app shows a follow-up", {
     session$setInputs(example = 1, time = "linear", effect = "immediate")
     expect_null(followup())
     expect_null(tables()[["Follow-up"]])
+  })
+})
+
+test_that("participants with a baseline trend can be left out in the app", {
+  study <- as.data.frame(withr::with_seed(1, simulate_data(participants = 5, timepoints_a = 5:9, timepoints_b = 10:6)))
+  first <- study$Participant == 1 & study$Condition == "A"
+  study$Score[first] <- sort(study$Score[first])
+  shiny::testServer(app, {
+    session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
+                      important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, unadjusted = FALSE, screen = "results",
+                      file = upload(study), time = "linear", effect = "immediate", exclude = "none")
+    expect_match(output$model_note$html, "already increasing for 1.*Everyone was kept")
+    session$setInputs(exclude = "increasing")
+    expected <- sced_multilevel(data(), time = "linear", exclude_baseline_trend = "increasing")
+    expect_equal(model()$value$effect, expected$effect)
+    expect_equal(expected$effect$k, 5 - sum(expected$baseline_trend$excluded))
+    expect_match(output$model_note$html, "are left out")
+    expect_match(output$model_note$html, "2 models of these data")
+    expect_equal(tables()[["Baseline trend"]][["Left out"]][1], "yes")
+    expect_match(tables()$About$Description[2], "exclude_baseline_trend = \"increasing\"", fixed = TRUE)
+    expect_match(sced_plot_now()$labels$caption, "Not in the model")
+    expect_match(brinley()$value$labels$caption, "Not in the model")
+    code <- readLines(output$save_qmd)
+    expect_true(any(grepl("effect = \"immediate\", exclude_baseline_trend = \"increasing\")", code, fixed = TRUE)))
+    expect_silent(parse(text = knitr::purl(output$save_qmd, tempfile(), quiet = TRUE) |> readLines()))
   })
 })

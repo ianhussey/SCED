@@ -129,11 +129,46 @@ describe_buildup <- function(effect) {
          gradual = "The model lets the change grow during phase B, and estimates its mean over phase B.")
 }
 
+# Whom to leave out because of a baseline trend, as sced_multilevel() calls it
+exclude_choices <- c("No, keep everyone, and report who had a trend" = "none",
+                     "Yes, and higher scores are an improvement" = "increasing",
+                     "Yes, and lower scores are an improvement" = "decreasing")
+describe_exclusion <- function(exclude) {
+  if (exclude == "none") return("Everyone was kept, whether or not they had a baseline trend.")
+  paste0("Participants whose scores were already ", exclude, " in phase A were left out.")
+}
+
+exclude_code <- function(exclude) {
+  if (exclude != "none") paste0(", exclude_baseline_trend = \"", exclude, "\"")
+}
+
+# What the check found. `trends` is from sced_multilevel()
+describe_trends <- function(trends, exclude) {
+  who <- function(rows) if (any(rows)) paste(trends$Participant[rows], collapse = ", ") else "nobody"
+  paste0("Baseline trends: ", if (exclude == "none") {
+    paste0("in phase A, scores were already increasing for ", who(trends$trend %in% "increasing"), ", and decreasing for ",
+           who(trends$trend %in% "decreasing"), ". Everyone was kept.")
+  } else if (any(trends$excluded)) {
+    paste0("scores were already ", exclude, " in phase A for ", who(trends$excluded),
+           ", who are left out of the results of the model. Report the results with everyone too.")
+  } else {
+    paste0("nobody's scores were already ", exclude, " in phase A, so nobody was left out.")
+  }, if (anyNA(trends$trend)) {
+    paste0(" There were too few scores in phase A to check ", who(is.na(trends$trend)), ".")
+  })
+}
+baseline_trend_table <- function(trends) {
+  data.frame(Participant = as.character(trends$Participant), `Scores in first phase A` = trends$scores,
+             `Nonoverlap of last three scores with earlier ones` = trends$nap, Trend = trends$trend,
+             `Left out` = ifelse(trends$excluded, "yes", "no"), check.names = FALSE)
+}
+
 # One row for each model that was looked at, and the same as text
-viewed_model <- function(result, time, effect) {
-  data.frame(Model = paste0(if (effect == "gradual") "Gradual change, " else "Immediate change, ", describe_adjustment(time)),
+viewed_model <- function(result, time, effect, exclude = "none") {
+  data.frame(Model = paste0(if (effect == "gradual") "Gradual change, " else "Immediate change, ", describe_adjustment(time),
+                            if (exclude != "none") paste0(", without participants with an already ", exclude, " baseline")),
              `Estimated mean change` = result$estimate, `95% CI, lower` = result$ci_lwr, `95% CI, upper` = result$ci_upr,
-             p = result$p, `In R` = paste0("sced_multilevel(data, time = \"", time, "\", effect = \"", effect, "\")"),
+             p = result$p, `In R` = paste0("sced_multilevel(data, time = \"", time, "\", effect = \"", effect, "\"", exclude_code(exclude), ")"),
              check.names = FALSE)
 }
 describe_viewed <- function(viewed) {
@@ -306,11 +341,11 @@ two_header_table <- function(shown, headers) {
 }
 
 # What someone needs to know to report or repeat the results
-about_table <- function(source, time = NULL, effect = "immediate", unadjusted = FALSE) {
+about_table <- function(source, time = NULL, effect = "immediate", unadjusted = FALSE, exclude = "none") {
   about <- c("Data" = source,
              "Results of the model" = if (!is.null(time)) {
-               paste0("Multilevel model, ", describe_adjustment(time), ". ", describe_buildup(effect),
-                      " In R: sced_multilevel(data, time = \"", time, "\", effect = \"", effect, "\")")
+               paste0("Multilevel model, ", describe_adjustment(time), ". ", describe_buildup(effect), " ",
+                      describe_exclusion(exclude), " In R: sced_multilevel(data, time = \"", time, "\", effect = \"", effect, "\"", exclude_code(exclude), ")")
              } else {
                "Not included, because the model was not used"
              },
@@ -346,6 +381,7 @@ save_csv <- function(table, file) utils::write.csv(table, file, row.names = FALS
 # A Quarto document with the code for the same results. `settings` has the choices made in the app:
 #   file, sheet    what to read, or `file = NULL` for the example data
 #   time, effect   how the model accounts for time, and how the change starts, or NULL if the model cannot be used
+#   exclude        whom to leave out because of a baseline trend, or NULL for nobody
 #   viewed         the models that were looked at, from viewed_model()
 #   level, spread, stepped, x_label, y_label, height     for sced_plot(), with the height in pixels
 #   improvement, important, labels, scores, baseline     for sced_plot_brinley(), with NULL for what was not set
@@ -390,7 +426,8 @@ qmd_code <- function(settings) {
           })),
     if (!is.null(model)) {
       c("# Model", "", paste0("One multilevel model, ", describe_adjustment(settings$time), ". ", describe_buildup(settings$effect)), "",
-        chunk(paste("model <-", call_text("sced_multilevel", data, time = settings$time, effect = settings$effect)),
+        chunk(paste("model <-", call_text("sced_multilevel", data, time = settings$time, effect = settings$effect,
+                                              exclude_baseline_trend = settings$exclude)),
               "cat(model$code)"),
         if (NROW(settings$viewed) > 1) {
           c(paste("These models of the data were looked at in the app. Report all of them, and say which one was planned.",
@@ -439,7 +476,7 @@ qmd_code <- function(settings) {
         },
         if (isTRUE(settings$followup)) {
           c("# Follow-up", "", "These changes are not adjusted for time.", "",
-            chunk("followup <- sced_followup(data)", "followup$effect$p <- sub(\"^= \", \"\", format_pval_better(followup$effect$p))",
+            chunk(paste("followup <-", call_text("sced_followup", data, exclude_baseline_trend = settings$exclude)), "followup$effect$p <- sub(\"^= \", \"\", format_pval_better(followup$effect$p))",
                   paste0("knitr::kable(round_df(followup$effect, ", digits, "))")))
         },
         "These results do not by themselves show that the intervention caused the change.", "",

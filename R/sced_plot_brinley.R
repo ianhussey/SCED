@@ -156,6 +156,8 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
   }
 
   data <- check_sced_data(data)
+  all_data <- data
+  if (!is.null(model)) data <- data[!as.character(data$Participant) %in% left_out(model), ]
   if (compare == "baseline") {
     data <- split_baseline(data)
   }
@@ -172,7 +174,7 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
                   change_upr = score_B + change_margin)
 
   if (!is.null(model)) {
-    check_model_data(model, data)
+    check_model_data(model, all_data)
   } else if (pooled == "multilevel") {
     model <- fit_for_plot(data, time)
   }
@@ -314,6 +316,8 @@ sced_plot_brinley <- function(data, compare = c("phases", "baseline"), summary =
     caption <- paste0(caption, "\nPoints: phase ", summary, "s, not adjusted for time")
   }
 
+  if (!is.null(model)) caption <- paste0(caption, describe_left_out(model))
+
   axes <- if (compare == "phases") c("Phase A", "Phase B") else c("First half of phase A,", "Second half of phase A,")
 
   plot +
@@ -397,6 +401,7 @@ describe_gradual <- function(model) {
 
 # Stop if a result of sced_multilevel() is not for this data, which is the output of check_sced_data()
 check_model_data <- function(model, data) {
+  data <- data[!as.character(data$Participant) %in% left_out(model), ]
   comparable <- function(x) {
     x <- data.frame(Participant = as.character(x$Participant), Timepoint = as.numeric(x$Timepoint),
                     Condition = as.character(x$Condition), Score = as.numeric(x$Score))

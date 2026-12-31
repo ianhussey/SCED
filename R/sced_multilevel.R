@@ -97,6 +97,18 @@
 #' Neither has a *p* value, on purpose. Do not count the participants whose intervals exclude zero to judge whether there
 #' was a change overall. Use `effect`, which is about all of them.
 #'
+#' @section Baseline trends:
+#' If someone's scores were already improving in phase A, their change is hard to interpret. `baseline_trend` shows who this
+#' may apply to, by the check of the What Works Clearinghouse (2022). By default everyone is kept, as the Clearinghouse gives
+#' a study with such baselines a lower rating, but does not remove participants. `exclude_baseline_trend` leaves
+#' them out instead.
+#'
+#' **Choose before you look at the data, and preregister the choice.** If you leave participants out, report the
+#' results with everyone too. The check is imprecise in short baselines, so it leaves out people without a trend, and keeps
+#' people with one. See [sced_baseline_trend()]. Including `time` in the model deals with changes that all participants share,
+#' without leaving anyone out. In simulations, leaving participants out did not make the results more accurate, and the
+#' estimates became slightly too large. See `vignette("analytic-choices")`.
+#'
 #' @inheritParams sced_analysis
 #' @param time `"none"` models only the change between phases. `"linear"` adds a straight trend over `Timepoint`,
 #' shared by all participants. `"calendar"` adds a separate shared level for every timepoint, so that the effect is
@@ -113,6 +125,10 @@
 #' `effect` and `participants` mean that scores were lower in phase B, so positive changes are always improvements. With
 #' `"higher"` or `NULL`, they mean that scores were higher in phase B. This does not affect the means in `participants`,
 #' `code`, and `model_fit`, which always use the scores as they are.
+#' @param exclude_baseline_trend Which participants to leave out because of a trend in their first phase A. `"none"` keeps
+#' everyone. `"increasing"` leaves out those whose scores were already increasing: use this if higher scores are an
+#' improvement. `"decreasing"` leaves out those whose scores were already decreasing: use this if lower scores are. See the
+#' section on baseline trends.
 #'
 #' @return A list with the following elements.
 #' \describe{
@@ -124,6 +140,7 @@
 #'   \item{code}{The code of the model, as text.}
 #'   \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
 #'   \item{improvement}{The value of `improvement`, for your records and for the plots, or `NA` if it was not set.}
+#'   \item{baseline_trend}{The result of [sced_baseline_trend()] for all participants, with the column `excluded` for whether they were left out. All other elements are about the participants who were not.}
 #'   \item{report}{Text for your article, as a character vector with the elements `method` and `results`. **Edit it before you use it**: replace "points" with the units of your scores, and complete the part in square brackets. Report the design ([sced_design()]) and the checks of the model ([sced_plot_residuals()]) as well.}
 #' }
 #' @seealso [sced_randomization_test()] for a test that needs no model of time, if starts were randomly assigned, and
@@ -138,6 +155,9 @@
 #' Pustejovsky, J. E., Hedges, L. V., & Shadish, W. R. (2014). Design-comparable effect sizes in multiple baseline
 #' designs: A general modeling framework. *Journal of Educational and Behavioral Statistics, 39*(5), 368-393.
 #' \doi{10.3102/1076998614547577}
+#'
+#' What Works Clearinghouse. (2022). *What Works Clearinghouse procedures and standards handbook, version 5.0*. U.S.
+#' Department of Education, Institute of Education Sciences.
 #' @export
 #' @examples
 #' multilevel <- sced_multilevel(simulated_data, time = "calendar")
@@ -147,16 +167,31 @@
 #' cat(multilevel$report, sep = "\n\n")
 #' cat(multilevel$code)
 sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE,
-                            improvement = NULL, effect = c("immediate", "gradual")) {
+                            improvement = NULL, effect = c("immediate", "gradual"),
+                            exclude_baseline_trend = c("none", "increasing", "decreasing")) {
 
   invert <- lower_is_improvement(improvement)
   time_missing <- missing(time)
   time <- match.arg(time)
   gradual <- match.arg(effect) == "gradual"
   data <- as.data.frame(check_sced_data(data))
+  exclude_baseline_trend <- match.arg(exclude_baseline_trend)
+  check_trend_direction(exclude_baseline_trend, improvement)
+  baseline_trend <- baseline_trends(data)
+  # "none" is also the value for participants without a trend
+  baseline_trend$excluded <- exclude_baseline_trend != "none" & baseline_trend$trend %in% exclude_baseline_trend
+  if (exclude_baseline_trend != "none") message_unchecked(baseline_trend$Participant[is.na(baseline_trend$trend)])
+  n_excluded <- sum(baseline_trend$excluded)
+  data <- data[!data$Participant %in% baseline_trend$Participant[baseline_trend$excluded], ]
+  rownames(data) <- NULL
   data$Participant <- factor(data$Participant)
   k <- nlevels(data$Participant)
 
+  if (k < 3 && n_excluded > 0) {
+    stop("Only ", k, " participant(s) are left after leaving out ", n_excluded, " with a baseline trend, and a multilevel ",
+         "model needs at least three. Use `exclude_baseline_trend = \"none\"` to keep everyone, and report that you did.",
+         call. = FALSE)
+  }
   if (k < 3) {
     stop("At least three participants are needed for a multilevel model.", call. = FALSE)
   }
@@ -278,9 +313,10 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 
   result <- list(effect = effect, slope = slope, standardized = standardized, participants = participants, variation = variation,
                  code = code, model_fit = fit,
-                 improvement = if (is.null(improvement)) NA_character_ else improvement)
+                 improvement = if (is.null(improvement)) NA_character_ else improvement,
+                 baseline_trend = baseline_trend)
   if (invert) result <- invert_multilevel(result)
-  result$report <- report_multilevel(result, time)
+  result$report <- report_multilevel(result, time, exclude_baseline_trend)
   result
 }
 
@@ -290,7 +326,7 @@ report_decimals <- function(se) if (is.finite(se) && se > 0) min(max(2, 1 - floo
 
 
 # Text for a method and a results section, from a result of sced_multilevel()
-report_multilevel <- function(result, time) {
+report_multilevel <- function(result, time, exclude = "none") {
 
   interval <- function(x, lower = "ci_lwr", upper = "ci_upr", digits = 2) {
     paste0("[", format_number(x[[lower]], digits), ", ", format_number(x[[upper]], digits), "]")
@@ -329,9 +365,27 @@ report_multilevel <- function(result, time) {
       "Errors were assumed to be independent. "
     },
     "Standard errors and degrees of freedom used the method of Kenward and Roger (1997). ",
+    if (exclude != "none") {
+      paste0("Participants whose scores were already ", exclude, " in their first phase A were left out. The criterion was that ",
+             "of the What Works Clearinghouse (2022) for a baseline trend: a nonoverlap of all pairs above .85 between the last ",
+             "three scores and all earlier ones. ")
+    },
     "[Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]")
 
+  trends <- result$baseline_trend
+  unchecked <- sum(is.na(trends$trend))
   results <- paste0(
+    if (exclude == "none") {
+      paste0("By the criterion of the What Works Clearinghouse (2022), scores were already increasing in the first phase A of ",
+             sum(trends$trend %in% "increasing"), " of ", nrow(trends), " participants, and decreasing in that of ",
+             sum(trends$trend %in% "decreasing"), ". Nobody was left out because of this. ")
+    } else if (any(trends$excluded)) {
+      paste0(sum(trends$excluded), " of ", nrow(trends), " participants were left out because of a baseline trend (",
+             paste(trends$Participant[trends$excluded], collapse = ", "), "). [Report the results with everyone too.] ")
+    } else {
+      "No participant had such a baseline trend, so nobody was left out. "
+    },
+    if (unchecked > 0) paste0(unchecked, " had too few baseline scores to check for a trend. "),
     "The mean change from phase A to phase B was ", format_number(effect$estimate, digits), " points, 95% CI ",
     interval(effect, digits = digits),
     ", t(", format_number(effect$df, 1), ") = ", format_number(effect$estimate / effect$se), ", p ",

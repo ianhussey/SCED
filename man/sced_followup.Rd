@@ -4,7 +4,12 @@
 \alias{sced_followup}
 \title{Estimate changes at follow-up}
 \usage{
-sced_followup(data, autocorrelation = TRUE, improvement = NULL)
+sced_followup(
+  data,
+  autocorrelation = TRUE,
+  improvement = NULL,
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
+)
 }
 \arguments{
 \item{data}{A data frame as for \code{\link[=sced_multilevel]{sced_multilevel()}}, in which the \code{Condition} of scores from the follow-up is \code{"FU"}. They
@@ -17,6 +22,11 @@ whole number timepoints. Gaps between timepoints are taken into account.}
 \item{improvement}{Whether \code{"higher"} or \code{"lower"} scores are an improvement. With \code{"lower"}, positive changes mean that
 scores were lower at follow-up, so positive changes are always improvements. With \code{"higher"} or \code{NULL}, they mean that
 scores were higher at follow-up. This does not affect the means in \code{participants}.}
+
+\item{exclude_baseline_trend}{Which participants to leave out because of a trend in their first phase A. \code{"none"} keeps
+everyone. \code{"increasing"} leaves out those whose scores were already increasing: use this if higher scores are an
+improvement. \code{"decreasing"} leaves out those whose scores were already decreasing: use this if lower scores are. See the
+section on baseline trends.}
 }
 \value{
 A list with the following elements.

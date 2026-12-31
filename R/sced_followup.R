@@ -60,19 +60,29 @@
 #' cat(followup$report, sep = "\n\n")
 #'
 #' sced_plot(with_followup, time = "calendar")
-sced_followup <- function(data, autocorrelation = TRUE, improvement = NULL) {
+sced_followup <- function(data, autocorrelation = TRUE, improvement = NULL,
+                          exclude_baseline_trend = c("none", "increasing", "decreasing")) {
 
   lower_is_improvement(improvement)
+  exclude_baseline_trend <- match.arg(exclude_baseline_trend)
+  check_trend_direction(exclude_baseline_trend, improvement)
   data <- as.data.frame(check_sced_data(data, followup = TRUE))
   if (!any(data$Condition == "FU")) {
     stop("There is no follow-up in `data`. Use \"FU\" as the `Condition` of these scores.", call. = FALSE)
   }
 
+  trends <- baseline_trends(data)
+  excluded <- trends$Participant[exclude_baseline_trend != "none" & trends$trend %in% exclude_baseline_trend]
+  if (exclude_baseline_trend != "none") message_unchecked(trends$Participant[is.na(trends$trend)])
+  data <- data[!data$Participant %in% excluded, ]
+
   all_participants <- unique(data$Participant)
   followed <- unique(data$Participant[data$Condition == "FU"])
   left_out <- setdiff(all_participants, followed)
   if (length(followed) < 3) {
-    stop("At least three participants with a follow-up are needed.", call. = FALSE)
+    stop("At least three participants with a follow-up are needed", if (length(excluded) > 0) {
+      ", and too few are left without those with a baseline trend"
+    }, ".", call. = FALSE)
   }
   if (length(left_out) > 0) {
     message("Participant(s) without a follow-up were left out: ", paste(left_out, collapse = ", "), ".")
@@ -86,7 +96,10 @@ sced_followup <- function(data, autocorrelation = TRUE, improvement = NULL) {
   compare <- function(before) {
     pair <- data[before | data$Condition == "FU", c("Participant", "Timepoint", "Score", "Condition")]
     pair$Condition <- ifelse(pair$Condition == "FU", "B", "A")
-    sced_multilevel(pair, time = "none", autocorrelation = autocorrelation, improvement = improvement)
+    model <- sced_multilevel(pair, time = "none", autocorrelation = autocorrelation, improvement = improvement)
+    # "A" is not always the baseline here
+    model$baseline_trend <- NULL
+    model
   }
   models <- list(`A to FU` = compare(data$Condition == "A"), `B to FU` = compare(in_last_b))
   effect <- cbind(comparison = names(models), do.call(rbind, lapply(models, function(x) x$effect)))
@@ -100,12 +113,12 @@ sced_followup <- function(data, autocorrelation = TRUE, improvement = NULL) {
                              mean_FU = phase_mean(in_followup))
 
   list(effect = effect, participants = participants, models = models,
-       report = report_followup(effect, participants, length(all_participants), improvement, autocorrelation))
+       report = report_followup(effect, participants, length(all_participants), improvement, autocorrelation, excluded))
 }
 
 
 # Text for a method and a results section. `n` is the number of participants, including those without a follow-up.
-report_followup <- function(effect, participants, n, improvement, autocorrelation) {
+report_followup <- function(effect, participants, n, improvement, autocorrelation, excluded = character()) {
   digits <- report_decimals(min(effect$se))
   change <- function(row) {
     x <- effect[row, ]
@@ -121,7 +134,7 @@ report_followup <- function(effect, participants, n, improvement, autocorrelatio
     "Changes to follow-up were not adjusted for changes over time, as the design cannot separate the two. ",
     "[Say when the follow-up took place, and whether you planned these comparisons in advance.]")
   results <- paste0(
-    nrow(participants), " of ", n, " participants had a follow-up, with ", sum(participants$n_FU), " scores in total. ",
+    nrow(participants), " of ", n, " participants", if (length(excluded) > 0) " without a baseline trend", " had a follow-up, with ", sum(participants$n_FU), " scores in total. ",
     if (nrow(participants) < n) "[Say why the others had none.] ",
     "The mean change from phase A to follow-up was ", change(1), ". The mean change from phase B to follow-up was ",
     change(2), ". Positive changes mean ",
