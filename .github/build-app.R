@@ -11,20 +11,34 @@ withCallingHandlers(
                     template_params = list(title = "sced: analyse single case experimental designs")),
   warning = function(w) if (grepl("sced", conditionMessage(w))) invokeRestart("muffleWarning"))
 
-# sced has no compiled code, so the installed package also works in the browser. Add it next to its dependencies.
+# Packages without compiled code also work in the browser as they are installed here. Add them next to the others.
 packages <- file.path(output, "shinylive", "webr", "packages")
-file <- paste0("sced_", utils::packageVersion("sced"), ".tgz")
-unlink(file.path(packages, "sced"), recursive = TRUE)
-dir.create(file.path(packages, "sced"))
-target <- file.path(normalizePath(file.path(packages, "sced")), file)
-old <- setwd(dirname(system.file(package = "sced")))
-utils::tar(target, "sced", compression = "gzip", tar = "internal")
-setwd(old)
-
 metadata <- readRDS(file.path(packages, "metadata.rds"))
-metadata$sced$path <- paste0("packages/sced/", file)
-metadata$sced$cached <- TRUE
-metadata$sced$assets <- list(list(filename = file, url = ""))
+add_installed <- function(metadata, package) {
+  if (!identical(utils::packageDescription(package)$NeedsCompilation, "no")) stop(package, " has compiled code")
+  file <- paste0(package, "_", utils::packageVersion(package), ".tgz")
+  unlink(file.path(packages, package), recursive = TRUE)
+  dir.create(file.path(packages, package))
+  target <- file.path(normalizePath(file.path(packages, package)), file)
+  old <- setwd(dirname(system.file(package = package)))
+  on.exit(setwd(old))
+  utils::tar(target, package, compression = "gzip", tar = "internal")
+  metadata[[package]]$path <- paste0("packages/", package, "/", file)
+  metadata[[package]]$cached <- TRUE
+  metadata[[package]]$assets <- list(list(filename = file, url = ""))
+  metadata
+}
+metadata <- add_installed(metadata, "sced")
+
+# The repository for the browser can have older versions than sced needs, e.g., of roundwork. R in the browser does not
+# check this, and the app only fails once it uses something that is missing. Replace these too.
+imports <- trimws(strsplit(utils::packageDescription("sced")$Imports, ",")[[1]])
+for (needed in regmatches(imports, regexec("^(\\S+)\\s*\\(>=\\s*(\\S+)\\)$", imports))) {
+  if (length(needed) == 0) next
+  version <- metadata[[needed[2]]]$assets[[1]]$version
+  if (is.null(version)) stop("Not known which version the browser gets: ", needed[2])
+  if (utils::compareVersion(version, needed[3]) < 0) metadata <- add_installed(metadata, needed[2])
+}
 saveRDS(metadata, file.path(packages, "metadata.rds"))
 
 absent <- names(metadata)[vapply(metadata, function(package) is.null(package$path), logical(1))]
