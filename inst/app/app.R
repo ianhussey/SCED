@@ -128,6 +128,7 @@ ui <- page_navbar(
       ),
 
       uiOutput("result"),
+      uiOutput("followup"),
 
       conditionalPanel(
         "output.has_report",
@@ -324,7 +325,7 @@ server <- function(input, output, session) {
   # fitted once, for both the text and the plot
   model <- reactive({
     req(answered())
-    collect(sced::sced_multilevel(data(), time = input$time, effect = input$effect))
+    collect(sced::sced_multilevel(main_phases(data()), time = input$time, effect = input$effect))
   })
 
   output$result <- renderUI({
@@ -377,6 +378,33 @@ server <- function(input, output, session) {
     if (!is.null(variation_intervals()$error)) note("The confidence intervals could not be calculated.", type = "warning")
   })
 
+  # Follow-up -----------------------------------------------------------------------------------------------------------
+
+  # NULL if there is no follow-up
+  followup <- reactive({
+    if (any(data()$Condition == "FU")) collect(sced::sced_followup(data()))
+  })
+  output$followup <- renderUI({
+    req(loaded()$value)
+    req(is.null(model_note()), followup())
+    effect <- followup()$value$effect
+    tagList(
+      h4("Follow-up"),
+      if (is.null(effect)) note(followup()$error, type = "warning") else tagList(
+        p("How much the average participant's scores at follow-up differed from the other phases. Positive changes mean that",
+          "scores were higher at follow-up. If there were several phases B, the last one is used."),
+        two_header_table(show_table(followup_table(effect), min(effect$se))[-2],
+                         list(Comparison = NULL, `Estimated mean change` = c("Estimate", "SE", "df", "p", "95% CI", "95% PI"))),
+        p(class = "text-muted small", paste0("From ", effect$k[1], " participants.")),
+        p(downloadButton("save_followup", "Download table (CSV)")),
+        note("These changes are not adjusted for time, and cannot be. Anything that happened in the meantime, such as natural",
+             " recovery, is counted as part of them.", type = "warning"),
+        p("If the interval from B to follow-up includes no change, this does not show that the effect lasted. Look at whether",
+          "it includes losses that would matter."),
+        lapply(followup()$notes, note))
+    )
+  })
+
   # Writing up ----------------------------------------------------------------------------------------------------------
 
   has_report <- reactive({
@@ -398,7 +426,7 @@ server <- function(input, output, session) {
   report <- reactive({
     req(has_report())
     current <- viewed_model(model()$value$effect, input$time, input$effect)$Model
-    report_text(model()$value$report, viewed(), current)
+    report_text(model()$value$report, viewed(), current, followup()$value$report)
   })
   output$report <- renderUI({
     req(has_report())
@@ -435,7 +463,7 @@ server <- function(input, output, session) {
     important <- if (isTRUE(is.finite(important))) important
     validate(need(is.null(important) || important > 0, "The smallest change that matters must be above zero."))
 
-    options <- list(data = data(), show_data = input$scores, label = input$labels, important_change = important,
+    options <- list(data = main_phases(data()), show_data = input$scores, label = input$labels, important_change = important,
                     improvement = if (input$improvement != "unset") input$improvement)
     can_model <- is.null(model_problem(data()))
     if (!can_model) options$pooled <- "none"
@@ -491,7 +519,7 @@ server <- function(input, output, session) {
   })
 
   # the older method, which ignores time, is only used if asked for
-  effect_sizes <- reactive(collect(sced::sced_analysis(data())))
+  effect_sizes <- reactive(collect(sced::sced_analysis(main_phases(data()))))
   output$effect_sizes <- renderUI({
     req(loaded()$value, input$unadjusted)
     result <- effect_sizes()
@@ -520,6 +548,7 @@ server <- function(input, output, session) {
       `Mean change` = if (!is.null(fit)) cbind(mean_change_table(fit$effect), standardized_table(fit$standardized)),
       Growth = if (!is.null(fit$slope)) growth_table(fit$slope),
       Variation = if (!is.null(fit)) variation_now(),
+      `Follow-up` = if (!is.null(fit) && !is.null(followup()$value)) followup_table(followup()$value$effect),
       Design = if (has_results()) design_table(design()$phases),
       About = about_table(loaded()$source, if (!is.null(fit)) input$time, if (!is.null(fit)) input$effect,
                           isTRUE(input$unadjusted)),
@@ -534,6 +563,7 @@ server <- function(input, output, session) {
   output$save_effect_sizes <- save_table("Effect sizes")
   output$save_mean_change <- save_table("Mean change")
   output$save_variation <- save_table("Variation")
+  output$save_followup <- save_table("Follow-up")
   output$save_design <- downloadHandler("design.csv", function(file) save_csv(design_table(design()$phases), file), "text/csv")
 
   output$save_qmd <- downloadHandler("sced_results.qmd", function(file) {
@@ -544,7 +574,7 @@ server <- function(input, output, session) {
       improvement = if (input$improvement != "unset") input$improvement,
       important = if (isTRUE(is.finite(input$important))) input$important,
       labels = input$labels, scores = input$scores, baseline = input$baseline, unadjusted = isTRUE(input$unadjusted),
-      variation_ci = isTRUE(input$variation_ci),
+      variation_ci = isTRUE(input$variation_ci), followup = !is.null(fit) && !is.null(followup()$value),
       digits = if (is.null(fit)) 2 else decimals(fit$effect$se))
     writeLines(enc2utf8(qmd_code(c(loaded()$read, settings))), file, useBytes = TRUE)
   })

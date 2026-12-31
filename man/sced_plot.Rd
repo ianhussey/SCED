@@ -15,7 +15,7 @@ sced_plot(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} ("A" or "B", also if there are several phases of each, or "FU" for scores from a follow-up, which only \code{\link[=sced_followup]{sced_followup()}}, \code{\link[=sced_plot]{sced_plot()}}, and \code{\link[=sced_design]{sced_design()}} use). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{show_MAD_interval}{If \code{TRUE}, shade the interval of one median absolute deviation either side of each phase's median. This draws medians instead of the multilevel model.}
 
@@ -43,7 +43,8 @@ A ggplot object, which can be modified with ggplot2's functions.
 \description{
 Each panel is a participant, labelled on the right. Participants are ordered by the timepoint at which phase B first
 starts. Points and the line through them are scores, and vertical dotted lines mark the changes of phase. If any
-participant has more than two phases, as in an ABAB design, each phase is labelled with its condition.
+participant has more than two phases, as in an ABAB design, or a follow-up (\code{"FU"}), each phase is labelled with its
+condition. The multilevel model does not include the follow-up. See \code{\link[=sced_followup]{sced_followup()}}.
 }
 \details{
 The blue lines are the participant's means in each phase. By default, they come from the same multilevel model as in

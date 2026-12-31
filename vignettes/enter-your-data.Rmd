@@ -33,7 +33,7 @@ knitr::kable(head(example, 8))
 - **Participant:** a name or number that identifies the participant, repeated in every one of their rows. Do not use real names.
 - **Timepoint:** a number that gives the order of the measurements, such as 1, 2, 3.
 - **Score:** the outcome, as a number. Leave it empty if it is missing. Do not use a number such as 99 for missing scores, as it would be analysed as a real score.
-- **Condition:** A before the intervention, and B after it started. If it was withdrawn, as in an ABAB design, write A again from then on.
+- **Condition:** A before the intervention, and B after it started. If it was withdrawn, as in an ABAB design, write A again from then on. If you measured participants again some time later, write FU for this follow-up.
 
 If your data is already in another file, you can copy and paste it into these columns.
 

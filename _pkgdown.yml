@@ -46,6 +46,10 @@ reference:
   - sced_plot_brinley
   - sced_multilevel
   - sced_analysis
+- title: Follow-up
+  desc: Whether changes lasted
+  contents:
+  - sced_followup
 - title: Reporting
   desc: Check the model and describe the study
   contents:

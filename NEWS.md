@@ -1,3 +1,13 @@
+# sced 0.22.0
+
+Data can now include a follow-up. Results are unchanged for data without one.
+
+* Write `"FU"` as the `Condition` of scores from a follow-up, in `sced_read()`, the template, and the app. `"Follow-up"` works too. Until now, such data gave an error.
+* New function `sced_followup()` estimates the mean change from phase A to follow-up, and from the last phase B to follow-up, with text for an article. These changes cannot be adjusted for time, and the documentation says why. In a simulation with 4 or 8 participants and one or three scores each at follow-up, the intervals contained the true change in 96-100% of studies.
+* `sced_plot()` draws the follow-up, and `sced_design()` counts its scores. `summary` in `sced_design()` has a new column, `participants_with_followup`.
+* All other functions leave the follow-up out, with a message.
+* The app shows the results of `sced_followup()` if the data has a follow-up.
+
 # sced 0.21.0
 
 This version helps you to write up a study. No existing estimates have changed.

@@ -310,3 +310,28 @@ test_that("the app helps to write up the study", {
     expect_equal(read.csv(output$save_design)$Scores, sced_design(data())$phases$scores)
   })
 })
+
+test_that("the app shows a follow-up", {
+  study <- staggered()
+  followup <- data.frame(Participant = rep(unique(study$Participant), each = 2), Timepoint = max(study$Timepoint) + 5:6,
+                         Score = c(3, 4, 4, 6, 5, 5), Condition = "FU")
+  study <- rbind(study[names(followup)], followup)
+  shiny::testServer(app, {
+    session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
+                      important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, unadjusted = FALSE, screen = "results",
+                      file = upload(study), time = "linear", effect = "immediate")
+    expect_match(output$data_summary, "Scores at follow-up")
+    expected <- sced_followup(data())
+    expect_equal(tables()[["Follow-up"]][["Estimated mean change"]], expected$effect$estimate)
+    expect_match(output$followup$html, "From B to follow-up")
+    expect_match(report()[["results"]], "3 of 3 participants had a follow-up")
+    expect_equal(model()$notes, character())
+    expect_equal(nrow(sced_plot_now()$data), nrow(data()))
+    expect_equal(brinley()$notes, character())
+    expect_true(any(grepl("sced_followup(data)", readLines(output$save_qmd), fixed = TRUE)))
+
+    session$setInputs(example = 1, time = "linear", effect = "immediate")
+    expect_null(followup())
+    expect_null(tables()[["Follow-up"]])
+  })
+})

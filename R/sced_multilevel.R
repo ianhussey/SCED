@@ -41,6 +41,9 @@
 #' the intervention makes it easier to tell its effect from that of time, also if all participants change phase at the
 #' same timepoints, but the intervention is still introduced later than the baseline, so include time in the model here too.
 #'
+#' @section Follow-up:
+#' Scores with the condition `"FU"` are not part of the model, so they do not change its results. Use [sced_followup()] for them.
+#'
 #' @section The prediction interval:
 #' The confidence interval is about the mean change. The prediction interval is about individuals: it is where the true
 #' change of a new participant, from the same population as these, would be expected to be. If it includes zero, some
@@ -282,15 +285,17 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 }
 
 
+# Decimals to report, with more if the scores are on a small scale
+report_decimals <- function(se) if (is.finite(se) && se > 0) min(max(2, 1 - floor(log10(se))), 6) else 2
+
+
 # Text for a method and a results section, from a result of sced_multilevel()
 report_multilevel <- function(result, time) {
 
-  # more decimals if the scores are on a small scale
-  decimals <- function(se) if (is.finite(se) && se > 0) min(max(2, 1 - floor(log10(se))), 6) else 2
   interval <- function(x, lower = "ci_lwr", upper = "ci_upr", digits = 2) {
     paste0("[", format_number(x[[lower]], digits), ", ", format_number(x[[upper]], digits), "]")
   }
-  digits <- decimals(result$effect$se)
+  digits <- report_decimals(result$effect$se)
   effect <- result$effect
   variation <- result$variation
   total <- result$standardized[result$standardized$denominator == "total", ]
@@ -334,7 +339,7 @@ report_multilevel <- function(result, time) {
     "Positive changes mean ", direction, ". ",
     "The 95% prediction interval, for the change of a new participant, was ", interval(effect, "pi_lwr", "pi_upr", digits), ". ",
     if (gradual) {
-      slope_digits <- decimals(result$slope$se)
+      slope_digits <- report_decimals(result$slope$se)
       paste0("The slope of the change during phase B was ", format_number(result$slope$estimate, slope_digits),
              " points per timepoint, 95% CI ", interval(result$slope, digits = slope_digits), ". ")
     },

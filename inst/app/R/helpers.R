@@ -35,6 +35,9 @@ file_sheets <- function(file) {
   tryCatch(readxl::excel_sheets(file), error = function(e) NULL)
 }
 
+# The scores that the main analyses use, i.e., without the follow-up
+main_phases <- function(data) data[data$Condition != "FU", ]
+
 # Each participant's order of phases, as text, e.g., "A, B"
 phase_order <- function(data) {
   data <- data[order(data$Timepoint), ]
@@ -46,13 +49,17 @@ phase_order <- function(data) {
 describe_data <- function(data) {
   in_b <- data$Condition == "B"
   participants <- names(phase_order(data))
-  data.frame(Participant = participants,
+  table <- data.frame(Participant = participants,
              Phases = unname(phase_order(data)),
-             `Scores in A` = as.vector(tapply(!in_b, data$Participant, sum)[participants]),
+             `Scores in A` = as.vector(tapply(data$Condition == "A", data$Participant, sum)[participants]),
              `Scores in B` = as.vector(tapply(in_b, data$Participant, sum)[participants]),
              `B first starts at` = format(as.vector(tapply(data$Timepoint[in_b], data$Participant[in_b], min)[participants]),
                                           drop0trailing = TRUE, trim = TRUE),
              check.names = FALSE)
+  if (any(data$Condition == "FU")) {
+    table[["Scores at follow-up"]] <- as.vector(tapply(data$Condition == "FU", data$Participant, sum)[participants])
+  }
+  table
 }
 
 # Do participants start phase B at different timepoints?
@@ -63,6 +70,7 @@ starts_differ <- function(data) {
 
 # Why the multilevel model cannot be used, or NULL if it can
 model_problem <- function(data) {
+  data <- main_phases(data)
   if (length(unique(data$Participant)) < 3) {
     "The multilevel model needs at least three participants, so its results are not shown."
   } else if (any(data$Timepoint != round(data$Timepoint))) {
@@ -75,6 +83,7 @@ model_problem <- function(data) {
 # The question about time, and its possible answers. Comparing participants at the same timepoint is only possible if
 # some of them are in phase A while others are in phase B.
 time_question <- function(data) {
+  data <- main_phases(data)
   phases <- tapply(as.character(data$Condition), data$Timepoint, function(x) length(unique(x)))
   if (any(phases == 2)) {
     list(label = "Was everyone measured over the same period?",
@@ -165,6 +174,12 @@ mean_change_table <- function(effect) {
              check.names = FALSE)
 }
 
+# `effect` is from sced_followup()
+followup_table <- function(effect) {
+  data.frame(Comparison = c(`A to FU` = "From A to follow-up", `B to FU` = "From B to follow-up")[effect$comparison],
+             mean_change_table(effect), check.names = FALSE, row.names = NULL)
+}
+
 # `slope` is from sced_multilevel()
 growth_table <- function(slope) {
   data.frame(`Estimated growth` = slope$estimate, `Standard error` = slope$se, df = slope$df,
@@ -229,14 +244,16 @@ describe_design <- function(summary) {
          " score(s), and the shortest later phase ", summary$shortest_later_phase, ".")
 }
 
-# The text from sced_multilevel(), with the results of any other models that were looked at. `current` is the name of the
+# The text from sced_multilevel(), with the results of any other models that were looked at, and the text from
+# sced_followup() if there is a follow-up. `current` is the name of the
 # model that the text is about, as in `viewed`.
-report_text <- function(report, viewed = NULL, current = NULL) {
+report_text <- function(report, viewed = NULL, current = NULL, followup = NULL) {
   others <- viewed[!viewed$Model %in% current, ]
   if (NROW(others) > 0) {
     report[["results"]] <- paste0(report[["results"]], " Other models of these data gave these mean changes. ",
                                   paste0(describe_viewed(others), ".", collapse = " "))
   }
+  if (!is.null(followup)) report[] <- paste(report, followup[names(report)])
   report
 }
 save_text <- function(report, file) {
@@ -333,6 +350,7 @@ save_csv <- function(table, file) utils::write.csv(table, file, row.names = FALS
 #   level, spread, stepped, x_label, y_label, height     for sced_plot(), with the height in pixels
 #   improvement, important, labels, scores, baseline     for sced_plot_brinley(), with NULL for what was not set
 #   variation_ci   whether to include the results of sced_variation()
+#   followup       whether to include the results of sced_followup()
 #   unadjusted     whether to include the results of sced_analysis()
 #   digits         decimals of the tables
 qmd_code <- function(settings) {
@@ -419,13 +437,20 @@ qmd_code <- function(settings) {
           c("With 95% confidence intervals:", "",
             chunk(paste0("knitr::kable(round_df(sced_variation(model), ", digits, "))")))
         },
+        if (isTRUE(settings$followup)) {
+          c("# Follow-up", "", "These changes are not adjusted for time.", "",
+            chunk("followup <- sced_followup(data)", "followup$effect$p <- sub(\"^= \", \"\", format_pval_better(followup$effect$p))",
+                  paste0("knitr::kable(round_df(followup$effect, ", digits, "))")))
+        },
         "These results do not by themselves show that the intervention caused the change.", "",
         "# Check of the model", "",
         "`?sced_plot_residuals` explains how to read this plot.", "",
         chunk("sced_plot_residuals(model)", options = c("fig-width: 6", "fig-height: 7.5")),
         "# Text for an article", "",
         "Edit this before you use it. Replace \"points\" with the units of your scores, and complete the part in brackets.", "",
-        chunk("cat(model$report, sep = \"\\n\\n\")", options = "results: asis"))
+        chunk("cat(model$report, sep = \"\\n\\n\")", if (isTRUE(settings$followup)) {
+          "cat(\"\", followup$report, sep = \"\\n\\n\")"
+        }, options = "results: asis"))
     },
     "# Design", "",
     chunk("design <- sced_design(data)", "knitr::kable(design$phases)"),

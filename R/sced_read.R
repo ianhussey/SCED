@@ -102,18 +102,18 @@ sced_read <- function(file, sheet = 1) {
 
   data$Timepoint <- parse_numbers(data$Timepoint, "Timepoint", rows, decimal_comma)
   data$Score <- parse_numbers(data$Score, "Score", rows, decimal_comma)
-  data$Condition <- toupper(data$Condition)
+  data$Condition <- toupper(recode_followup(data$Condition))
   # so that participant 10 comes after participant 9
   data$Participant <- utils::type.convert(data$Participant, as.is = TRUE)
 
-  unknown <- !data$Condition %in% c("A", "B")
+  unknown <- !data$Condition %in% c("A", "B", "FU")
   if (any(unknown)) {
-    stop("Condition must be A or B, but is something else in ", describe_rows(rows[unknown]), ": ",
+    stop("Condition must be A or B, or FU for a follow-up, but is something else in ", describe_rows(rows[unknown]), ": ",
          paste0("\"", utils::head(unique(data$Condition[unknown]), 5), "\"", collapse = ", "), ". ",
          "If there were several phases of each, as in an ABAB design, still use only A and B.", call. = FALSE)
   }
 
-  data <- tibble::as_tibble(check_sced_data(data)) |>
+  data <- tibble::as_tibble(check_sced_data(data, followup = TRUE)) |>
     dplyr::select(-Phase)
   message("Read ", nrow(data), " scores from ", length(unique(data$Participant)), " participant(s).")
   data
