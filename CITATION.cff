@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use sced, please cite it as below, with the version that you used."
+type: software
+title: "sced: Planning and analysis of Single Case Experimental Designs"
+authors:
+  - family-names: Hussey
+    given-names: Ian
+    orcid: "https://orcid.org/0000-0001-8906-7559"
+version: 0.24.4
+date-released: "2026-12-30"
+license: MIT
+url: "https://github.com/ianhussey/sced"
+repository-code: "https://github.com/ianhussey/sced"
+keywords:
+  - single case experimental designs
+  - single-subject designs
+  - N-of-1 trials
+  - multiple baseline designs
+  - multilevel models
+  - effect sizes
+  - R package
