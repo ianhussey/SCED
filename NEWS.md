@@ -1,3 +1,8 @@
+# sced 0.20.0
+
+* The app now asks whether you expect scores to change at once or gradually, and uses `effect = "immediate"` or `effect = "gradual"` in `sced_multilevel()`. You have to answer before you see the results of the model, as with the question about time. The plots, tables, and downloaded R code all use the answer.
+* If you look at the results of more than one model, the app lists all of them, and asks you to report them all and to say which one you had planned. The list is also in the downloads.
+
 # sced 0.19.0
 
 Effects that build up gradually can now be analysed. Results are unchanged unless you use the new options.

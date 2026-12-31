@@ -113,8 +113,29 @@ describe_adjustment <- function(time) {
          none = "not adjusted for changes over time")
 }
 
-# The model's result in sentences. `effect` is from sced_multilevel()
-describe_effect <- function(effect, time) {
+# What the model assumes about how the change starts
+describe_buildup <- function(effect) {
+  switch(effect,
+         immediate = "The model assumes that scores change at once when phase B starts.",
+         gradual = "The model lets the change grow during phase B, and estimates its mean over phase B.")
+}
+
+# One row for each model that was looked at, and the same as text
+viewed_model <- function(result, time, effect) {
+  data.frame(Model = paste0(if (effect == "gradual") "Gradual change, " else "Immediate change, ", describe_adjustment(time)),
+             `Estimated mean change` = result$estimate, `95% CI, lower` = result$ci_lwr, `95% CI, upper` = result$ci_upr,
+             p = result$p, `In R` = paste0("sced_multilevel(data, time = \"", time, "\", effect = \"", effect, "\")"),
+             check.names = FALSE)
+}
+describe_viewed <- function(viewed) {
+  se <- min((viewed[["95% CI, upper"]] - viewed[["95% CI, lower"]]) / 4)
+  paste0(viewed$Model, ": ", format_change(viewed[["Estimated mean change"]], se), ", 95% CI [",
+         format_change(viewed[["95% CI, lower"]], se), ", ", format_change(viewed[["95% CI, upper"]], se), "]")
+}
+
+# The model's result in sentences. `effect` and `slope` are from sced_multilevel(), and `slope` is NULL if the change is
+# assumed to start at once
+describe_effect <- function(effect, time, slope = NULL) {
   if (!all(is.finite(c(effect$estimate, effect$ci_lwr, effect$ci_upr)))) {
     return("The model gave no confidence interval for the mean change, so no result is shown.")
   }
@@ -124,6 +145,7 @@ describe_effect <- function(effect, time) {
     paste0("On average, scores were ", if (effect$estimate < 0) "lower" else "higher", " in B than in A",
            if (effect$ci_lwr <= 0 && effect$ci_upr >= 0) ", but the interval includes no change", ".",
            if (time != "none") paste0(" This is ", describe_adjustment(time), ".")),
+    describe_buildup(if (is.null(slope)) "immediate" else "gradual"),
     if (all(is.finite(c(effect$pi_lwr, effect$pi_upr)))) {
       paste0("The change of a new, similar participant would be expected to be between ", number(effect$pi_lwr), " and ",
              number(effect$pi_upr), " points (95% prediction interval). This is a rough guide if there are few participants.")
@@ -141,6 +163,12 @@ mean_change_table <- function(effect) {
              `95% CI, lower` = effect$ci_lwr, `95% CI, upper` = effect$ci_upr,
              `95% prediction interval, lower` = effect$pi_lwr, `95% prediction interval, upper` = effect$pi_upr,
              check.names = FALSE)
+}
+
+# `slope` is from sced_multilevel()
+growth_table <- function(slope) {
+  data.frame(`Estimated growth` = slope$estimate, `Standard error` = slope$se, df = slope$df,
+             `95% CI, lower` = slope$ci_lwr, `95% CI, upper` = slope$ci_upr, check.names = FALSE)
 }
 
 # `standardized` is from sced_multilevel(). Only the version that is the counterpart of Cohen's d is shown
@@ -228,10 +256,11 @@ two_header_table <- function(shown, headers) {
 }
 
 # What someone needs to know to report or repeat the results
-about_table <- function(source, time = NULL, unadjusted = FALSE) {
+about_table <- function(source, time = NULL, effect = "immediate", unadjusted = FALSE) {
   about <- c("Data" = source,
              "Results of the model" = if (!is.null(time)) {
-               paste0("Multilevel model, ", describe_adjustment(time), ". In R: sced_multilevel(data, time = \"", time, "\")")
+               paste0("Multilevel model, ", describe_adjustment(time), ". ", describe_buildup(effect),
+                      " In R: sced_multilevel(data, time = \"", time, "\", effect = \"", effect, "\")")
              } else {
                "Not included, because the model was not used"
              },
@@ -266,7 +295,8 @@ save_csv <- function(table, file) utils::write.csv(table, file, row.names = FALS
 
 # A Quarto document with the code for the same results. `settings` has the choices made in the app:
 #   file, sheet    what to read, or `file = NULL` for the example data
-#   time           how the model accounts for time, or NULL if the model cannot be used
+#   time, effect   how the model accounts for time, and how the change starts, or NULL if the model cannot be used
+#   viewed         the models that were looked at, from viewed_model()
 #   level, spread, stepped, x_label, y_label, height     for sced_plot(), with the height in pixels
 #   improvement, important, labels, scores, baseline     for sced_plot_brinley(), with NULL for what was not set
 #   unadjusted     whether to include the results of sced_analysis()
@@ -307,8 +337,14 @@ qmd_code <- function(settings) {
             call_text("sced_read", settings$file, sheet = settings$sheet)
           })),
     if (!is.null(model)) {
-      c("# Model", "", paste0("One multilevel model, ", describe_adjustment(settings$time), "."), "",
-        chunk(paste("model <-", call_text("sced_multilevel", data, time = settings$time)), "cat(model$code)"))
+      c("# Model", "", paste0("One multilevel model, ", describe_adjustment(settings$time), ". ", describe_buildup(settings$effect)), "",
+        chunk(paste("model <-", call_text("sced_multilevel", data, time = settings$time, effect = settings$effect)),
+              "cat(model$code)"),
+        if (NROW(settings$viewed) > 1) {
+          c(paste("These models of the data were looked at in the app. Report all of them, and say which one was planned.",
+                  "The rest of this document is about the model above."), "",
+            paste0("- ", describe_viewed(settings$viewed), ". `", settings$viewed[["In R"]], "`"), "")
+        })
     },
     "# Each person", "",
     chunk(paste(plot, "+"), paste0("  ", call_text("ggplot2::labs", x = settings$x_label, y = settings$y_label)),
@@ -339,6 +375,10 @@ qmd_code <- function(settings) {
               "([Pustejovsky, Hedges, and Shadish, 2014](https://doi.org/10.3102/1076998614547577)):"), "",
         chunk("d <- model$standardized[model$standardized$denominator == \"total\", ]",
               paste0("knitr::kable(round_df(d, ", digits, "), row.names = FALSE)")),
+        if (settings$effect == "gradual") {
+          c("How much the change grew per timepoint in phase B:", "",
+            chunk(paste0("knitr::kable(round_df(model$slope, ", max(3, digits), "))")))
+        },
         "How much participants varied:", "",
         chunk(paste0("knitr::kable(round_df(model$variation, ", digits, "))")),
         "These results do not by themselves show that the intervention caused the change.", "")
