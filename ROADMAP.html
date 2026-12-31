@@ -68,6 +68,11 @@
 <li><label><input type="checkbox">Generalized multilevel models with an inference that suits few participants. This may be better left to other packages. (Large)</label></li>
 </ul></div>
 <div class="section level2">
+<h2 id="comparing-models">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models"></a></h2>
+<p><a href="https://doi.org/10.1007/s10864-025-09593-9" class="external-link">Manolov and Moeyaert (2025)</a> advise choosing the main model from theory, and then reporting whether other reasonable models lead to a different conclusion. The app lists every model that the user looked at. In R, users have to fit the models and combine the results themselves.</p>
+<ul class="task-list"><li><label><input type="checkbox">Add a function that shows the results of several models in one table, e.g., with different <code>time</code> and <code>effect</code> options. The planned model comes first and is marked. No model is named as the best, because fit is a poor guide in small studies: <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html#choose-the-model-in-advance">in our simulations</a>, the AIC preferred the wrong model in 17-43% of studies with an effect. (Small)</label></li>
+</ul></div>
+<div class="section level2">
 <h2 id="visual-analysis">Visual analysis<a class="anchor" aria-label="anchor" href="#visual-analysis"></a></h2>
 <p>Visual analysis is still described as a cornerstone that belongs in every analysis plan (<a href="https://doi.org/10.1007/s40614-026-00522-3" class="external-link">Wolfe &amp; Ferron, 2026</a>), and <a href="https://doi.org/10.1016/j.jsp.2025.101528" class="external-link">Kratochwill et al. (2026)</a> treat statistics as a complement to it. sced draws the plots, but does not explain how to read them.</p>
 <ul class="task-list"><li><label><input type="checkbox">Add a short section to the worked example on how to read <code><a href="reference/sced_plot.html">sced_plot()</a></code> for level, trend, variability, overlap, and how soon scores change. This would also help users to notice effects that build up gradually. (Small)</label></li>
