@@ -1,5 +1,20 @@
 # Changelog
 
+## sced 0.25.0
+
+- The app is now opened with
+  [`run_app()`](https://ianhussey.github.io/sced/reference/run_app.md),
+  as in the packages recalc, strait, and truffle.
+  [`sced_app()`](https://ianhussey.github.io/sced/reference/sced_app.md)
+  still works, but gives a warning that it is deprecated.
+  [`list_apps()`](https://ianhussey.github.io/sced/reference/run_app.md)
+  lists the apps in the package. Arguments such as `port` and
+  `launch.browser` are passed to
+  [`shiny::runApp()`](https://rdrr.io/pkg/shiny/man/runApp.html).
+- The source of the app moved from `inst/app/` to `inst/apps/sced/`. The
+  app itself, and its [address on the
+  website](https://ianhussey.github.io/sced/app/), are unchanged.
+
 ## sced 0.24.5
 
 - [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)

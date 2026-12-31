@@ -87,7 +87,7 @@ app from R:
 
 install.packages(c("shiny", "bslib", "zip"))
 
-sced_app()
+run_app()
 ```
 
 ## Check it

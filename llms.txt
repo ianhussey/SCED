@@ -76,7 +76,7 @@ You can also open the app from R:
 
 install.packages(c("shiny", "bslib", "zip"))
 
-sced_app()
+run_app()
 ```
 
 ## Usage
@@ -352,7 +352,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 ## Citation
 
 Hussey, I. (2026). sced: Planning and analysis of Single Case
-Experimental Designs (Version 0.24.5).
+Experimental Designs (Version 0.25.0).
 <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
@@ -371,7 +371,8 @@ Get your data into R
   : Save a template to enter your data in
 - [`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md)
   : Load your data from an Excel or .csv file
-- [`sced_app()`](https://ianhussey.github.io/sced/reference/sced_app.md)
+- [`run_app()`](https://ianhussey.github.io/sced/reference/run_app.md)
+  [`list_apps()`](https://ianhussey.github.io/sced/reference/run_app.md)
   : Open the app, to plot and analyse data without writing code
 
 ## Analysis

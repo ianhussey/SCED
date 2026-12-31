@@ -76,7 +76,7 @@ You can also open the app from R:
 
 install.packages(c("shiny", "bslib", "zip"))
 
-sced_app()
+run_app()
 ```
 
 ## Usage
@@ -352,7 +352,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 ## Citation
 
 Hussey, I. (2026). sced: Planning and analysis of Single Case
-Experimental Designs (Version 0.24.5).
+Experimental Designs (Version 0.25.0).
 <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.

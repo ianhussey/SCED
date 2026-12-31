@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.25.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,11 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.25.0" id="sced-0250">sced 0.25.0<a class="anchor" aria-label="anchor" href="#sced-0250"></a></h2>
+<ul><li>The app is now opened with <code><a href="../reference/run_app.html">run_app()</a></code>, as in the packages recalc, strait, and truffle. <code><a href="../reference/sced_app.html">sced_app()</a></code> still works, but gives a warning that it is deprecated. <code><a href="../reference/run_app.html">list_apps()</a></code> lists the apps in the package. Arguments such as <code>port</code> and <code>launch.browser</code> are passed to <code><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">shiny::runApp()</a></code>.</li>
+<li>The source of the app moved from <code>inst/app/</code> to <code>inst/apps/sced/</code>. The app itself, and its <a href="https://ianhussey.github.io/sced/app/">address on the website</a>, are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.24.5" id="sced-0245">sced 0.24.5<a class="anchor" aria-label="anchor" href="#sced-0245"></a></h2>
 <ul><li>
