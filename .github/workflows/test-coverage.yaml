@@ -1,16 +1,27 @@
 # Measures how much of the code is run by the tests. The result is on the summary page of each run.
-# To run it, use the button on the Actions page.
+# Runs after each merge, and updates the badge in the README, which reads coverage.json on the `badges` branch.
+# To run it at other times, use the button on the Actions page.
 # It is also sent to codecov.io if the repository has a CODECOV_TOKEN secret.
 on:
+  push:
+    branches: [main, master]
   workflow_dispatch:
 
 name: test-coverage
 
 permissions: read-all
 
+# a newer push replaces the run of an older one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
+    # to write the badge to the `badges` branch
+    permissions:
+      contents: write
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -24,6 +35,7 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
       - name: Measure coverage
+        id: coverage
         run: |
           coverage <- covr::package_coverage(
             quiet = FALSE,
@@ -43,7 +55,36 @@ jobs:
               "| File | Coverage | Lines not tested |", "|---|---|---|",
               sprintf("| %s | %.1f%% | %s |", names(files), files, lines),
               sep = "\n", file = Sys.getenv("GITHUB_STEP_SUMMARY"), append = TRUE)
+          cat(sprintf("percent=%.0f\n", percent$totalcoverage),
+              file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
         shell: Rscript {0}
+      - name: Update coverage badge
+        if: github.ref == 'refs/heads/master'
+        env:
+          PERCENT: ${{ steps.coverage.outputs.percent }}
+        run: |
+          if [ "$PERCENT" -ge 90 ]; then colour=brightgreen
+          elif [ "$PERCENT" -ge 75 ]; then colour=green
+          elif [ "$PERCENT" -ge 60 ]; then colour=yellow
+          else colour=red; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin badges; then
+            git worktree add badges-branch FETCH_HEAD
+            cd badges-branch
+            git checkout -B badges
+          else
+            git worktree add --detach badges-branch
+            cd badges-branch
+            git checkout --orphan badges
+            git rm -rfq .
+          fi
+          printf '{"schemaVersion": 1, "label": "coverage", "message": "%s%%", "color": "%s"}\n' \
+            "$PERCENT" "$colour" > coverage.json
+          git add coverage.json
+          git commit -m "Coverage ${PERCENT}%" || exit 0
+          git push origin badges
+        shell: bash
       - name: Send to Codecov
         if: env.CODECOV_TOKEN != ''
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
