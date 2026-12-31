@@ -201,7 +201,7 @@ design$summary
 
 Reviewers often check the number of scores in each phase, and how many different starts there were. `?sced_design` lists the criteria of the What Works Clearinghouse. Give your reasons for the length of the phases, and say how starts were assigned.
 
-[Kratochwill et al. (2026)](https://doi.org/10.1016/j.jsp.2025.101528) and the [SCRIBE checklist](https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/) list what else to report.
+[Kratochwill et al. (2026)](https://doi.org/10.1016/j.jsp.2025.101528) and the [SCRIBE checklist](https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/) list what else to report. `vignette("guidelines")` shows which parts sced helps with, and which you have to add.
 
 # Describe each participant with effect sizes
 

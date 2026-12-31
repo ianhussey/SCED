@@ -10,6 +10,8 @@
 #' give their reasons for the length of each phase instead. `summary` has the numbers to compare. The Clearinghouse has
 #' further criteria that cannot be checked from these data, and this function does not rate the study. Do not leave
 #' participants out because their phases are short after you have seen the results.
+#' [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html) lists what else to
+#' report.
 #'
 #' `Timepoint` counts measurements, so report the calendar time between them, and between participants' starts, yourself.
 #'

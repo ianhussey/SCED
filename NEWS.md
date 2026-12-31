@@ -1,3 +1,7 @@
+# sced 0.22.1
+
+* New article, [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html): where sced follows reporting guidelines such as SCRIBE and recent recommendations for the analysis, where it departs from them and why, what is missing, and what you have to report yourself. The README, help pages, other articles, and the app link to it.
+
 # sced 0.22.0
 
 Data can now include a follow-up. Results are unchanged for data without one.

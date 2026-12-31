@@ -18,6 +18,9 @@
 #' As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 #' intervention caused it. See `vignette("uses-and-misuses")`.
 #'
+#' [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html) shows which parts of
+#' reporting guidelines the results cover, and where the package departs from common practice.
+#'
 #' @section Effects that build up gradually:
 #' By default, the model assumes that the intervention changes scores at once, and by the same amount from then on.
 #' **If the effect builds up gradually and time is in the model, the change is then underestimated, often badly**, because

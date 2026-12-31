@@ -98,7 +98,7 @@ Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .
 
 **If you measured participants again later**, label those scores `FU`, and use `sced_followup()`. They are drawn by `sced_plot()`, and left out of the main analysis.
 
-**To write up the study**, start from the text in `multilevel$report`. `sced_design()` makes a table of the phases, and `sced_plot_residuals()` checks the model. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model).
+**To write up the study**, start from the text in `multilevel$report`. `sced_design()` makes a table of the phases, and `sced_plot_residuals()` checks the model. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model), and [what reporting guidelines ask for](https://ianhussey.github.io/sced/articles/guidelines.html).
 
 The same numbers as in the plots, for each participant, and their change divided by the SD within participants:
 
@@ -169,6 +169,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html): how to get a counterpart of Cohen's d, and which standard deviation to divide by.
 - [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html): how to analyse designs that withdraw the intervention and start it again.
+- [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html): where sced follows reporting guidelines and recommendations, where it departs from them, and why.
 - [Analytic choices](https://ianhussey.github.io/sced/articles/analytic-choices.html): the reasoning behind the methods, and their limits.
 - [Intervals for effect sizes](https://ianhussey.github.io/sced/articles/effect-size-intervals.html): why the intervals are calculated from formulas, and how results compare with SingleCaseES.
 - [Pooling Ruscio's A](https://ianhussey.github.io/sced/articles/pooling-ruscios-a.html): how Ruscio's A is combined across participants, and why.
@@ -179,7 +180,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.22.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.22.1). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

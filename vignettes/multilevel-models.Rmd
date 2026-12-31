@@ -348,6 +348,8 @@ Complicated models need more data than most single case studies have, so add ter
 
 ## Where to go next
 
+To report your analysis, see what guidelines ask for in `vignette("guidelines")`.
+
 - [lme4](https://CRAN.R-project.org/package=lme4) is the most widely used package for multilevel models, but cannot model autocorrelation.
 - [glmmTMB](https://CRAN.R-project.org/package=glmmTMB) can, and also fits models for counts and proportions.
 - [brms](https://CRAN.R-project.org/package=brms) fits Bayesian models, which suit small numbers of participants if you have good prior information.

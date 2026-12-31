@@ -210,7 +210,7 @@ Classic introductions to meta-analysis are Hedges and Olkin (1985), Borenstein e
 - **Comparing effect sizes with those of RCTs.** Here, Hedges' g is the change within a person relative to how much that person's scores vary. In an RCT, it is the difference between groups relative to how much people vary. They are not on the same scale, and only the RCT's is adjusted for what would have happened anyway. For similar reasons, [Cuijpers et al. (2017)](https://doi.org/10.1017/S2045796016000809) argue that pre-post effect sizes should not be used in meta-analyses of treatments.
 - **Treating the meta-analysis as evidence of efficacy.** Combining participants gives a better description of the change, but it inherits the limits of the design. The examples above show this.
 
-For the reasoning behind this package's own methods, and their weaknesses, see `vignette("analytic-choices")`.
+For the reasoning behind this package's own methods, and their weaknesses, see `vignette("analytic-choices")`. For where it departs from guidelines and common practice, see `vignette("guidelines")`.
 
 # References
 

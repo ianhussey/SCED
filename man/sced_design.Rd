@@ -30,6 +30,8 @@ baseline and at least 5 in each later phase. Such numbers are conventions, and K
 give their reasons for the length of each phase instead. \code{summary} has the numbers to compare. The Clearinghouse has
 further criteria that cannot be checked from these data, and this function does not rate the study. Do not leave
 participants out because their phases are short after you have seen the results.
+\href{https://ianhussey.github.io/sced/articles/guidelines.html}{Guidelines and best practice} lists what else to
+report.
 
 \code{Timepoint} counts measurements, so report the calendar time between them, and between participants' starts, yourself.
 }

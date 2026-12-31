@@ -53,6 +53,7 @@ Kratochwill et al. (2026) recommend that follow-up assessments and their number 
 say how to analyse them. We know of no guideline for single case designs that does. This function compares the follow-up with the baseline, in one model
 of all phases, as Videler et al. (2018) did. Others also compare each phase with the one before it (e.g., Shin et al.,
 2024). Say in your article how you analysed the follow-up, and that you planned it, if you did.
+\href{https://ianhussey.github.io/sced/articles/guidelines.html}{Guidelines and best practice} has more on reporting.
 }
 
 \section{Changes over time}{
