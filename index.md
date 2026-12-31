@@ -155,6 +155,13 @@ participant, is \[0.31, 2.21\]. If your participants were randomly
 assigned to their starts, also use
 [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md).
 
+**If you measured participants again later**, label those scores `FU`,
+and use
+[`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md).
+They are drawn by
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md),
+and left out of the main analysis.
+
 **To write up the study**, start from the text in `multilevel$report`.
 [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
 makes a table of the phases, and
@@ -327,7 +334,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.21.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.22.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

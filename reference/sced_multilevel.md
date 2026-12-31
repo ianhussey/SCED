@@ -24,9 +24,15 @@ sced_multilevel(
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B",
-  also if there are several phases of each). Other columns are ignored.
-  Rows with missing values in these columns are removed. See
+  dependent variable), and `Condition` ("A" or "B", also if there are
+  several phases of each, or "FU" for scores from a follow-up, which
+  only
+  [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md),
+  [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md),
+  and
+  [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+  use). Other columns are ignored. Rows with missing values in these
+  columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 
@@ -199,6 +205,13 @@ that of time, also if all participants change phase at the same
 timepoints, but the intervention is still introduced later than the
 baseline, so include time in the model here too.
 
+## Follow-up
+
+Scores with the condition `"FU"` are not part of the model, so they do
+not change its results. Use
+[`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md)
+for them.
+
 ## The prediction interval
 
 The confidence interval is about the mean change. The prediction
@@ -354,7 +367,7 @@ multilevel$participants
 #> 5            3.149946   1.402292
 #> 6            2.491951   1.259593
 cat(multilevel$report, sep = "\n\n")
-#> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.21.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]
+#> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.22.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]
 #> 
 #> The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.
 cat(multilevel$code)

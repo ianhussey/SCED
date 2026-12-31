@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,18 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.22.0" id="sced-0220">sced 0.22.0<a class="anchor" aria-label="anchor" href="#sced-0220"></a></h2>
+<p>Data can now include a follow-up. Results are unchanged for data without one.</p>
+<ul><li>Write <code>"FU"</code> as the <code>Condition</code> of scores from a follow-up, in <code><a href="../reference/sced_read.html">sced_read()</a></code>, the template, and the app. <code>"Follow-up"</code> works too. Until now, such data gave an error.</li>
+<li>New function <code><a href="../reference/sced_followup.html">sced_followup()</a></code> estimates the mean change from the baseline (phase A) to the follow-up, with text for an article. Reporting guidelines do not say how to analyse a follow-up. The change is not adjusted for time by default. <code>time = "linear"</code> adjusts for a straight trend that is assumed to continue until the follow-up.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> draws the follow-up, and <code><a href="../reference/sced_design.html">sced_design()</a></code> counts its scores. <code>summary</code> in <code><a href="../reference/sced_design.html">sced_design()</a></code> has a new column, <code>participants_with_followup</code>.</li>
+<li>All other functions leave the follow-up out, with a message.</li>
+<li>The app shows the results of <code><a href="../reference/sced_followup.html">sced_followup()</a></code> if the data has a follow-up.</li>
+<li>
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> tries a second optimizer if the first one fails, instead of stopping with an error. The returned <code>code</code> names the one that was used.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.21.0" id="sced-0210">sced 0.21.0<a class="anchor" aria-label="anchor" href="#sced-0210"></a></h2>
 <p>This version helps you to write up a study. No existing estimates have changed.</p>

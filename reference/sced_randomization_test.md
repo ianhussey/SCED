@@ -23,9 +23,15 @@ sced_randomization_test(
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B",
-  also if there are several phases of each). Other columns are ignored.
-  Rows with missing values in these columns are removed. See
+  dependent variable), and `Condition` ("A" or "B", also if there are
+  several phases of each, or "FU" for scores from a follow-up, which
+  only
+  [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md),
+  [`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md),
+  and
+  [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+  use). Other columns are ignored. Rows with missing values in these
+  columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 

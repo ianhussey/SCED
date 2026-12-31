@@ -41,7 +41,9 @@ rows. The sheet called Example shows what it should look like:
   Do not use a number such as 99 for missing scores, as it would be
   analysed as a real score.
 - **Condition:** A before the intervention, and B after it started. If
-  it was withdrawn, as in an ABAB design, write A again from then on.
+  it was withdrawn, as in an ABAB design, write A again from then on. If
+  you measured participants again some time later, write FU for this
+  follow-up.
 
 If your data is already in another file, you can copy and paste it into
 these columns.

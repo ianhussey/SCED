@@ -264,6 +264,57 @@ for a simpler plot, `cutoff` to mark a clinical cutoff, and see
 [`?sced_plot_brinley`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 for the other options.
 
+## Add a follow-up
+
+If you measured participants again some time after phase B, write `FU`
+as the `Condition` of these scores. The multilevel model above does not
+use them, so its results stay the same, but
+[`sced_plot()`](https://ianhussey.github.io/sced/reference/sced_plot.md)
+draws them. These are simulated scores from 10 to 12 timepoints after
+the end of phase B:
+
+``` r
+
+set.seed(1)
+followup <- data.frame(Participant = rep(unique(simulated_data$Participant), each = 3),
+                       Timepoint = max(simulated_data$Timepoint) + 10:12,
+                       Score = rnorm(18, mean = 1),
+                       Condition = "FU")
+columns <- c("Participant", "Timepoint", "Score", "Condition")
+with_followup <- rbind(simulated_data[columns], followup)
+
+sced_plot(with_followup, model = multilevel, stepped_phase_change = TRUE)
+```
+
+![The same plot of six participants' scores, with three more scores for
+each at the right, labelled
+FU](sced_files/figure-html/unnamed-chunk-14-1.png)
+
+[`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md)
+estimates the mean change from the baseline to the follow-up:
+
+``` r
+
+sced_followup(with_followup)$effect |>
+  round_df(2) |>
+  knitr::kable(row.names = FALSE)
+```
+
+|   k | estimate |   se |   df |    p | ci_lwr | ci_upr | pi_lwr | pi_upr |
+|----:|---------:|-----:|-----:|-----:|-------:|-------:|-------:|-------:|
+|   6 |     1.07 | 0.27 | 7.07 | 0.01 |   0.44 |    1.7 |   0.38 |   1.75 |
+
+**This change is not adjusted for time**, because everyone’s follow-up
+comes last. Natural recovery is counted as part of it. `time = "linear"`
+adjusts for a straight trend, but only by assuming that it continued
+until the follow-up. Decide before you look at the results.
+
+Reporting guidelines recommend reporting a follow-up ([Kratochwill et
+al., 2026](https://doi.org/10.1016/j.jsp.2025.101528)), but we know of
+none that says how to analyse it.
+[`?sced_followup`](https://ianhussey.github.io/sced/reference/sced_followup.md)
+explains the choice.
+
 ## Check the model
 
 Scores should vary around the model’s expectations in the same way
@@ -277,7 +328,7 @@ sced_plot_residuals(multilevel)
 ![Three panels of residuals. Their mean stays close to zero before and
 after the start of phase B, their spread is similar for all expected
 scores, and they lie close to the line of a normal
-distribution.](sced_files/figure-html/unnamed-chunk-14-1.png)
+distribution.](sced_files/figure-html/unnamed-chunk-16-1.png)
 
 There are no clear patterns here.
 [`?sced_plot_residuals`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
@@ -319,7 +370,7 @@ cat(paste(">", multilevel$report), sep = "\n\n")
 
 > All participants’ scores were analysed with one multilevel model,
 > fitted by restricted maximum likelihood with the R packages sced
-> (version 0.21.0) and nlme (version 3.1.171). It estimated the mean
+> (version 0.22.0) and nlme (version 3.1.171). It estimated the mean
 > change from phase A to phase B, and allowed participants to differ in
 > their baseline level and in their change. It was adjusted for changes
 > over time that were the same for all participants, with a separate
@@ -375,8 +426,8 @@ design$summary
 
     ##   participants scores different_starts shortest_baseline shortest_later_phase
     ## 1            6    180                3                10                   10
-    ##   without_score
-    ## 1             0
+    ##   without_score participants_with_followup
+    ## 1             0                          0
 
 Reviewers often check the number of scores in each phase, and how many
 different starts there were.
@@ -577,7 +628,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](sced_files/figure-html/unnamed-chunk-24-1.png)
+![](sced_files/figure-html/unnamed-chunk-26-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the

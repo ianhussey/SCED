@@ -178,6 +178,13 @@ small *p* value. There is a warning if it could not go below .05.
 
 ## Before you start
 
+- **Plan any follow-up**, including when it takes place and how you will
+  analyse it.
+  [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md)
+  estimates the change from the baseline, but this includes other
+  changes over time unless you assume that they follow a straight line.
+  Try to measure everyone, because those who drop out may have done
+  worse.
 - **Give a reason for the length of each phase**, because reporting
   guidelines ask for one ([Kratochwill et al.,
   2026](https://doi.org/10.1016/j.jsp.2025.101528)). The What Works

@@ -9,7 +9,7 @@ guidelines ask for the sequence that each participant completed, and for the num
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,13 +71,13 @@ guidelines ask for the sequence that each participant completed, and for the num
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with the following elements.</p><dl><dt>phases</dt>
-<dd><p>Data frame with one row per phase of each participant: <code>Phase</code> (e.g., A1), its <code>first</code> and <code>last</code> timepoint with a score, the number of <code>scores</code>, and the number of timepoints <code>without_score</code>. The latter are whole numbers of <code>Timepoint</code> that have no score between the start of the phase and the start of the next phase. If you numbered timepoints in another way, e.g., by day, they are not necessarily missing. <code>NA</code> if timepoints are not whole numbers.</p></dd>
+<dd><p>Data frame with one row per phase of each participant: <code>Phase</code> (e.g., A1), its <code>first</code> and <code>last</code> timepoint with a score, the number of <code>scores</code>, and the number of timepoints <code>without_score</code>. The latter are whole numbers of <code>Timepoint</code> that have no score between the start of the phase and the start of the next phase. If you numbered timepoints in another way, e.g., by day, they are not necessarily missing. <code>NA</code> if timepoints are not whole numbers, and for a follow-up (<code>"FU"</code>). The time between phase B and a follow-up does not count.</p></dd>
 
 <dt>starts</dt>
 <dd><p>Data frame with one row per participant, in the order of their starts: the timepoint at which phase B first <code>start</code>s, the number of <code>baseline_scores</code> before it, and the <code>lag</code> in timepoints since the previous different start.</p></dd>
 
 <dt>summary</dt>
-<dd><p>Data frame with one row: the number of <code>participants</code> and <code>scores</code>, the number of <code>different_starts</code>, the fewest scores in any first baseline (<code>shortest_baseline</code>) and in any later phase (<code>shortest_later_phase</code>), and <code>without_score</code>, in total.</p></dd>
+<dd><p>Data frame with one row: the number of <code>participants</code> and <code>scores</code>, the number of <code>different_starts</code>, the fewest scores in any first baseline (<code>shortest_baseline</code>) and in any later phase (<code>shortest_later_phase</code>), <code>without_score</code>, in total, and the number of <code>participants_with_followup</code>. <code>scores</code> includes the follow-up, and <code>shortest_later_phase</code> does not.</p></dd>
 
 
 </dl></div>
@@ -133,8 +133,8 @@ Department of Education, Institute of Education Sciences.</p>
 <span class="r-in"><span><span class="va">design</span><span class="op">$</span><span class="va">summary</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   participants scores different_starts shortest_baseline shortest_later_phase</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1            6    180                3                10                   10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   without_score</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   without_score participants_with_followup</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             0                          0</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

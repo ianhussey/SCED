@@ -4,7 +4,9 @@ Each panel is a participant, labelled on the right. Participants are
 ordered by the timepoint at which phase B first starts. Points and the
 line through them are scores, and vertical dotted lines mark the changes
 of phase. If any participant has more than two phases, as in an ABAB
-design, each phase is labelled with its condition.
+design, or a follow-up (`"FU"`), each phase is labelled with its
+condition. The multilevel model does not include the follow-up. See
+[`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md).
 
 ## Usage
 
@@ -26,9 +28,14 @@ sced_plot(
 
   A data frame with one row per participant per timepoint, and the
   columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your
-  dependent variable), and `Condition` (must contain only "A" and "B",
-  also if there are several phases of each). Other columns are ignored.
-  Rows with missing values in these columns are removed. See
+  dependent variable), and `Condition` ("A" or "B", also if there are
+  several phases of each, or "FU" for scores from a follow-up, which
+  only
+  [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md),
+  `sced_plot()`, and
+  [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+  use). Other columns are ignored. Rows with missing values in these
+  columns are removed. See
   [simulated_data](https://ianhussey.github.io/sced/reference/simulated_data.md)
   for an example.
 

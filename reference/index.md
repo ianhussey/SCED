@@ -24,6 +24,13 @@ The main workflow
 - [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   : Analyse each participant's data
 
+## Follow-up
+
+Whether changes lasted
+
+- [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md)
+  : Estimate the change from baseline to follow-up
+
 ## Reporting
 
 Check the model and describe the study

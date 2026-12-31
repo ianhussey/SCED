@@ -32,7 +32,8 @@ A list with the following elements.
   whole numbers of `Timepoint` that have no score between the start of
   the phase and the start of the next phase. If you numbered timepoints
   in another way, e.g., by day, they are not necessarily missing. `NA`
-  if timepoints are not whole numbers.
+  if timepoints are not whole numbers, and for a follow-up (`"FU"`). The
+  time between phase B and a follow-up does not count.
 
 - starts:
 
@@ -46,7 +47,9 @@ A list with the following elements.
   Data frame with one row: the number of `participants` and `scores`,
   the number of `different_starts`, the fewest scores in any first
   baseline (`shortest_baseline`) and in any later phase
-  (`shortest_later_phase`), and `without_score`, in total.
+  (`shortest_later_phase`), `without_score`, in total, and the number of
+  `participants_with_followup`. `scores` includes the follow-up, and
+  `shortest_later_phase` does not.
 
 ## What reviewers look for
 
@@ -108,6 +111,6 @@ design$starts
 design$summary
 #>   participants scores different_starts shortest_baseline shortest_later_phase
 #> 1            6    180                3                10                   10
-#>   without_score
-#> 1             0
+#>   without_score participants_with_followup
+#> 1             0                          0
 ```
