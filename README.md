@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/sced/actions/workflows/R-CMD-check.yaml)
+[![Test coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ianhussey/sced/badges/coverage.json)](https://github.com/ianhussey/sced/actions/workflows/test-coverage.yaml)
 <!-- badges: end -->
 
 sced is an R package to plan, plot, and analyse Single Case Experimental Designs, where each participant is measured repeatedly in different phases, e.g., before (A) and after (B) the start of an intervention. These are also called single-case, single-subject, or N-of-1 designs.
