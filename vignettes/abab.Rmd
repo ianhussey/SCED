@@ -69,6 +69,15 @@ results[c("Participant", "n_A", "n_B", "median_difference", "ruscios_A", "hedges
 
 It describes the overall difference. It does not check whether scores returned to the baseline, so report it together with the plot and the changes. The trends in its results are those of the first phase A and the first phase B.
 
+# Describe the design
+
+`sced_design()` counts the scores in each of a participant's phases, which reporting guidelines ask for:
+
+```{r}
+sced_design(abab)$phases |>
+  knitr::kable()
+```
+
 # Analyse all participants
 
 Use the multilevel model, with time in it:

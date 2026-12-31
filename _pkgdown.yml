@@ -46,6 +46,12 @@ reference:
   - sced_plot_brinley
   - sced_multilevel
   - sced_analysis
+- title: Reporting
+  desc: Check the model and describe the study
+  contents:
+  - sced_design
+  - sced_plot_residuals
+  - sced_variation
 - title: Two step analysis
   desc: The fallback if a multilevel model cannot be used. It does not control for time.
   contents:

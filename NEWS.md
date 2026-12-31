@@ -1,3 +1,14 @@
+# sced 0.21.0
+
+This version helps you to write up a study. No existing estimates have changed.
+
+* `sced_multilevel()` now returns `report`: text for the method and results sections of an article. It says which model was fitted, and asks you to say whether you chose it in advance. Edit it before you use it.
+* New function `sced_design()` counts the scores in each participant's phases, and lists when each participant started, including the numbers that the What Works Clearinghouse uses to rate multiple baseline studies. It does not rate the study.
+* New function `sced_plot_residuals()` checks the assumptions of the multilevel model.
+* New function `sced_variation()` gives 95% confidence intervals for how much participants differ in their baseline level and their change, for the standard deviation of the errors, and for the autocorrelation. In 240 simulated studies per condition, with 4 or 6 participants, they contained the true value in 92-99% of studies.
+* The worked example has new sections on [checking the model](https://ianhussey.github.io/sced/articles/sced.html#check-the-model) and [writing up the study](https://ianhussey.github.io/sced/articles/sced.html#write-up-the-study).
+* The app shows all of this too: a check of the model, text for an article, a table of the design, and, if you ask for them, the intervals of `sced_variation()`. If you looked at several models, the text includes the results of the others.
+
 # sced 0.20.0
 
 * The app now asks whether you expect scores to change at once or gradually, and uses `effect = "immediate"` or `effect = "gradual"` in `sced_multilevel()`. You have to answer before you see the results of the model, as with the question about time. The plots, tables, and downloaded R code all use the answer.

@@ -2,7 +2,7 @@
 #' Use [sced_template()] to get an Excel template for your data, and [sced_read()] to load it.
 #' Use [sced_plot()] to plot each participant's data, [sced_plot_brinley()] to compare all participants' changes in one
 #' plot, [sced_multilevel()] to analyse all participants together, [sced_analysis()] to describe each participant's change,
-#' [sced_changes()] to compare consecutive phases in designs such as ABAB, and [sced_meta_analysis()] to combine
+#' [sced_design()] to describe the design, [sced_plot_residuals()] to check the model, [sced_changes()] to compare consecutive phases in designs such as ABAB, and [sced_meta_analysis()] to combine
 #' participants if a multilevel model cannot be used. The included dataset [simulated_data] shows the format that data must be in.
 #' See `vignette("sced")` for a worked example, or use [sced_app()] to plot and analyse data without writing code.
 #' @keywords internal
@@ -21,5 +21,5 @@ globalVariables(c(
   "Phase", "change", "n_before", "n_after", "yi", "vi", "median_score", "phase_mad", "intervention_point",
   "first", "last", "start", "end", "lwr", "upr", "reference",
   "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method",
-  "change_lwr", "change_upr", "p"
+  "change_lwr", "change_upr", "p", "scores", "measured", "x", "residual"
 ))

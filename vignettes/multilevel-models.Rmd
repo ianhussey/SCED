@@ -66,6 +66,8 @@ round_df(model$variation, 2)
 
 `sd_change` is the counterpart of tau in the meta-analysis: how much the true change differs between participants. With few participants, it is a rough estimate.
 
+`sced_plot_residuals()` helps you to check some of these assumptions, and `sced_variation()` shows how uncertain the estimates of the variation are. See [Check the model](https://ianhussey.github.io/sced/articles/sced.html#check-the-model) for an example. To write up the results, start from the text in the model's `report`.
+
 ## Participants borrow from each other
 
 The model also estimates each participant's change. Most of these estimates are closer to the mean than the participants' own differences, which is called **shrinkage** or partial pooling. The more extreme the difference, the more it moves. Participants' baseline levels are pooled in the same way, which is why participant 3's estimate moved slightly further from the mean.

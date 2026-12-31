@@ -199,15 +199,48 @@ effect_size_table <- function(results) {
              check.names = FALSE)
 }
 
-# `variation` and `standardized` are from sced_multilevel()
-variation_table <- function(variation, standardized) {
-  data.frame(Variation = c("Between participants, in their baseline (SD)", "Between participants, in their change (SD)",
+# `variation` and `standardized` are from sced_multilevel(), and `intervals`, if there are any, from sced_variation()
+variation_table <- function(variation, standardized, intervals = NULL) {
+  table <- data.frame(Variation = c("Between participants, in their baseline (SD)", "Between participants, in their change (SD)",
                            "Within participants, between timepoints (SD)", "Between single scores of different people (SD)",
                            "Autocorrelation"),
              Estimate = c(variation$sd_baseline, variation$sd_change, variation$sd_error,
                           standardized$sd[standardized$denominator == "total"], variation$autocorrelation),
              `Used to calculate` = c("", "", "Within-person standardized change", "Design-comparable d", ""),
              check.names = FALSE)
+  if (is.null(intervals)) return(table)
+  # there is no interval for the SD between single scores
+  rows <- match(c("sd_baseline", "sd_change", "sd_error", NA, "autocorrelation"), intervals$parameter)
+  data.frame(table[1:2], `95% CI, lower` = intervals$ci_lwr[rows], `95% CI, upper` = intervals$ci_upr[rows], table[3],
+             check.names = FALSE)
+}
+
+# `phases` is from sced_design()
+design_table <- function(phases) {
+  data.frame(Participant = as.character(phases$Participant), Phase = phases$Phase, `First timepoint` = phases$first,
+             `Last timepoint` = phases$last, Scores = phases$scores, `Timepoints without a score` = phases$without_score,
+             check.names = FALSE)
+}
+
+# `summary` is from sced_design()
+describe_design <- function(summary) {
+  paste0(summary$participants, " participant(s) gave ", summary$scores, " scores, and started phase B at ",
+         summary$different_starts, " different timepoint(s). The shortest first baseline had ", summary$shortest_baseline,
+         " score(s), and the shortest later phase ", summary$shortest_later_phase, ".")
+}
+
+# The text from sced_multilevel(), with the results of any other models that were looked at. `current` is the name of the
+# model that the text is about, as in `viewed`.
+report_text <- function(report, viewed = NULL, current = NULL) {
+  others <- viewed[!viewed$Model %in% current, ]
+  if (NROW(others) > 0) {
+    report[["results"]] <- paste0(report[["results"]], " Other models of these data gave these mean changes. ",
+                                  paste0(describe_viewed(others), ".", collapse = " "))
+  }
+  report
+}
+save_text <- function(report, file) {
+  writeLines(enc2utf8(c("Method", "", report[["method"]], "", "Results", "", report[["results"]])), file, useBytes = TRUE)
 }
 
 # Numbers as text, with each pair of lower and upper limits in one column. Changes have as many decimals as `se` calls
@@ -299,6 +332,7 @@ save_csv <- function(table, file) utils::write.csv(table, file, row.names = FALS
 #   viewed         the models that were looked at, from viewed_model()
 #   level, spread, stepped, x_label, y_label, height     for sced_plot(), with the height in pixels
 #   improvement, important, labels, scores, baseline     for sced_plot_brinley(), with NULL for what was not set
+#   variation_ci   whether to include the results of sced_variation()
 #   unadjusted     whether to include the results of sced_analysis()
 #   digits         decimals of the tables
 qmd_code <- function(settings) {
@@ -381,8 +415,21 @@ qmd_code <- function(settings) {
         },
         "How much participants varied:", "",
         chunk(paste0("knitr::kable(round_df(model$variation, ", digits, "))")),
-        "These results do not by themselves show that the intervention caused the change.", "")
+        if (isTRUE(settings$variation_ci)) {
+          c("With 95% confidence intervals:", "",
+            chunk(paste0("knitr::kable(round_df(sced_variation(model), ", digits, "))")))
+        },
+        "These results do not by themselves show that the intervention caused the change.", "",
+        "# Check of the model", "",
+        "`?sced_plot_residuals` explains how to read this plot.", "",
+        chunk("sced_plot_residuals(model)", options = c("fig-width: 6", "fig-height: 7.5")),
+        "# Text for an article", "",
+        "Edit this before you use it. Replace \"points\" with the units of your scores, and complete the part in brackets.", "",
+        chunk("cat(model$report, sep = \"\\n\\n\")", options = "results: asis"))
     },
+    "# Design", "",
+    chunk("design <- sced_design(data)", "knitr::kable(design$phases)"),
+    chunk("knitr::kable(design$summary)"),
     "# Software", "",
     chunk("sessionInfo()"))
 }

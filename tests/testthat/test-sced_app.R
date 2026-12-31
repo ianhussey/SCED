@@ -164,7 +164,7 @@ test_that("tables can be downloaded, and unadjusted effect sizes are left out un
     session$setInputs(effect = "immediate", time = "calendar")
     expect_true(has_results())
     files <- zip::zip_list(output$save_tables)$filename
-    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "about.csv"))
+    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "design.csv", "about.csv"))
     saved <- read.csv(output$save_mean_change, check.names = FALSE)
     expect_equal(saved[["Estimated mean change"]], model()$value$effect$estimate)
     expect_equal(saved[["Design-comparable d"]], model()$value$standardized$estimate[1])
@@ -277,5 +277,36 @@ test_that("the change can be immediate or gradual, and looking at both is report
 
     session$setInputs(example = 1)
     expect_null(tables()[["Models viewed"]])
+  })
+})
+
+test_that("the app helps to write up the study", {
+  shiny::testServer(app, {
+    session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
+                      important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, unadjusted = FALSE, screen = "results",
+                      file = upload(staggered()), time = "linear")
+    # the design does not depend on the model, but the rest does
+    expect_match(output$design$html, "45 scores")
+    expect_false(has_report())
+
+    session$setInputs(effect = "immediate")
+    expect_true(has_report())
+    expect_match(output$report$html, "Say whether you chose this model")
+    expect_no_match(output$report$html, "Other models")
+    expect_s3_class(residual_plot(), "ggplot")
+    expect_no_match(output$variation, "95% CI", fixed = TRUE)
+
+    # the other models that were looked at are part of the text, but not the current one
+    session$setInputs(effect = "gradual")
+    expect_match(report()[["results"]], "mean changes. Immediate change, adjusted", fixed = TRUE)
+    expect_no_match(report()[["results"]], "Gradual change, adjusted")
+    expect_true(report()[["method"]] %in% readLines(output$save_report))
+
+    session$setInputs(variation_ci = TRUE)
+    expected <- sced_variation(model()$value)
+    expect_equal(tables()$Variation[["95% CI, upper"]], expected$ci_upr[c(1:3, NA, 4)])
+    expect_match(output$variation, "95% CI", fixed = TRUE)
+    expect_true(any(grepl("sced_variation(model)", readLines(output$save_qmd), fixed = TRUE)))
+    expect_equal(read.csv(output$save_design)$Scores, sced_design(data())$phases$scores)
   })
 })

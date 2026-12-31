@@ -39,7 +39,7 @@ my_data <- sced_read("my_data.xlsx")
 
 ## Use the app
 
-If you would rather not write code, **[open the app](https://ianhussey.github.io/sced/app/)**. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots, the tables, and the R code. You do not need to install R.
+If you would rather not write code, **[open the app](https://ianhussey.github.io/sced/app/)**. It loads your file, plots each participant, and estimates the mean change across participants. It also checks the model, and drafts text for your article. You can download the plots, the tables, the text, and the R code. You do not need to install R.
 
 The app runs entirely in your browser, so your data never leaves your computer. The first start downloads about 100 MB, so it can take a minute.
 
@@ -95,6 +95,8 @@ multilevel$standardized  # in standard deviations (SDs)
 The two standardized estimates are the same here because these simulated participants have the same baseline level. In real data they can differ greatly, so [say which one you report](https://ianhussey.github.io/sced/articles/standardized-effects.html).
 
 Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21]. If your participants were randomly assigned to their starts, also use `sced_randomization_test()`.
+
+**To write up the study**, start from the text in `multilevel$report`. `sced_design()` makes a table of the phases, and `sced_plot_residuals()` checks the model. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model).
 
 The same numbers as in the plots, for each participant, and their change divided by the SD within participants:
 
@@ -161,7 +163,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
 - [Plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html): how to choose a design, the number of participants and timepoints, and when each participant starts.
 - [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
-- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the results across participants.
+- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to checking the model and writing up the study.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html): how to get a counterpart of Cohen's d, and which standard deviation to divide by.
 - [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html): how to analyse designs that withdraw the intervention and start it again.
@@ -175,7 +177,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.20.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.21.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

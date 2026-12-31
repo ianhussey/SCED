@@ -14,7 +14,7 @@ Plots and statistical tests for Single Case Experimental Designs (SCEDs), in whi
 Use \code{\link[=sced_template]{sced_template()}} to get an Excel template for your data, and \code{\link[=sced_read]{sced_read()}} to load it.
 Use \code{\link[=sced_plot]{sced_plot()}} to plot each participant's data, \code{\link[=sced_plot_brinley]{sced_plot_brinley()}} to compare all participants' changes in one
 plot, \code{\link[=sced_multilevel]{sced_multilevel()}} to analyse all participants together, \code{\link[=sced_analysis]{sced_analysis()}} to describe each participant's change,
-\code{\link[=sced_changes]{sced_changes()}} to compare consecutive phases in designs such as ABAB, and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine
+\code{\link[=sced_design]{sced_design()}} to describe the design, \code{\link[=sced_plot_residuals]{sced_plot_residuals()}} to check the model, \code{\link[=sced_changes]{sced_changes()}} to compare consecutive phases in designs such as ABAB, and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine
 participants if a multilevel model cannot be used. The included dataset \link{simulated_data} shows the format that data must be in.
 See \code{vignette("sced")} for a worked example, or use \code{\link[=sced_app]{sced_app()}} to plot and analyse data without writing code.
 }
