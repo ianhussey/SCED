@@ -22,8 +22,9 @@ to fill in.
 }
 \details{
 The file needs the columns \code{Participant}, \code{Timepoint}, \code{Score}, and \code{Condition}, with their names in the first row.
-Upper and lower case, and spaces around names and values, do not matter. Other columns are ignored. Rows without a score
-are removed, with a message.
+Upper and lower case, and spaces around names and values, do not matter. Other columns are ignored, with a
+warning if one seems to say which arm of a trial each participant was in. Rows without a score are removed, with a
+message.
 
 Files saved in countries that use decimal commas are supported, including .csv files that are separated by semicolons.
 }

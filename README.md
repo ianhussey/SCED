@@ -163,6 +163,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 ## Which page do I need?
 
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
+- [Estimating efficacy: Adding a control arm](https://ianhussey.github.io/sced/articles/estimating-efficacy.html): how to find out whether an intervention works, with a randomized control arm.
 - [Plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html): how to choose a design, the number of participants and timepoints, and when each participant starts.
 - [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to checking the model and writing up the study.
@@ -180,7 +181,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.23.1). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.24.1). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

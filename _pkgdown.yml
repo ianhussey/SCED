@@ -32,6 +32,7 @@ articles:
   navbar: ~
   contents:
   - uses-and-misuses
+  - estimating-efficacy
   - plan-a-study
   - enter-your-data
   - multilevel-models

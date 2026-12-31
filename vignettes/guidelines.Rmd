@@ -79,7 +79,7 @@ These are deliberate choices.
 
 The What Works Clearinghouse and most other standards want at least three opportunities to demonstrate an effect. A single baseline A-B design has one. sced analyses such data anyway.
 
-**Why:** people collect these data, and describing them well is useful. The package reports how much scores changed, and its documentation says that this does not show why. It does not refuse to analyse a weak design, but it does not let the analysis make up for one either. See `vignette("uses-and-misuses")`.
+**Why:** people collect these data, and describing them well is useful. The package reports how much scores changed, and its documentation says that this does not show why. It does not refuse to analyse a weak design, but it does not let the analysis make up for one either. See `vignette("uses-and-misuses")`, and `vignette("estimating-efficacy")` for how to add a control arm.
 
 ## Statistics come first, and visual analysis is not taught
 
@@ -167,7 +167,7 @@ Kratochwill et al. treat Bayesian and frequentist models alike, and Bayesian mod
 - **Help with visual analysis**, as described above.
 - **Comparing models side by side.** You can fit several models and report them all, but no function puts them in one table. The app does list every model that you looked at.
 - **Calendar dates.** `Timepoint` counts measurements and assumes that they are evenly spaced.
-- **Some designs.** Alternating treatments, changing criterion, and ABAC designs are not supported.
+- **Some designs.** Alternating treatments, changing criterion, and ABAC designs are not supported. Trials with a control arm need [other code](https://ianhussey.github.io/sced/articles/estimating-efficacy.html), because no function of sced compares arms.
 - **An estimate of the mean baseline level** in `report`. Kratochwill et al. ask for all of the model's estimates. `summary(model_fit)` has the others.
 
 The [development roadmap](https://github.com/ianhussey/sced/blob/master/ROADMAP.md) has details about the first two.
