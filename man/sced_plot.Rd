@@ -67,6 +67,24 @@ Do not count how many participants' intervals exclude zero change to judge wheth
 \code{effect} from \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }
 
+\section{What to use the plot for}{
+
+\strong{Answer questions about the data with estimates, and not by eye.} The plot shows what the numbers describe. For the
+usual questions of visual analysis, use these:
+\itemize{
+\item \strong{Change in level:} \code{effect} and \code{participants} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
+\item \strong{Trend in phase A:} \code{\link[=sced_baseline_trend]{sced_baseline_trend()}}, and \code{trend_A} in \code{\link[=sced_analysis]{sced_analysis()}}.
+\item \strong{Changes that everyone shares over time:} \code{time} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
+\item \strong{A change that builds up:} \code{slope} in \code{\link[=sced_multilevel]{sced_multilevel()}}, with \code{effect = "gradual"}.
+\item \strong{Overlap between phases:} \code{ruscios_A} in \code{\link[=sced_analysis]{sced_analysis()}}.
+\item \strong{Variability:} \code{sd_error} in \code{\link[=sced_variation]{sced_variation()}}, and \code{deviation_A} and \code{deviation_B} in \code{\link[=sced_analysis]{sced_analysis()}}.
+}
+
+Use the plot to find what no metric was planned for, such as errors in the data, unusual scores, and unexpected
+patterns. Do not remove a score only because it is extreme. If you notice something that matters, quantify it, and
+report that you did so after seeing the data. See \href{https://ianhussey.github.io/sced/articles/sced.html#read-the-plots}{Read the plots}.
+}
+
 \examples{
 sced_plot(simulated_data, time = "calendar")
 

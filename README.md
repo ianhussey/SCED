@@ -77,7 +77,9 @@ sced_plot_brinley(simulated_data, model = multilevel, important_change = 1)
 
 <p align="center"><img src="man/figures/brinley.png" width="60%" alt="Modified Brinley plot of phase B means against phase A means. All six participants and the mean change are above the diagonal. The interval of the mean change does not cross the diagonal, but those of participants 1 and 4 do" /></p>
 
-The plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
+**Use the numbers to answer questions, and the plots to see what they describe.** For example, use `sced_baseline_trend()` to check whether scores were already changing before phase B, and do not judge this by eye. The plots help you to find errors in the data and unusual scores. See [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots), which lists a metric for each question.
+
+The Brinley plot can also mark a clinical cutoff, and check whether scores were already changing during the baseline. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#compare-participants-in-one-plot).
 
 The change across participants, which is what to report and to generalize from:
 
@@ -181,7 +183,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.24.2). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.24.3). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

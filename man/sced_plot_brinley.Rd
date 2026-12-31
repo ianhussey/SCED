@@ -103,6 +103,21 @@ means of phase B as they were, use \code{time = "none"}.
 Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 is vote counting. Use the diamond and its interval. See the section on \emph{p} values in \code{\link[=sced_analysis]{sced_analysis()}}.
 }
+\section{What to use the plot for}{
+
+\strong{Answer questions about the data with estimates, and not by eye.} The plot shows what the numbers describe:
+\itemize{
+\item \strong{Mean change} (the diamond and its interval): \code{effect} in \code{\link[=sced_multilevel]{sced_multilevel()}}. If the interval crosses the diagonal,
+no change on average is compatible with the data. This does not show that there was no change.
+\item \strong{How much people differ in their change} (the spread of the points around a line parallel to the diagonal):
+\code{sd_change} in \code{\link[=sced_variation]{sced_variation()}}, and the prediction interval. Some of the spread is always chance.
+\item \strong{Each person's change} (the points and grey lines): \code{participants} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
+}
+
+Points at the extremes of phase A are often further from the diagonal. Regression to the mean alone can cause this, so it does
+not show that the intervention works better for some people. Use the plot to find errors in the data and unusual participants.
+}
+
 \section{Why "improvement" and not "benefit"}{
 
 The sides of the diagonal are labelled "Improvement" and "Deterioration", and not "Benefit" and "Harm", on purpose.

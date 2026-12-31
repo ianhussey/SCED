@@ -3,6 +3,21 @@ library(shiny)
 library(bslib)
 
 website <- "https://ianhussey.github.io/sced/"
+
+# A closed section below a plot that says what it is for, and which numbers answer the usual questions
+how_to_read <- function(...) {
+  tags$details(
+    class = "mb-3",
+    tags$summary("How to read this plot"),
+    p("Use the numbers to answer questions about the data, and not your eye. The plot shows what the numbers describe.",
+      class = "mt-2"),
+    tags$ul(...),
+    p("If you notice something that matters, quantify it, and report that you did so after seeing the data. See",
+      a("how to read the plots", href = paste0(website, "articles/sced.html#read-the-plots"), target = "_blank",
+        .noWS = "after"), ".")
+  )
+}
+
 misuses <- a("uses and misuses", href = paste0(website, "articles/uses-and-misuses.html"), target = "_blank")
 
 note <- function(..., type = "info") div(class = paste0("alert alert-", type), role = "status", ...)
@@ -115,6 +130,15 @@ ui <- page_navbar(
         "output.has_data",
         h4("Scores over time"),
         plotOutput("plot", height = "auto"),
+        how_to_read(
+          tags$li(strong("Change in level:"), "see the tables of the mean change and of each person's change."),
+          tags$li(strong("Scores that were already changing in phase A:"), "see the note on baseline trends at the top."),
+          tags$li(strong("Changes that everyone shares over time, or that build up:"), "your answers to the questions about",
+                  "your study decide how the model deals with these."),
+          tags$li(strong("Overlap between the phases:"), "tick the box for effect sizes, and see Ruscio's A."),
+          tags$li(strong("What only the plot shows:"), "errors in the data, unusual scores, and patterns that nobody expected.",
+                  "Do not remove a score only because it is extreme.")
+        ),
         p(downloadButton("save_plot", "Download plot"))
       ),
 
@@ -130,6 +154,14 @@ ui <- page_navbar(
           "."),
         uiOutput("brinley_notes"),
         plotOutput("brinley", height = "560px"),
+        how_to_read(
+          tags$li(strong("The diamond and its interval"), "are the mean change. If the interval crosses the diagonal, no change on",
+                  "average is compatible with the data. This does not show that there was no change."),
+          tags$li(strong("The points and grey lines"), "are each person's change, as in the table. How much people differ is",
+                  "estimated in the results of the model. Some of the spread is always chance."),
+          tags$li(strong("Points at the extremes of phase A"), "are often further from the diagonal. Regression to the mean alone can",
+                  "cause this.")
+        ),
         p(downloadButton("save_brinley", "Download plot"))
       ),
 

@@ -23,6 +23,21 @@
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 #' `effect` from [sced_multilevel()].
 #'
+#' @section What to use the plot for:
+#' **Answer questions about the data with estimates, and not by eye.** The plot shows what the numbers describe. For the
+#' usual questions of visual analysis, use these:
+#'
+#' - **Change in level:** `effect` and `participants` in [sced_multilevel()].
+#' - **Trend in phase A:** [sced_baseline_trend()], and `trend_A` in [sced_analysis()].
+#' - **Changes that everyone shares over time:** `time` in [sced_multilevel()].
+#' - **A change that builds up:** `slope` in [sced_multilevel()], with `effect = "gradual"`.
+#' - **Overlap between phases:** `ruscios_A` in [sced_analysis()].
+#' - **Variability:** `sd_error` in [sced_variation()], and `deviation_A` and `deviation_B` in [sced_analysis()].
+#'
+#' Use the plot to find what no metric was planned for, such as errors in the data, unusual scores, and unexpected
+#' patterns. Do not remove a score only because it is extreme. If you notice something that matters, quantify it, and
+#' report that you did so after seeing the data. See [Read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
+#'
 #' @inheritParams sced_analysis
 #' @param show_MAD_interval If `TRUE`, shade the interval of one median absolute deviation either side of each phase's median. This draws medians instead of the multilevel model.
 #' @param stepped_phase_change If `TRUE`, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the lines. If you add your own facets to the plot, the panels are no longer joined.

@@ -21,6 +21,18 @@
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 #' is vote counting. Use the diamond and its interval. See the section on *p* values in [sced_analysis()].
 #'
+#' @section What to use the plot for:
+#' **Answer questions about the data with estimates, and not by eye.** The plot shows what the numbers describe:
+#'
+#' - **Mean change** (the diamond and its interval): `effect` in [sced_multilevel()]. If the interval crosses the diagonal,
+#' no change on average is compatible with the data. This does not show that there was no change.
+#' - **How much people differ in their change** (the spread of the points around a line parallel to the diagonal):
+#' `sd_change` in [sced_variation()], and the prediction interval. Some of the spread is always chance.
+#' - **Each person's change** (the points and grey lines): `participants` in [sced_multilevel()].
+#'
+#' Points at the extremes of phase A are often further from the diagonal. Regression to the mean alone can cause this, so it does
+#' not show that the intervention works better for some people. Use the plot to find errors in the data and unusual participants.
+#'
 #' @section Why "improvement" and not "benefit":
 #' The sides of the diagonal are labelled "Improvement" and "Deterioration", and not "Benefit" and "Harm", on purpose.
 #' Improvement and deterioration describe what happened to the scores. Benefit and harm say that the intervention caused

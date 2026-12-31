@@ -133,6 +133,30 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 
 Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = FALSE` and `show_prediction_interval = FALSE` for a simpler plot, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
 
+# Read the plots
+
+**Answer questions about the data with estimates, and not by eye.** The plots show the data and the model's results, so that you and your readers can see what the numbers describe. People who judge plots by eye often disagree, and cannot say how uncertain their judgement is. [Much of visual analysis is quantitative analysis by hand](https://ianhussey.github.io/sced/articles/guidelines.html#much-of-visual-analysis-is-quantitative-analysis-by-hand), and each of its usual questions has a metric:
+
+| Question | Metric |
+|---|---|
+| Did the level of the scores change? | `effect` in `sced_multilevel()`, and `participants` for each person |
+| Were scores already changing in phase A? | `sced_baseline_trend()`, and `trend_A` with its interval in `sced_analysis()` |
+| Did scores change for everyone at the same time, whatever the phase? | `time` in `sced_multilevel()` adjusts for this |
+| Did the change build up during phase B? | `slope` in `sced_multilevel()` with `effect = "gradual"` |
+| How much do the scores of the two phases overlap? | `ruscios_A` in `sced_analysis()` |
+| How much do one person's scores vary? | `sd_error` in `sced_variation()`, and `deviation_A` and `deviation_B` in `sced_analysis()` |
+| Did people change by different amounts? | `sd_change` in `sced_variation()`, and the prediction interval in `effect` |
+
+Choose the options of the model before you see the results or the plots. In short phases, metrics such as the baseline trend are imprecise. Looking at the plot does not solve this, because it shows the same few scores.
+
+**Use the plots for what no metric was planned for**, and to check that the numbers make sense:
+
+- **Errors in the data**, such as a score that is impossible, or a phase that starts at the wrong timepoint.
+- **Unusual scores.** Find out what happened. Do not remove a score only because it is extreme.
+- **Unexpected patterns**, such as scores that all reach the end of the scale.
+
+If you notice something that matters, quantify it, and report that you did so after seeing the data. Report the analysis that you planned as well. No pattern in an A-B design can show that the intervention caused the change.
+
 # Add a follow-up
 
 If you measured participants again some time after phase B, write `FU` as the `Condition` of these scores. The multilevel model above does not use them, so its results stay the same, but `sced_plot()` draws them. These are simulated scores from 10 to 12 timepoints after the end of phase B:
