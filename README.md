@@ -163,7 +163,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 - [Uses and misuses of SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html): what an A-B design can and cannot show. Read this first.
 - [Plan a study](https://ianhussey.github.io/sced/articles/plan-a-study.html): how to choose a design, the number of participants and timepoints, and when each participant starts.
 - [Enter your data](https://ianhussey.github.io/sced/articles/enter-your-data.html): how to fill in the template and load it. No experience with R is needed.
-- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to the results across participants.
+- [Worked example](https://ianhussey.github.io/sced/articles/sced.html): a full analysis, from formatting your data to checking the model and writing up the study.
 - [From SCED to multilevel modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html): an introduction to multilevel models, and how to analyse multiple baseline designs.
 - [Standardized effects from the multilevel model](https://ianhussey.github.io/sced/articles/standardized-effects.html): how to get a counterpart of Cohen's d, and which standard deviation to divide by.
 - [ABAB designs](https://ianhussey.github.io/sced/articles/abab.html): how to analyse designs that withdraw the intervention and start it again.
