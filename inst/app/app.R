@@ -397,7 +397,7 @@ server <- function(input, output, session) {
                          list(Comparison = NULL, `Estimated mean change` = c("Estimate", "SE", "df", "p", "95% CI", "95% PI"))),
         p(class = "text-muted small", paste0("From ", effect$k[1], " participants.")),
         p(downloadButton("save_followup", "Download table (CSV)")),
-        note("These changes are not adjusted for time, and cannot be. Anything that happened in the meantime, such as natural",
+        note("These changes are not adjusted for time. Anything that happened in the meantime, such as natural",
              " recovery, is counted as part of them.", type = "warning"),
         p("If the interval from B to follow-up includes no change, this does not show that the effect lasted. Look at whether",
           "it includes losses that would matter."),

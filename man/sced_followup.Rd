@@ -37,12 +37,18 @@ added to the change.
 Each comparison is a multilevel model of the scores in the two phases, fitted by \code{\link[=sced_multilevel]{sced_multilevel()}} with
 \code{time = "none"}. If there were several phases of each condition, as in an ABAB design, phase A is all of them together,
 and phase B is only the last one. Participants without a follow-up are left out, with a message.
+
+Published studies differ in how they analyse a follow-up, and reporting guidelines ask only that it is reported. Some
+estimate all phases in one model, with phase A as the reference (e.g., Videler et al., 2018), and others compare each
+phase with the one before (e.g., Shin et al., 2024). The two comparisons here answer both questions. They are separate from the
+main analysis so that adding a follow-up does not change its results.
 }
 \section{What the follow-up can show}{
 
-\strong{These changes are not adjusted for time, and cannot be.} Everyone's follow-up comes after everyone's other phases, or
+\strong{These changes are not adjusted for time.} Everyone's follow-up comes after everyone's other phases, or
 nearly so, so natural recovery, or anything else that happened in the meantime, is counted as part of the change.
-The staggered starts of a multiple baseline design do not help here as they do for the change from phase A to phase B. Do not
+An adjustment would have to assume that the change over time during the study continued in a straight line until the
+follow-up, which the data cannot check. The staggered starts of a multiple baseline design do not help here as they do for the change from phase A to phase B. Do not
 compare these changes with those of \code{\link[=sced_multilevel]{sced_multilevel()}} if you adjusted the latter for time.
 
 \strong{"No significant change" from phase B to follow-up does not show that the effect was maintained.} Look at whether the
@@ -74,6 +80,14 @@ followup$participants
 cat(followup$report, sep = "\n\n")
 
 sced_plot(with_followup, time = "calendar")
+}
+\references{
+Shin, M., Hart, S. L., & Simmons, M. (2024). Meta-analysis of single-case design research: Application of multilevel
+modeling. \emph{School Psychology, 39}(6), 625-635. \doi{10.1037/spq0000637}
+
+Videler, A. C., van Alphen, S. P. J., van Royen, R. J. J., van der Feltz-Cornelis, C. M., Rossi, G., & Arntz, A. (2018).
+Schema therapy for personality disorders in older adults: A multiple-baseline study. \emph{Aging & Mental Health, 22}(6),
+738-747. \doi{10.1080/13607863.2017.1318260}
 }
 \seealso{
 \code{\link[=sced_multilevel]{sced_multilevel()}} for the main analysis of the change from phase A to phase B, which does not use the

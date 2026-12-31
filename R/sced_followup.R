@@ -9,10 +9,16 @@
 #' `time = "none"`. If there were several phases of each condition, as in an ABAB design, phase A is all of them together,
 #' and phase B is only the last one. Participants without a follow-up are left out, with a message.
 #'
+#' Published studies differ in how they analyse a follow-up, and reporting guidelines ask only that it is reported. Some
+#' estimate all phases in one model, with phase A as the reference (e.g., Videler et al., 2018), and others compare each
+#' phase with the one before (e.g., Shin et al., 2024). The two comparisons here answer both questions. They are separate from the
+#' main analysis so that adding a follow-up does not change its results.
+#'
 #' @section What the follow-up can show:
-#' **These changes are not adjusted for time, and cannot be.** Everyone's follow-up comes after everyone's other phases, or
+#' **These changes are not adjusted for time.** Everyone's follow-up comes after everyone's other phases, or
 #' nearly so, so natural recovery, or anything else that happened in the meantime, is counted as part of the change.
-#' The staggered starts of a multiple baseline design do not help here as they do for the change from phase A to phase B. Do not
+#' An adjustment would have to assume that the change over time during the study continued in a straight line until the
+#' follow-up, which the data cannot check. The staggered starts of a multiple baseline design do not help here as they do for the change from phase A to phase B. Do not
 #' compare these changes with those of [sced_multilevel()] if you adjusted the latter for time.
 #'
 #' **"No significant change" from phase B to follow-up does not show that the effect was maintained.** Look at whether the
@@ -42,6 +48,13 @@
 #' }
 #' @seealso [sced_multilevel()] for the main analysis of the change from phase A to phase B, which does not use the
 #' follow-up, and [sced_plot()], which draws it.
+#' @references
+#' Shin, M., Hart, S. L., & Simmons, M. (2024). Meta-analysis of single-case design research: Application of multilevel
+#' modeling. *School Psychology, 39*(6), 625-635. \doi{10.1037/spq0000637}
+#'
+#' Videler, A. C., van Alphen, S. P. J., van Royen, R. J. J., van der Feltz-Cornelis, C. M., Rossi, G., & Arntz, A. (2018).
+#' Schema therapy for personality disorders in older adults: A multiple-baseline study. *Aging & Mental Health, 22*(6),
+#' 738-747. \doi{10.1080/13607863.2017.1318260}
 #' @export
 #' @examples
 #' # add three scores for each participant, 10 to 12 timepoints after the end of phase B
@@ -118,7 +131,7 @@ report_followup <- function(effect, participants, n, improvement, autocorrelatio
     "models. These allowed participants to differ in their level and in their change", if (autocorrelation) {
       ", and errors to be autocorrelated (first order autoregressive)"
     }, ". Standard errors and degrees of freedom used the method of Kenward and Roger (1997). ",
-    "Changes to follow-up were not adjusted for changes over time, as the design cannot separate the two. ",
+    "Changes to follow-up were not adjusted for changes over time, so other changes since then may contribute to them. ",
     "[Say when the follow-up took place, and whether you planned these comparisons in advance.]")
   results <- paste0(
     nrow(participants), " of ", n, " participants had a follow-up, with ", sum(participants$n_FU), " scores in total. ",

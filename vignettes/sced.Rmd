@@ -157,7 +157,7 @@ sced_followup(with_followup)$effect[c("comparison", "estimate", "ci_lwr", "ci_up
   knitr::kable(col.names = c("Comparison", "Change", "Lower", "Upper"))
 ```
 
-**These changes are not adjusted for time, and cannot be**, because everyone's follow-up comes last. Natural recovery is counted as part of them. If the interval from phase B to follow-up includes zero, that does not show that the effect lasted. Look at whether it includes losses that would matter.
+**These changes are not adjusted for time**, because everyone's follow-up comes last. Natural recovery is counted as part of them. If the interval from phase B to follow-up includes zero, that does not show that the effect lasted. Look at whether it includes losses that would matter.
 
 # Check the model
 
