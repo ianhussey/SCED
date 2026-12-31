@@ -14,10 +14,8 @@
 #' model has it, `autocorrelation`. The columns are `estimate`, `ci_lwr`, and `ci_upr`.
 #' @export
 #' @examples
-#' \donttest{
 #' multilevel <- sced_multilevel(simulated_data, time = "calendar")
 #' sced_variation(multilevel)
-#' }
 sced_variation <- function(model) {
 
   check_multilevel_result(model)

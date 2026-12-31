@@ -23,12 +23,10 @@
 #' data <- sced_read(template, sheet = "Example")
 #' data
 #'
-#' \dontrun{
-#' # your own file, in your working directory
-#' data <- sced_read("my_data.xlsx")
-#'
-#' # choose the file in a window
-#' data <- sced_read(file.choose())
+#' # choose your own file in a window. If it is in your working directory, you can
+#' # give its name instead, e.g., sced_read("my_data.xlsx")
+#' if (interactive()) {
+#'   data <- sced_read(file.choose())
 #' }
 sced_read <- function(file, sheet = 1) {
 

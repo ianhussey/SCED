@@ -20,6 +20,6 @@ globalVariables(c(
   "hedges_g", "hedges_g_se", "hedges_g_ci", "hedges_g_ci_lwr", "hedges_g_ci_upr",
   "Phase", "change", "n_before", "n_after", "yi", "vi", "median_score", "phase_mad", "intervention_point",
   "first", "last", "start", "end", "lwr", "upr", "reference",
-  "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method",
+  "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method", "without_score",
   "change_lwr", "change_upr", "p", "scores", "measured", "next_phase", "x", "residual"
 ))

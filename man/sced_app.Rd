@@ -37,7 +37,7 @@ The app needs the shiny, bslib, and zip packages, which are not installed with s
 \code{install.packages(c("shiny", "bslib", "zip"))}.
 }
 \examples{
-\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 sced_app()
 \dontshow{\}) # examplesIf}
 }

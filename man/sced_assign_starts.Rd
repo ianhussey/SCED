@@ -30,7 +30,8 @@ or as close to that as possible. The more different starts there are, the more w
 and the smaller the \emph{p} values that the randomization test can produce. There is a warning if it could not reach .05.
 }
 \examples{
-sced_assign_starts(participants = c("P01", "P02", "P03", "P04", "P05"), starts = c(6, 8, 10, 12, 14), seed = 20)
+sced_assign_starts(participants = c("P01", "P02", "P03", "P04", "P05"),
+                   starts = c(6, 8, 10, 12, 14), seed = 20)
 }
 \seealso{
 \code{\link[=sced_randomization_test]{sced_randomization_test()}} to analyse the data, and \code{\link[=sced_power]{sced_power()}} to check whether the design has enough

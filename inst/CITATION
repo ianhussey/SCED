@@ -1,13 +1,12 @@
 bibentry(
   bibtype = "Manual",
-  title = paste("sced: An R package for simple and robust visualization, analysis, and meta-analysis of",
-                "Single Case Experimental Designs"),
+  title = "sced: Planning and analysis of Single Case Experimental Designs",
   author = person("Ian", "Hussey"),
   year = "2026",
   note = paste("R package version", meta$Version),
   url = "https://github.com/ianhussey/sced",
   textVersion = paste0(
-    "Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of ",
-    "Single Case Experimental Designs (Version ", meta$Version, "). https://github.com/ianhussey/sced"
+    "Hussey, I. (2026). sced: Planning and analysis of Single Case Experimental Designs (Version ",
+    meta$Version, "). https://github.com/ianhussey/sced"
   )
 )

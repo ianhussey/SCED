@@ -25,8 +25,6 @@ restricted likelihood of the model. Standard deviations cannot be negative, so t
 intervals are approximate. This takes a few seconds.
 }
 \examples{
-\donttest{
 multilevel <- sced_multilevel(simulated_data, time = "calendar")
 sced_variation(multilevel)
-}
 }

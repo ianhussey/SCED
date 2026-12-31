@@ -1,3 +1,10 @@
+# sced 0.24.4
+
+Preparation for submission to CRAN. Results are unchanged.
+
+* New title and description, which cover what the package does now. The citation has the new title too.
+* The slowest tests are skipped on CRAN. They still run on GitHub.
+
 # sced 0.24.3
 
 * The documentation now explains [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots): which metric answers each of the usual questions of visual analysis, such as whether scores were already changing in the baseline, and what the plots themselves are for. It is in the worked example, `?sced_plot`, `?sced_plot_brinley`, the README, and below both plots in the app.
