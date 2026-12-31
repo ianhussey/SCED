@@ -1,5 +1,20 @@
 # Changelog
 
+## sced 0.24.0
+
+- New article, [Estimating efficacy: Adding a control
+  arm](https://ianhussey.github.io/sced/articles/estimating-efficacy.html).
+  A single baseline A-B design cannot show whether an intervention
+  works, but a randomized control arm can. The article covers what to
+  call such a study, how many people and timepoints it needs, and how to
+  analyse it with a few lines of code.
+- All functions that take `data`, and
+  [`sced_read()`](https://ianhussey.github.io/sced/reference/sced_read.md),
+  now give a warning if a column such as `Arm`, `Group`, or `Treatment`
+  puts participants in different groups. The column was always ignored,
+  so the results average the groups together, but until now nothing said
+  so. Results are unchanged.
+
 ## sced 0.23.0
 
 You can now choose what to do about participants whose scores were

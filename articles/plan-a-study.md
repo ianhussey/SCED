@@ -19,7 +19,9 @@ design is not enough, however many timepoints it has. See
 Consider these instead:
 
 - **A randomized controlled trial**, if you can recruit enough people.
-  It is the strongest option.
+  It is the strongest option. It can also have many measurements per
+  person. See
+  [`vignette("estimating-efficacy")`](https://ianhussey.github.io/sced/articles/estimating-efficacy.md).
 - **An ABAB design**, if the effect of the intervention wears off. See
   [`vignette("abab")`](https://ianhussey.github.io/sced/articles/abab.md).
 - **A multiple baseline design**, in which participants start the

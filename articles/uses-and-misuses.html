@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/estimating-efficacy.html">Estimating efficacy: Adding a control arm</a></li>
     <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
@@ -274,7 +275,9 @@ is often not true of, e.g., psychotherapy or teaching.</li>
 condition.</strong> This is much better than any of the above. Random
 allocation means that recovery, time, and regression to the mean affect
 both groups alike, so the control group shows what would have happened
-without the intervention.</li>
+without the intervention. See
+<code><a href="../articles/estimating-efficacy.html">vignette("estimating-efficacy")</a></code> for how to add a control
+arm to a study with many measurements, and how to analyse it.</li>
 </ol>
 <p>For a multiple baseline study, <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> and
 <code><a href="../reference/sced_randomization_test.html">sced_randomization_test()</a></code> use the staggered start, which is

@@ -203,7 +203,10 @@ can answer that. From weakest to strongest:
     This is much better than any of the above. Random allocation means
     that recovery, time, and regression to the mean affect both groups
     alike, so the control group shows what would have happened without
-    the intervention.
+    the intervention. See
+    [`vignette("estimating-efficacy")`](https://ianhussey.github.io/sced/articles/estimating-efficacy.md)
+    for how to add a control arm to a study with many measurements, and
+    how to analyse it.
 
 For a multiple baseline study,
 [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)

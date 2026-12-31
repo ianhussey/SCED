@@ -6,13 +6,14 @@ articles:
   analytic-choices: analytic-choices.html
   effect-size-intervals: effect-size-intervals.html
   enter-your-data: enter-your-data.html
+  estimating-efficacy: estimating-efficacy.html
   multilevel-models: multilevel-models.html
   plan-a-study: plan-a-study.html
   pooling-ruscios-a: pooling-ruscios-a.html
   sced: sced.html
   standardized-effects: standardized-effects.html
   uses-and-misuses: uses-and-misuses.html
-last_built: 2026-12-31T00:49Z
+last_built: 2026-12-31T00:52Z
 urls:
   reference: https://ianhussey.github.io/sced/reference
   article: https://ianhussey.github.io/sced/articles

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/estimating-efficacy.html">Estimating efficacy: Adding a control arm</a></li>
     <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
@@ -95,7 +96,9 @@ A-B design is not enough, however many timepoints it has. See
 <ul>
 <li>
 <strong>A randomized controlled trial</strong>, if you can recruit
-enough people. It is the strongest option.</li>
+enough people. It is the strongest option. It can also have many
+measurements per person. See
+<code><a href="../articles/estimating-efficacy.html">vignette("estimating-efficacy")</a></code>.</li>
 <li>
 <strong>An ABAB design</strong>, if the effect of the intervention
 wears off. See <code><a href="../articles/abab.html">vignette("abab")</a></code>.</li>

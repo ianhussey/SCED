@@ -289,6 +289,10 @@ every function, including those for power analysis and simulating data.
 - [Uses and misuses of
   SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.html):
   what an A-B design can and cannot show. Read this first.
+- [Estimating efficacy: Adding a control
+  arm](https://ianhussey.github.io/sced/articles/estimating-efficacy.html):
+  how to find out whether an intervention works, with a randomized
+  control arm.
 - [Plan a
   study](https://ianhussey.github.io/sced/articles/plan-a-study.html):
   how to choose a design, the number of participants and timepoints, and
@@ -334,7 +338,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.23.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.24.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

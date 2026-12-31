@@ -4,6 +4,8 @@
 
 - [Uses and misuses of
   SCED](https://ianhussey.github.io/sced/articles/uses-and-misuses.md):
+- [Estimating efficacy: Adding a control
+  arm](https://ianhussey.github.io/sced/articles/estimating-efficacy.md):
 - [Plan a
   study](https://ianhussey.github.io/sced/articles/plan-a-study.md):
 - [Enter your

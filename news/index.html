@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,6 +21,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/uses-and-misuses.html">Uses and misuses of SCED</a></li>
+    <li><a class="dropdown-item" href="../articles/estimating-efficacy.html">Estimating efficacy: Adding a control arm</a></li>
     <li><a class="dropdown-item" href="../articles/plan-a-study.html">Plan a study</a></li>
     <li><a class="dropdown-item" href="../articles/enter-your-data.html">Enter your data</a></li>
     <li><a class="dropdown-item" href="../articles/multilevel-models.html">From SCED to multilevel modeling</a></li>
@@ -46,6 +47,11 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.24.0" id="sced-0240">sced 0.24.0<a class="anchor" aria-label="anchor" href="#sced-0240"></a></h2>
+<ul><li>New article, <a href="https://ianhussey.github.io/sced/articles/estimating-efficacy.html">Estimating efficacy: Adding a control arm</a>. A single baseline A-B design cannot show whether an intervention works, but a randomized control arm can. The article covers what to call such a study, how many people and timepoints it needs, and how to analyse it with a few lines of code.</li>
+<li>All functions that take <code>data</code>, and <code><a href="../reference/sced_read.html">sced_read()</a></code>, now give a warning if a column such as <code>Arm</code>, <code>Group</code>, or <code>Treatment</code> puts participants in different groups. The column was always ignored, so the results average the groups together, but until now nothing said so. Results are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.23.0" id="sced-0230">sced 0.23.0<a class="anchor" aria-label="anchor" href="#sced-0230"></a></h2>
 <p>You can now choose what to do about participants whose scores were already improving in phase A. Results are unchanged unless you ask for something else.</p>
