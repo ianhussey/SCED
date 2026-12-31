@@ -36,9 +36,14 @@ test_that("the report matches the estimates and the options", {
                            improvement = "lower")
   expect_match(lower$report[["results"]], paste("was", format_number(lower$effect$estimate), "points"), fixed = TRUE)
   expect_match(lower$report[["results"]], "lower scores in phase B, which are an improvement", fixed = TRUE)
-  expect_match(lower$report[["results"]], "per timepoint during phase B", fixed = TRUE)
+  expect_match(lower$report[["results"]], "slope of the change during phase B", fixed = TRUE)
   expect_no_match(lower$report[["results"]], "autocorrelation")
   expect_match(lower$report[["method"]], "Errors were assumed to be independent", fixed = TRUE)
+})
+
+test_that("the report has enough decimals for scores on a small scale", {
+  small <- transform(as.data.frame(simulated_data), Score = Score / 1000)
+  expect_match(sced_multilevel(small, time = "calendar")$report[["results"]], "was 0.0012[56] points")
 })
 
 test_that("the restricted likelihood is that of nlme", {

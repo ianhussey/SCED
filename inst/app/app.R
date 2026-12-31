@@ -11,6 +11,7 @@ plot_height <- function(data) max(360, 130 + 130 * length(unique(data$Participan
 ui <- page_navbar(
   # keeps each interval on one line
   header = tags$style(".shiny-html-output td { white-space: nowrap; }
+                       #variation td:last-child { white-space: normal; }
                        .two-headers table { width: auto; margin-bottom: 0.5rem; }
                        .two-headers th { vertical-align: bottom; }
                        .two-headers th.heading { border-bottom-width: 1px; padding-right: 1.5rem; }"),
@@ -39,12 +40,19 @@ ui <- page_navbar(
         tableOutput("data_summary"),
         conditionalPanel(
           "output.can_model",
-          h4("One question about your study"),
+          h4("Two questions about your study"),
           uiOutput("time_help"),
           radioButtons("time", "Was everyone measured over the same period?", choices = c(Loading = "none"),
                        selected = character(0), width = "100%"),
-          p(class = "text-muted", "All plots and tables use your answer. It can change the results, so the app does not",
-            "choose for you.")
+          radioButtons("effect", "How would you expect the intervention to change scores?", c(
+            "At once, when phase B starts" = "immediate", "Gradually, during phase B" = "gradual"),
+            selected = character(0), width = "100%"),
+          p(class = "text-muted", "If a change builds up gradually, the first answer can badly underestimate it. The second is",
+            "less precise. See", a("effects that build up", target = "_blank", .noWS = "after",
+                                   href = paste0(website, "articles/multilevel-models.html#effects-that-build-up")), "."),
+          p(strong("Answer both before you look at the results,"), "from what you know about the study and the intervention.",
+            "Your answers can change the results, so the app does not choose for you. Do not try different answers and report",
+            "the one with the better result.")
         ),
         uiOutput("data_next")
       )
@@ -88,7 +96,9 @@ ui <- page_navbar(
           accordion_panel(
             "More tables",
             checkboxInput("unadjusted", "Effect sizes that are not adjusted for time: medians, Ruscio's A, and Hedges' g",
-                          FALSE)
+                          FALSE),
+            checkboxInput("variation_ci", paste("Confidence intervals for how much participants varied (takes a few",
+                                                "seconds, or up to a minute on the website)"), FALSE)
           )
         )
       ),
@@ -117,7 +127,27 @@ ui <- page_navbar(
         p(downloadButton("save_brinley", "Download plot"))
       ),
 
-      uiOutput("result")
+      uiOutput("result"),
+
+      conditionalPanel(
+        "output.has_report",
+        h4("Check the model"),
+        p("These are the differences between the scores and what the model expects."),
+        tags$ul(
+          tags$li(strong("Time since the start of phase B:"), "the blue line should stay close to zero. If it is below zero",
+                  "just after the start and rises later, or the reverse, the change may have been gradual."),
+          tags$li(strong("Expected score:"), "points should be spread equally from left to right. If they fan out, scores vary",
+                  "more when they are higher, as counts often do."),
+          tags$li(strong("Normal distribution:"), "points should be close to the line. Points far from it are unusual scores.",
+                  "Check them for errors.")),
+        p("Few participants often look irregular by chance, so look only for clear patterns. If there is a problem, still report",
+          "the model that you planned, and describe the problem next to it."),
+        plotOutput("residuals", height = "760px"),
+        p(downloadButton("save_residuals", "Download plot"))
+      ),
+
+      uiOutput("report"),
+      uiOutput("design")
     )
   ),
 
@@ -128,10 +158,13 @@ ui <- page_navbar(
 server <- function(input, output, session) {
 
   loaded <- reactiveVal(NULL)
+  # the results of each model that was shown for these data
+  viewed <- reactiveVal(NULL)
 
   # New data: the questions about the previous data have to be answered again
   use_data <- function(result) {
     loaded(result)
+    viewed(NULL)
     data <- result$value
     updateRadioButtons(session, "improvement", selected = "unset")
     updateNumericInput(session, "important", value = NA)
@@ -140,6 +173,7 @@ server <- function(input, output, session) {
       question <- time_question(data)
       updateCheckboxInput(session, "stepped", value = starts_differ(data))
       updateRadioButtons(session, "time", label = question$label, choices = question$choices, selected = character(0))
+      updateRadioButtons(session, "effect", selected = character(0))
     }
   }
 
@@ -207,7 +241,7 @@ server <- function(input, output, session) {
       options$show_MAD_interval <- input$level == "median" && input$spread
     } else if (!is.null(model_problem(data()))) {
       options$level <- "mean"
-    } else if (is.null(input$time) || is.null(model()$value)) {
+    } else if (!answered() || is.null(model()$value)) {
       options$level <- "none"
     } else {
       options$model <- model()$value
@@ -232,8 +266,8 @@ server <- function(input, output, session) {
     problem <- model_problem(data())
     if (!is.null(problem)) {
       note(problem, type = "warning")
-    } else if (is.null(input$time)) {
-      note("To see the results of the model, answer the question about your study ", tags$a("on the data screen",
+    } else if (!answered()) {
+      note("To see the results of the model, answer both questions about your study ", tags$a("on the data screen",
            href = "#", onclick = "Shiny.setInputValue('to_question', Math.random()); return false;", .noWS = "after"), ".")
     } else if (!is.null(model()$error)) {
       note(model()$error, type = "danger")
@@ -243,10 +277,24 @@ server <- function(input, output, session) {
 
   output$model_note <- renderUI({
     if (!is.null(model_note())) return(model_note())
-    if (input$time == "none") {
-      note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
-           " of the change.", type = "warning")
-    }
+    tagList(
+      if (input$time == "none") {
+        note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
+             " of the change.", type = "warning")
+      },
+      if (NROW(viewed()) > 1) {
+        note(paste("You have looked at", nrow(viewed()), "models of these data. Report all of them, and say which one you had",
+                   "planned."),
+             tags$ul(class = "mb-0", lapply(describe_viewed(viewed()), tags$li)), type = "warning")
+      })
+  })
+
+  # only what was on the screen counts
+  observe({
+    req(input$screen == "results", is.null(model_note()))
+    row <- viewed_model(model()$value$effect, input$time, input$effect)
+    earlier <- isolate(viewed())
+    if (!any(earlier$Model == row$Model)) viewed(rbind(earlier, row))
   })
 
   output$time_help <- renderUI({
@@ -257,10 +305,14 @@ server <- function(input, output, session) {
   # there is nothing to ask if the model cannot be used, or before there is data
   output$can_model <- reactive(!is.null(loaded()$value) && is.null(model_problem(loaded()$value)))
   output$has_data <- reactive(!is.null(loaded()$value))
-  # the results depend on the question about time, if the model can be used
+  # an answer to the question about the previous data can still be here for a moment
+  answered <- reactive({
+    isTRUE(input$time %in% time_question(data())$choices) && isTRUE(input$effect %in% c("immediate", "gradual"))
+  })
+  # the results depend on the questions, if the model can be used
   has_results <- reactive({
     data <- loaded()$value
-    !is.null(data) && (!is.null(model_problem(data)) || isTRUE(input$time %in% time_question(data)$choices))
+    !is.null(data) && (!is.null(model_problem(data)) || answered())
   })
   output$has_results <- reactive(has_results())
   output$has_tables <- reactive(has_results() && length(tables()) > 1)
@@ -271,15 +323,14 @@ server <- function(input, output, session) {
 
   # fitted once, for both the text and the plot
   model <- reactive({
-    # an answer to the question about the previous data can still be here for a moment
-    req(input$time %in% time_question(data())$choices)
-    collect(sced::sced_multilevel(data(), time = input$time))
+    req(answered())
+    collect(sced::sced_multilevel(data(), time = input$time, effect = input$effect))
   })
 
   output$result <- renderUI({
     req(loaded()$value)
     req(is.null(model_note()))
-    text <- describe_effect(model()$value$effect, input$time)
+    text <- describe_effect(model()$value$effect, input$time, model()$value$slope)
     tagList(
       h4("Mean change"),
       card(card_body(
@@ -298,10 +349,84 @@ server <- function(input, output, session) {
           a("Pustejovsky, Hedges, and Shadish (2014)", href = "https://doi.org/10.3102/1076998614547577", target = "_blank"),
           "and", a("how sced calculates it", href = paste0(website, "articles/standardized-effects.html"),
                    target = "_blank", .noWS = "after"), "."),
+        if (!is.null(model()$value$slope)) {
+          tagList(h5("How fast the change grew, per timepoint in phase B"),
+                  renderTable(show_table(growth_table(model()$value$slope), model()$value$slope$se)))
+        },
         h5("How much participants varied"),
-        renderTable(show_table(variation_table(model()$value$variation, model()$value$standardized)), striped = TRUE),
+        tableOutput("variation"),
+        uiOutput("variation_error"),
         p(downloadButton("save_mean_change", "Mean change (CSV)"), downloadButton("save_variation", "Variation (CSV)"))
       ))
+    )
+  })
+
+  # slow, so only if asked for
+  variation_intervals <- reactive({
+    if (isTRUE(input$variation_ci)) collect(sced::sced_variation(model()$value))
+  })
+  variation_now <- reactive({
+    variation_table(model()$value$variation, model()$value$standardized, variation_intervals()$value)
+  })
+  output$variation <- renderTable({
+    shown <- show_table(variation_now())
+    shown[shown == "NA"] <- ""
+    shown
+  }, striped = TRUE)
+  output$variation_error <- renderUI({
+    if (!is.null(variation_intervals()$error)) note("The confidence intervals could not be calculated.", type = "warning")
+  })
+
+  # Writing up ----------------------------------------------------------------------------------------------------------
+
+  has_report <- reactive({
+    !is.null(loaded()$value) && is.null(model_note()) &&
+      all(is.finite(unlist(model()$value$effect[c("estimate", "ci_lwr", "ci_upr")])))
+  })
+  output$has_report <- reactive(has_report())
+  outputOptions(output, "has_report", suspendWhenHidden = FALSE)
+
+  residual_plot <- reactive(sced::sced_plot_residuals(model()$value))
+  output$residuals <- renderPlot({
+    req(has_report())
+    residual_plot()
+  }, res = 96, alt = "Three panels of the differences between the scores and what the model expects")
+  output$save_residuals <- downloadHandler("model_check.png", function(file) {
+    ggplot2::ggsave(file, residual_plot(), device = "png", width = 6, height = 7.5, dpi = 300)
+  })
+
+  report <- reactive({
+    req(has_report())
+    current <- viewed_model(model()$value$effect, input$time, input$effect)$Model
+    report_text(model()$value$report, viewed(), current)
+  })
+  output$report <- renderUI({
+    req(has_report())
+    tagList(
+      h4("Text for your article"),
+      p("Edit this before you use it. Replace \"points\" with the units of your scores, and complete the part in square",
+        "brackets."),
+      card(card_body(h5("Method"), p(report()[["method"]]), h5("Results"), p(report()[["results"]]))),
+      p(downloadButton("save_report", "Download text"))
+    )
+  })
+  output$save_report <- downloadHandler("report.txt", function(file) save_text(report(), file), "text/plain")
+
+  design <- reactive(sced::sced_design(data()))
+  output$design <- renderUI({
+    req(loaded()$value)
+    table <- design_table(design()$phases)
+    table[] <- lapply(table, format, drop0trailing = TRUE, trim = TRUE)
+    tagList(
+      h4("The design"),
+      p(describe_design(design()$summary)),
+      renderTable(table, striped = TRUE),
+      p(downloadButton("save_design", "Download table (CSV)")),
+      p(class = "text-muted", "Report this too, with your reasons for the length of the phases, how starts were assigned, and",
+        "the time between measurements. The What Works Clearinghouse's highest rating for a multiple baseline study needs at",
+        "least three different starts, 6 scores in each first baseline, and 5 in each later phase. See",
+        a("how to write up a study", href = paste0(website, "articles/sced.html#write-up-the-study"), target = "_blank",
+          .noWS = "after"), ".")
     )
   })
 
@@ -317,7 +442,7 @@ server <- function(input, output, session) {
     if (input$baseline) {
       options$compare <- "baseline"
     } else if (can_model) {
-      validate(need(input$time, ""))
+      validate(need(answered(), ""))
       validate(need(model()$value, "There is no plot, because the model could not be fitted."))
       options$model <- model()$value
     }
@@ -353,7 +478,7 @@ server <- function(input, output, session) {
     tagList(
       h4("Each person's change"),
       p(paste0("The multilevel model's estimate of how much each person's mean changed from A to B, ",
-               describe_adjustment(input$time), ". Positive changes mean that scores were higher in B.")),
+               describe_adjustment(input$time), ". ", describe_buildup(input$effect), " Positive changes mean that scores were higher in B.")),
       two_header_table(show_table(table, model()$value$effect$se),
                        list(Participant = NULL, `Estimated change` = c("Estimate", "95% CI"),
                             `Within-person standardized change` = c("Estimate", "95% CI"))),
@@ -388,13 +513,17 @@ server <- function(input, output, session) {
   # Downloads of the results --------------------------------------------------------------------------------------------
 
   tables <- reactive({
-    fit <- if (is.null(model_problem(data())) && !is.null(input$time)) model()$value
+    fit <- if (is.null(model_problem(data())) && answered()) model()$value
     result <- list(
       `Each person` = if (!is.null(fit)) person_change_table(fit$participants),
       `Effect sizes` = if (isTRUE(input$unadjusted) && !is.null(effect_sizes()$value)) effect_size_table(effect_sizes()$value),
       `Mean change` = if (!is.null(fit)) cbind(mean_change_table(fit$effect), standardized_table(fit$standardized)),
-      Variation = if (!is.null(fit)) variation_table(fit$variation, fit$standardized),
-      About = about_table(loaded()$source, if (!is.null(fit)) input$time, isTRUE(input$unadjusted)))
+      Growth = if (!is.null(fit$slope)) growth_table(fit$slope),
+      Variation = if (!is.null(fit)) variation_now(),
+      Design = if (has_results()) design_table(design()$phases),
+      About = about_table(loaded()$source, if (!is.null(fit)) input$time, if (!is.null(fit)) input$effect,
+                          isTRUE(input$unadjusted)),
+      `Models viewed` = if (NROW(viewed()) > 1) viewed())
     result[!vapply(result, is.null, logical(1))]
   })
   output$save_tables <- downloadHandler("sced_tables.zip", function(file) save_zip(tables(), file), "application/zip")
@@ -405,15 +534,17 @@ server <- function(input, output, session) {
   output$save_effect_sizes <- save_table("Effect sizes")
   output$save_mean_change <- save_table("Mean change")
   output$save_variation <- save_table("Variation")
+  output$save_design <- downloadHandler("design.csv", function(file) save_csv(design_table(design()$phases), file), "text/csv")
 
   output$save_qmd <- downloadHandler("sced_results.qmd", function(file) {
     fit <- if (is.null(model_problem(data()))) model()$value
     settings <- list(
-      time = if (!is.null(fit)) input$time, level = input$level, spread = input$spread, stepped = input$stepped,
+      time = if (!is.null(fit)) input$time, effect = if (!is.null(fit)) input$effect, viewed = viewed(), level = input$level, spread = input$spread, stepped = input$stepped,
       x_label = input$x_label, y_label = input$y_label, height = plot_height(data()),
       improvement = if (input$improvement != "unset") input$improvement,
       important = if (isTRUE(is.finite(input$important))) input$important,
       labels = input$labels, scores = input$scores, baseline = input$baseline, unadjusted = isTRUE(input$unadjusted),
+      variation_ci = isTRUE(input$variation_ci),
       digits = if (is.null(fit)) 2 else decimals(fit$effect$se))
     writeLines(enc2utf8(qmd_code(c(loaded()$read, settings))), file, useBytes = TRUE)
   })

@@ -39,7 +39,7 @@ my_data <- sced_read("my_data.xlsx")
 
 ## Use the app
 
-If you would rather not write code, **[open the app](https://ianhussey.github.io/sced/app/)**. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots, the tables, and the R code. You do not need to install R.
+If you would rather not write code, **[open the app](https://ianhussey.github.io/sced/app/)**. It loads your file, plots each participant, and estimates the mean change across participants. It also checks the model, and drafts text for your article. You can download the plots, the tables, the text, and the R code. You do not need to install R.
 
 The app runs entirely in your browser, so your data never leaves your computer. The first start downloads about 100 MB, so it can take a minute.
 

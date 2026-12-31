@@ -285,9 +285,12 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
 # Text for a method and a results section, from a result of sced_multilevel()
 report_multilevel <- function(result, time) {
 
-  interval <- function(x, lower = "ci_lwr", upper = "ci_upr") {
-    paste0("[", format_number(x[[lower]]), ", ", format_number(x[[upper]]), "]")
+  # more decimals if the scores are on a small scale
+  decimals <- function(se) if (is.finite(se) && se > 0) min(max(2, 1 - floor(log10(se))), 6) else 2
+  interval <- function(x, lower = "ci_lwr", upper = "ci_upr", digits = 2) {
+    paste0("[", format_number(x[[lower]], digits), ", ", format_number(x[[upper]], digits), "]")
   }
+  digits <- decimals(result$effect$se)
   effect <- result$effect
   variation <- result$variation
   total <- result$standardized[result$standardized$denominator == "total", ]
@@ -324,21 +327,23 @@ report_multilevel <- function(result, time) {
     "[Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]")
 
   results <- paste0(
-    "The mean change from phase A to phase B was ", format_number(effect$estimate), " points, 95% CI ", interval(effect),
+    "The mean change from phase A to phase B was ", format_number(effect$estimate, digits), " points, 95% CI ",
+    interval(effect, digits = digits),
     ", t(", format_number(effect$df, 1), ") = ", format_number(effect$estimate / effect$se), ", p ",
     format_pval_better(effect$p), " (", effect$k, " participants, ", nrow(result$model_fit$data), " scores). ",
     "Positive changes mean ", direction, ". ",
-    "The 95% prediction interval, for the change of a new participant, was ", interval(effect, "pi_lwr", "pi_upr"), ". ",
+    "The 95% prediction interval, for the change of a new participant, was ", interval(effect, "pi_lwr", "pi_upr", digits), ". ",
     if (gradual) {
-      paste0("The change grew by ", format_number(result$slope$estimate), " points per timepoint during phase B, 95% CI ",
-             interval(result$slope), ". ")
+      slope_digits <- decimals(result$slope$se)
+      paste0("The slope of the change during phase B was ", format_number(result$slope$estimate, slope_digits),
+             " points per timepoint, 95% CI ", interval(result$slope, digits = slope_digits), ". ")
     },
     "The standardized mean change was ", format_number(total$estimate), ", 95% CI ", interval(total),
     ", when divided by the total standard deviation (design-comparable d), and ", format_number(within$estimate),
     ", 95% CI ", interval(within), ", when divided by the standard deviation within participants. ",
-    "The standard deviation between participants was ", format_number(variation$sd_baseline),
-    " for the baseline level and ", format_number(variation$sd_change), " for the change. The standard deviation of the ",
-    "errors was ", format_number(variation$sd_error),
+    "The standard deviation between participants was ", format_number(variation$sd_baseline, digits),
+    " for the baseline level and ", format_number(variation$sd_change, digits), " for the change. The standard deviation of the ",
+    "errors was ", format_number(variation$sd_error, digits),
     if (autocorrelation) paste0(", and their autocorrelation was ", format_number(variation$autocorrelation)), ".")
 
   c(method = method, results = results)

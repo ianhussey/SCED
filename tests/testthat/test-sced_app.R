@@ -87,10 +87,10 @@ test_that("the app fits the chosen model, and plots it", {
     expect_equal(nrow(data()), 45)
     expect_equal(sced_plot_now()$labels$y, "Mood")
     expect_null(sced_plot_now()$labels$caption)
-    expect_match(output$model_note$html, "answer the question")
+    expect_match(output$model_note$html, "answer both questions")
     expect_error(brinley())
 
-    session$setInputs(time = "calendar")
+    session$setInputs(effect = "immediate", time = "calendar")
     expected <- sced_multilevel(data(), time = "calendar")
     expect_equal(model()$value$effect, expected$effect)
     expect_match(output$result$html, helpers$format_change(expected$effect$estimate, expected$effect$se), fixed = TRUE)
@@ -128,7 +128,7 @@ test_that("the app explains data that do not fit", {
     expect_s3_class(brinley()$value, "ggplot")
 
     # an answer that the new data does not allow is not used
-    session$setInputs(time = "calendar", file = upload(same_start()))
+    session$setInputs(effect = "immediate", time = "calendar", file = upload(same_start()))
     expect_error(model())
   })
 })
@@ -161,10 +161,10 @@ test_that("tables can be downloaded, and unadjusted effect sizes are left out un
     session$setInputs(file = upload(staggered()), unadjusted = FALSE)
     expect_false(has_results())
 
-    session$setInputs(time = "calendar")
+    session$setInputs(effect = "immediate", time = "calendar")
     expect_true(has_results())
     files <- zip::zip_list(output$save_tables)$filename
-    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "about.csv"))
+    expect_setequal(files, c("each_person.csv", "mean_change.csv", "variation.csv", "design.csv", "about.csv"))
     saved <- read.csv(output$save_mean_change, check.names = FALSE)
     expect_equal(saved[["Estimated mean change"]], model()$value$effect$estimate)
     expect_equal(saved[["Design-comparable d"]], model()$value$standardized$estimate[1])
@@ -216,7 +216,7 @@ test_that("the downloaded R code reproduces the results", {
   shiny::testServer(app, {
     session$setInputs(level = "model", spread = FALSE, stepped = TRUE, x_label = "Week", y_label = "A \"quoted\" label",
                       improvement = "higher", important = 0.5, labels = FALSE, scores = TRUE, baseline = FALSE,
-                      unadjusted = TRUE, file = upload(staggered()), time = "linear")
+                      unadjusted = TRUE, file = upload(staggered()), time = "linear", effect = "gradual")
     file.copy(input$file$datapath, file.path(tempdir(), input$file$name), overwrite = TRUE)
     results <- run_qmd(output$save_qmd)
     expect_equal(results$model$effect, model()$value$effect)
@@ -225,7 +225,7 @@ test_that("the downloaded R code reproduces the results", {
     expect_equal(results$drawn[[2]]$labels, brinley()$value$labels)
     expect_equal(results$drawn[[2]]$data, brinley()$value$data)
 
-    session$setInputs(example = 1, time = "calendar", baseline = TRUE, level = "median", spread = TRUE)
+    session$setInputs(example = 1, effect = "immediate", time = "calendar", baseline = TRUE, level = "median", spread = TRUE)
     results <- run_qmd(output$save_qmd)
     expect_equal(results$model$effect, model()$value$effect)
     expect_equal(results$drawn[[2]]$labels, brinley()$value$labels)
@@ -244,4 +244,69 @@ test_that("the app only says that data stays on the computer if it does", {
   expect_match(helpers$privacy_text(TRUE, "ianhussey.github.io"), "runs entirely in your browser")
   expect_match(helpers$privacy_text(FALSE, "127.0.0.1"), "runs in R on this computer")
   expect_null(helpers$privacy_text(FALSE, "example.shinyapps.io"))
+})
+
+test_that("the change can be immediate or gradual, and looking at both is reported", {
+  shiny::testServer(app, {
+    session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
+                      important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, screen = "data",
+                      file = upload(staggered()), time = "linear")
+    # both questions have to be answered
+    expect_false(has_results())
+    expect_match(output$model_note$html, "answer both questions")
+
+    # an answer that is changed before the results are shown does not count
+    session$setInputs(effect = "gradual")
+    session$setInputs(effect = "immediate")
+    expect_null(viewed())
+    session$setInputs(screen = "results")
+    expect_equal(nrow(viewed()), 1)
+    expect_null(tables()$Growth)
+
+    session$setInputs(effect = "gradual")
+    gradual <- sced_multilevel(data(), time = "linear", effect = "gradual")
+    expect_equal(model()$value$effect, gradual$effect)
+    expect_equal(tables()$Growth[["Estimated growth"]], gradual$slope$estimate)
+    expect_match(sced_plot_now()$labels$caption, "grow during phase B")
+    expect_match(brinley()$value$labels$caption, "grow during phase B")
+    expect_match(output$model_note$html, "2 models of these data")
+    expect_equal(tables()[["Models viewed"]][["Estimated mean change"]][2], gradual$effect$estimate)
+    expect_true(any(grepl("Report all of them", readLines(output$save_qmd))))
+    session$setInputs(effect = "immediate")
+    expect_equal(nrow(viewed()), 2)
+
+    session$setInputs(example = 1)
+    expect_null(tables()[["Models viewed"]])
+  })
+})
+
+test_that("the app helps to write up the study", {
+  shiny::testServer(app, {
+    session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
+                      important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, unadjusted = FALSE, screen = "results",
+                      file = upload(staggered()), time = "linear")
+    # the design does not depend on the model, but the rest does
+    expect_match(output$design$html, "45 scores")
+    expect_false(has_report())
+
+    session$setInputs(effect = "immediate")
+    expect_true(has_report())
+    expect_match(output$report$html, "Say whether you chose this model")
+    expect_no_match(output$report$html, "Other models")
+    expect_s3_class(residual_plot(), "ggplot")
+    expect_no_match(output$variation, "95% CI", fixed = TRUE)
+
+    # the other models that were looked at are part of the text, but not the current one
+    session$setInputs(effect = "gradual")
+    expect_match(report()[["results"]], "mean changes. Immediate change, adjusted", fixed = TRUE)
+    expect_no_match(report()[["results"]], "Gradual change, adjusted")
+    expect_true(report()[["method"]] %in% readLines(output$save_report))
+
+    session$setInputs(variation_ci = TRUE)
+    expected <- sced_variation(model()$value)
+    expect_equal(tables()$Variation[["95% CI, upper"]], expected$ci_upr[c(1:3, NA, 4)])
+    expect_match(output$variation, "95% CI", fixed = TRUE)
+    expect_true(any(grepl("sced_variation(model)", readLines(output$save_qmd), fixed = TRUE)))
+    expect_equal(read.csv(output$save_design)$Scores, sced_design(data())$phases$scores)
+  })
 })
