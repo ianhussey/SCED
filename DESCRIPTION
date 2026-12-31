@@ -1,6 +1,6 @@
 Package: sced
 Title: Analysis and Meta-Analysis of Single Case Experimental Designs
-Version: 0.24.1
+Version: 0.24.2
 Authors@R: c(
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559")),
