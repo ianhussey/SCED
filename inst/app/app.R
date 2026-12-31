@@ -40,7 +40,7 @@ ui <- page_navbar(
         tableOutput("data_summary"),
         conditionalPanel(
           "output.can_model",
-          h4("Two questions about your study"),
+          h4("Three questions about your study"),
           uiOutput("time_help"),
           radioButtons("time", "Was everyone measured over the same period?", choices = c(Loading = "none"),
                        selected = character(0), width = "100%"),
@@ -50,9 +50,15 @@ ui <- page_navbar(
           p(class = "text-muted", "If a change builds up gradually, the first answer can badly underestimate it. The second is",
             "less precise. See", a("effects that build up", target = "_blank", .noWS = "after",
                                    href = paste0(website, "articles/multilevel-models.html#effects-that-build-up")), "."),
-          p(strong("Answer both before you look at the results,"), "from what you know about the study and the intervention.",
-            "Your answers can change the results, so the app does not choose for you. Do not try different answers and report",
-            "the one with the better result.")
+          radioButtons("exclude", "Should participants be left out if their scores were already improving in phase A?",
+                       exclude_choices, width = "100%"),
+          p(class = "text-muted", "The default follows the What Works Clearinghouse, which gives such a study a lower rating but",
+            "does not remove anyone. Its check for a trend is often wrong if phase A is short. See",
+            a("baseline trends", target = "_blank", .noWS = "after",
+              href = paste0(website, "articles/analytic-choices.html#baseline-trends")), "."),
+          p(strong("Answer these before you look at the results,"), "and preferably preregister your answers, from what you know",
+            "about the study and the intervention. Your answers can change the results. Do not try different answers and",
+            "report the one with the better result.")
         ),
         uiOutput("data_next")
       )
@@ -181,6 +187,7 @@ server <- function(input, output, session) {
       updateCheckboxInput(session, "stepped", value = starts_differ(data))
       updateRadioButtons(session, "time", label = question$label, choices = question$choices, selected = character(0))
       updateRadioButtons(session, "effect", selected = character(0))
+      updateRadioButtons(session, "exclude", selected = "none")
     }
   }
 
@@ -274,7 +281,7 @@ server <- function(input, output, session) {
     if (!is.null(problem)) {
       note(problem, type = "warning")
     } else if (!answered()) {
-      note("To see the results of the model, answer both questions about your study ", tags$a("on the data screen",
+      note("To see the results of the model, answer the questions about your study ", tags$a("on the data screen",
            href = "#", onclick = "Shiny.setInputValue('to_question', Math.random()); return false;", .noWS = "after"), ".")
     } else if (!is.null(model()$error)) {
       note(model()$error, type = "danger")
@@ -285,6 +292,7 @@ server <- function(input, output, session) {
   output$model_note <- renderUI({
     if (!is.null(model_note())) return(model_note())
     tagList(
+      note(describe_trends(model()$value$baseline_trend, exclude())),
       if (input$time == "none") {
         note("Not adjusted for time. Anything that changes everyone's scores, such as natural recovery, is counted as part",
              " of the change.", type = "warning")
@@ -299,7 +307,7 @@ server <- function(input, output, session) {
   # only what was on the screen counts
   observe({
     req(input$screen == "results", is.null(model_note()))
-    row <- viewed_model(model()$value$effect, input$time, input$effect)
+    row <- viewed_model(model()$value$effect, input$time, input$effect, exclude())
     earlier <- isolate(viewed())
     if (!any(earlier$Model == row$Model)) viewed(rbind(earlier, row))
   })
@@ -328,10 +336,14 @@ server <- function(input, output, session) {
   outputOptions(output, "can_model", suspendWhenHidden = FALSE)
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
 
+  # whom to leave out because of a baseline trend
+  exclude <- reactive(if (is.null(input$exclude)) "none" else input$exclude)
+
   # fitted once, for both the text and the plot
   model <- reactive({
     req(answered())
-    collect(sced::sced_multilevel(main_phases(data()), time = input$time, effect = input$effect))
+    collect(sced::sced_multilevel(main_phases(data()), time = input$time, effect = input$effect,
+                                  exclude_baseline_trend = exclude()))
   })
 
   output$result <- renderUI({
@@ -392,7 +404,9 @@ server <- function(input, output, session) {
   # NULL if there is no follow-up
   followup_time <- reactive(if (isTRUE(input$followup_linear)) "linear" else "none")
   followup <- reactive({
-    if (any(data()$Condition == "FU")) collect(sced::sced_followup(data(), time = followup_time()))
+    if (any(data()$Condition == "FU")) {
+      collect(sced::sced_followup(data(), time = followup_time(), exclude_baseline_trend = exclude()))
+    }
   })
   output$followup <- renderUI({
     req(loaded()$value)
@@ -436,7 +450,7 @@ server <- function(input, output, session) {
 
   report <- reactive({
     req(has_report())
-    current <- viewed_model(model()$value$effect, input$time, input$effect)$Model
+    current <- viewed_model(model()$value$effect, input$time, input$effect, exclude())$Model
     report_text(model()$value$report, viewed(), current, followup()$value$report)
   })
   output$report <- renderUI({
@@ -562,7 +576,8 @@ server <- function(input, output, session) {
       `Follow-up` = if (!is.null(fit) && !is.null(followup()$value)) mean_change_table(followup()$value$effect),
       Design = if (has_results()) design_table(design()$phases),
       About = about_table(loaded()$source, if (!is.null(fit)) input$time, if (!is.null(fit)) input$effect,
-                          isTRUE(input$unadjusted)),
+                          isTRUE(input$unadjusted), exclude()),
+      `Baseline trend` = if (!is.null(fit)) baseline_trend_table(fit$baseline_trend),
       `Models viewed` = if (NROW(viewed()) > 1) viewed())
     result[!vapply(result, is.null, logical(1))]
   })
@@ -580,7 +595,8 @@ server <- function(input, output, session) {
   output$save_qmd <- downloadHandler("sced_results.qmd", function(file) {
     fit <- if (is.null(model_problem(data()))) model()$value
     settings <- list(
-      time = if (!is.null(fit)) input$time, effect = if (!is.null(fit)) input$effect, viewed = viewed(), level = input$level, spread = input$spread, stepped = input$stepped,
+      time = if (!is.null(fit)) input$time, effect = if (!is.null(fit)) input$effect,
+      exclude = if (!is.null(fit) && exclude() != "none") exclude(), viewed = viewed(), level = input$level, spread = input$spread, stepped = input$stepped,
       x_label = input$x_label, y_label = input$y_label, height = plot_height(data()),
       improvement = if (input$improvement != "unset") input$improvement,
       important = if (isTRUE(is.finite(input$important))) input$important,

@@ -8,7 +8,8 @@ sced_meta_analysis(
   results,
   variance = c("analytic", "bootstrap"),
   test = c("knha", "z"),
-  ruscios_A_weights = c("equal", "random_effects")
+  ruscios_A_weights = c("equal", "random_effects"),
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
 )
 }
 \arguments{
@@ -19,11 +20,16 @@ sced_meta_analysis(
 \item{test}{How to calculate the confidence interval and \emph{p} value. \code{"knha"} uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. \code{"z"} uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.}
 
 \item{ruscios_A_weights}{How to weight participants when calculating the mean Ruscio's A. \code{"equal"} gives every participant the same weight. \code{"random_effects"} gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.}
+
+\item{exclude_baseline_trend}{Which participants to leave out because of a trend in their first phase A: \code{"none"},
+those whose scores were already \code{"increasing"} (if higher scores are an improvement), or already \code{"decreasing"} (if lower
+scores are). See \code{\link[=sced_baseline_trend]{sced_baseline_trend()}}. This is about the scores as they are, also if you set \code{improvement} in
+\code{\link[=sced_analysis]{sced_analysis()}}.}
 }
 \value{
 A list with the following elements.
 \describe{
-\item{data}{The \code{results} that were analysed.}
+\item{data}{The \code{results} that were analysed, i.e., without any participants who were left out.}
 \item{median_median_difference_unstandardized_effect_size}{Median across participants of the difference in medians between phases.}
 \item{median_ruscios_A}{Median across participants of Ruscio's A.}
 \item{model_fit}{The fitted model, which can be passed to metafor's functions, such as \code{\link[metafor:forest]{metafor::forest()}}.}
@@ -50,9 +56,9 @@ about 5\%. If they all started at the same timepoint, no analysis can separate t
 interpret the result only as a description of how much scores changed. See \code{vignette("multilevel-models")}. The function
 gives a warning about this each time, and the text that it returns says that the result is not adjusted for time.
 
-There is no option to exclude participants because of their baseline, as choosing whom to leave out after seeing the
-data can bias the result. The baseline trends and variability that \code{\link[=sced_analysis]{sced_analysis()}} returns are descriptions, to help
-you interpret the results.
+By default, nobody is left out because of a baseline trend. \code{exclude_baseline_trend} does the same here as in
+\code{\link[=sced_multilevel]{sced_multilevel()}}: choose it before you look at the data, and preregister the choice. There is no option to leave out
+participants whose baseline is unusually variable.
 
 The model of Hedges' g is fitted by restricted maximum likelihood with \code{\link[metafor:rma.uni]{metafor::rma.uni()}}. Its defaults were chosen for the
 small numbers of participants and data points that are typical of Single Case Experimental Designs. The
