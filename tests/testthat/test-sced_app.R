@@ -38,8 +38,6 @@ test_that("data are described", {
   expect_equal(described$Phases, rep("A, B, A, B", 3))
   expect_equal(described[["Scores in A"]], c(10, 14, 18))
   expect_equal(described[["B first starts at"]], c("6", "8", "10"))
-  expect_true(helpers$starts_differ(data))
-  expect_false(helpers$starts_differ(same_start()))
 })
 
 test_that("answers about time are offered only if sced_multilevel() accepts them", {

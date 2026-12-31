@@ -1,3 +1,7 @@
+# sced 0.24.5
+
+* `sced_plot()` now joins the phase change lines of neighbouring panels into one stepped line by default, as is common for multiple baseline designs. The app does so too. Use `stepped_phase_change = FALSE` for the previous plot, with a separate line in each panel. Results are unchanged.
+
 # sced 0.24.4
 
 Preparation for submission to CRAN. Results are unchanged.

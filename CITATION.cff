@@ -6,7 +6,7 @@ authors:
   - family-names: Hussey
     given-names: Ian
     orcid: "https://orcid.org/0000-0001-8906-7559"
-version: 0.24.4
+version: 0.24.5
 date-released: "2026-12-30"
 license: MIT
 url: "https://github.com/ianhussey/sced"

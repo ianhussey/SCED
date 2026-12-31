@@ -472,6 +472,56 @@
 <polyline points='28.09,486.89 30.83,486.89 ' style='stroke-width: 1.07; stroke-linecap: butt;' />
 <polyline points='28.09,464.42 30.83,464.42 ' style='stroke-width: 1.07; stroke-linecap: butt;' />
 <polyline points='28.09,441.96 30.83,441.96 ' style='stroke-width: 1.07; stroke-linecap: butt;' />
+</g>
+<defs>
+  <clipPath id='cpMzAuODN8Njk3Ljg3fDk5Ljg4fDEwNS4zNg=='>
+    <rect x='30.83' y='99.88' width='667.04' height='5.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzAuODN8Njk3Ljg3fDk5Ljg4fDEwNS4zNg==)'>
+<polyline points='259.80,99.88 259.80,102.62 259.80,102.62 259.80,105.36 ' style='stroke-width: 1.07; stroke-dasharray: 1.42,4.27;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMzAuODN8Njk3Ljg3fDE4Mi40NXwxODcuOTM='>
+    <rect x='30.83' y='182.45' width='667.04' height='5.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzAuODN8Njk3Ljg3fDE4Mi40NXwxODcuOTM=)'>
+<polyline points='259.80,182.45 259.80,185.19 364.35,185.19 364.35,187.93 ' style='stroke-width: 1.07; stroke-dasharray: 1.42,4.27;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMzAuODN8Njk3Ljg3fDI2NS4wMnwyNzAuNTA='>
+    <rect x='30.83' y='265.02' width='667.04' height='5.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzAuODN8Njk3Ljg3fDI2NS4wMnwyNzAuNTA=)'>
+<polyline points='364.35,265.02 364.35,267.76 364.35,267.76 364.35,270.50 ' style='stroke-width: 1.07; stroke-dasharray: 1.42,4.27;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMzAuODN8Njk3Ljg3fDM0Ny42MHwzNTMuMDg='>
+    <rect x='30.83' y='347.60' width='667.04' height='5.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzAuODN8Njk3Ljg3fDM0Ny42MHwzNTMuMDg=)'>
+<polyline points='364.35,347.60 364.35,350.34 468.90,350.34 468.90,353.08 ' style='stroke-width: 1.07; stroke-dasharray: 1.42,4.27;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMzAuODN8Njk3Ljg3fDQzMC4xN3w0MzUuNjU='>
+    <rect x='30.83' y='430.17' width='667.04' height='5.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzAuODN8Njk3Ljg3fDQzMC4xN3w0MzUuNjU=)'>
+<polyline points='468.90,430.17 468.90,432.91 468.90,432.91 468.90,435.65 ' style='stroke-width: 1.07; stroke-dasharray: 1.42,4.27;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <text x='364.35' y='535.87' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='48.30px' lengthAdjust='spacingAndGlyphs'>Timepoint</text>
 <text transform='translate(13.05,267.76) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='28.74px' lengthAdjust='spacingAndGlyphs'>Score</text>
 <text x='30.83' y='14.56' style='font-size: 13.20px; font-family: sans;' textLength='75.56px' lengthAdjust='spacingAndGlyphs'>MAD interval</text>

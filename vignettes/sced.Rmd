@@ -60,19 +60,13 @@ If all your participants started at the same timepoint, no analysis can separate
 
 # Plot each participant
 
-Each panel is a participant, and vertical dotted lines mark the start of the intervention. Blue lines are the participant's mean in phase A, and their mean in phase B, adjusted for time. The shaded area is the 95% confidence interval of their change. If it includes the thin blue line, which continues the phase A mean, the interval includes no change. Use `level = "mean"` to draw the means without the adjustment.
+Each panel is a participant, and the dotted line marks the start of the intervention. It is stepped because the participants started at different times, as in a multiple baseline design. Use `stepped_phase_change = FALSE` to draw a separate line in each panel. Blue lines are the participant's mean in phase A, and their mean in phase B, adjusted for time. The shaded area is the 95% confidence interval of their change. If it includes the thin blue line, which continues the phase A mean, the interval includes no change. Use `level = "mean"` to draw the means without the adjustment.
 
 ```{r fig.height=9, fig.width=6, fig.alt="One panel per participant, with scores over time. Blue lines mark the mean of each phase, which is higher in phase B for all six. The shaded intervals of participants 1 and 4 include their phase A mean."}
 sced_plot(simulated_data, model = multilevel)
 ```
 
 The plot is a ggplot object, so you can change it further, e.g., with `sced_plot(simulated_data, model = multilevel) + ggplot2::ylab("Symptom severity")`.
-
-If the intervention started at different times for different participants, as in a multiple baseline design, you can join the vertical lines into one stepped line that runs through all panels. This changes only how the plot looks.
-
-```{r fig.height=8, fig.width=6}
-sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
-```
 
 The same numbers as a table, with standardized changes:
 
@@ -170,7 +164,7 @@ followup <- data.frame(Participant = rep(unique(simulated_data$Participant), eac
 columns <- c("Participant", "Timepoint", "Score", "Condition")
 with_followup <- rbind(simulated_data[columns], followup)
 
-sced_plot(with_followup, model = multilevel, stepped_phase_change = TRUE)
+sced_plot(with_followup, model = multilevel)
 ```
 
 `sced_followup()` estimates the mean change from the baseline to the follow-up:

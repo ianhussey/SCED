@@ -104,7 +104,7 @@ ui <- page_navbar(
                                                          "Median and trend" = "median", "Scores only" = "none")),
             conditionalPanel("input.level == 'median'",
                              checkboxInput("spread", "Shade the spread around each median", FALSE)),
-            checkboxInput("stepped", "Join the phase changes into one stepped line", FALSE),
+            checkboxInput("stepped", "Join the phase changes into one stepped line", TRUE),
             textInput("x_label", "Label of the horizontal axis", "Timepoint"),
             textInput("y_label", "Label of the vertical axis", "Score")
           ),
@@ -216,7 +216,6 @@ server <- function(input, output, session) {
     updateCheckboxInput(session, "baseline", value = FALSE)
     if (!is.null(data)) {
       question <- time_question(data)
-      updateCheckboxInput(session, "stepped", value = starts_differ(data))
       updateRadioButtons(session, "time", label = question$label, choices = question$choices, selected = character(0))
       updateRadioButtons(session, "effect", selected = character(0))
       updateRadioButtons(session, "exclude", selected = "none")
