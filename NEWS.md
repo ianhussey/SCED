@@ -1,3 +1,7 @@
+# sced 0.24.2
+
+* [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html#n-of-1-trials-in-medicine) now compares sced with the CENT and SPENT guidelines for N-of-1 trials in medicine. The main gap is effects that carry over into the next period, which the article on ABAB designs now mentions too.
+
 # sced 0.24.1
 
 * New article, [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html): where sced follows reporting guidelines such as SCRIBE and recent recommendations for the analysis, where it departs from them and why, what is missing, and what you have to report yourself. The README, help pages, other articles, and the app link to it. It also discusses how much of visual analysis is quantitative analysis by hand.

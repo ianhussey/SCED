@@ -19,8 +19,8 @@ There is no extension of PRISMA for reviews of SCEDs that we know of. These cove
 |---|---|---|
 | [SCRIBE 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/) | Reports of SCEDs in the behavioural sciences | A consensus of experts, with a checklist of 26 items |
 | [Kratochwill et al. (2026)](https://doi.org/10.1016/j.jsp.2025.101528) | The analysis section, in more detail than SCRIBE | The views of three experts, and not a consensus, as they say themselves. Builds on SCRIBE and the standards of the American Psychological Association |
-| [CENT 2015](https://doi.org/10.1136/bmj.h1738) | Medical N-of-1 trials, in which a participant crosses over between treatments several times | An extension of CONSORT. sced can analyse designs such as ABAB, but does not model effects that carry over into the next phase |
-| [SPENT 2019](https://doi.org/10.1136/bmj.m122) | Protocols of N-of-1 trials | An extension of SPIRIT |
+| [CENT 2015](https://doi.org/10.1136/bmj.h1738) | Medical N-of-1 trials, in which a participant crosses over between treatments several times | An extension of CONSORT. **Not meant for other SCEDs**, as it says itself. See [below](#n-of-1-trials-in-medicine) |
+| [SPENT 2019](https://doi.org/10.1136/bmj.m122) | Protocols of medical N-of-1 trials | An extension of SPIRIT |
 
 The [What Works Clearinghouse (2022)](#references) is different: it rates the quality of finished studies, and is not a reporting guideline.
 
@@ -56,6 +56,27 @@ score = (b0 + u0) + (b1 + u1) * B + e
 ```
 
 `B` is 0 in phase A and 1 in phase B. `b0` is the mean baseline level and `b1` the mean change. `u0` and `u1` are how far a participant is from these means. They are normally distributed and not correlated with one another. `e` is the error, which is normally distributed with first order autocorrelation within each participant. `time = "linear"` adds `b2 * timepoint`, and `time = "calendar"` adds a separate level for each timepoint. `effect = "gradual"` adds a slope in phase B. In `code`, you find the model as it was fitted.
+
+## N-of-1 trials in medicine
+
+"N-of-1" has two meanings, as CENT points out. In the behavioural sciences, it can be any SCED. In medicine, it is a trial in which one person alternates several times between a treatment and a comparison, ideally in random order and blinded. CENT and SPENT are for the second kind, alone or in a series. They call it an ABAB design too, but **their A is the treatment and B the comparison. In sced, A is always the baseline or comparison.**
+
+sced can analyse a series of at least three such trials that compare two conditions, but it was not made for them. This is how it relates to what CENT and SPENT ask for beyond the table above:
+
+| Topic | Item | In sced |
+|---|---|---|
+| Results of each period, with a figure | CENT 17a.1 | `sced_plot()`, and `sced_changes()` for each change of phase |
+| Sequence completed, and periods analysed | CENT 13a.1, 16 | `sced_design()$phases` |
+| Correlation between a person's scores | CENT 12c, SPENT 20a | Modelled in `sced_multilevel()` |
+| Period effects, i.e., changes that time alone would cause | CENT 12c, SPENT 20a | `time` in `sced_multilevel()`, if they are the same for everyone |
+| How much people differ in the effect | CENT 12b, SPENT 20a | `variation`, and the prediction interval |
+| Numbers of participants, periods, and measurements in each period | SPENT 14 | `sced_power()`, with its `design` argument |
+| Missing data | SPENT 20c | Scores that are missing are left out, and `sced_design()` counts them. This assumes that they are not missing because of what they would have been |
+| **Carryover** of an effect into the next period | CENT 12c, SPENT 20a | **Not supported.** The model assumes that scores return to the baseline level at once |
+| Random order of the periods | CENT 8 | **Not supported.** `sced_assign_starts()` randomizes when phase B starts, and `sced_randomization_test()` is only for that |
+| The effect for one person, in a trial on their own | CENT 17a.2 | **Only without an adjustment for time or autocorrelation**, with `sced_analysis()` |
+
+If carryover is possible, plan a washout between periods and leave its scores out, or use a model that includes it.
 
 # What you have to report yourself
 
@@ -193,6 +214,8 @@ Parker, R. I., Vannest, K. J., & Davis, J. L. (2011). Effect size in single-case
 Porcino, A. J., et al. (2020). SPIRIT extension and elaboration for n-of-1 trials: SPENT 2019 checklist. *BMJ, 368*, m122. <https://doi.org/10.1136/bmj.m122>
 
 Pustejovsky, J. E. (2019). Procedural sensitivities of effect sizes for single-case designs with directly observed behavioral outcome measures. *Psychological Methods, 24*(2), 217-235. <https://doi.org/10.1037/met0000179>
+
+Shamseer, L., et al. (2015). CONSORT extension for reporting N-of-1 trials (CENT) 2015: Explanation and elaboration. *BMJ, 350*, h1793. <https://doi.org/10.1136/bmj.h1793>
 
 Tate, R. L., et al. (2016). The Single-Case Reporting Guideline In BEhavioural Interventions (SCRIBE) 2016 statement. <https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/>
 
