@@ -1,30 +1,32 @@
 Package: sced
-Title: Analysis and Meta-Analysis of Single Case Experimental Designs
-Version: 0.24.3
+Title: Planning and Analysis of Single Case Experimental Designs
+Version: 0.24.4
 Authors@R: c(
     person("Ian", "Hussey", email = "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559")),
     person("John", "Ruscio", role = c("ctb", "cph"), comment = "ruscios_A_boot() is adapted from his code"))
-Description: Plots and statistical tests for Single Case Experimental Designs
+Description: Plans, plots, and analyses Single Case Experimental Designs
     (SCEDs), in which each participant is measured repeatedly in different
     phases, e.g., before and after the start of an intervention. These are also
-    called single-case, single-subject, or N-of-1 designs. Analyses all
-    participants together with a multilevel model that can account for changes
-    over time, using the method of Kenward and Roger (1997)
-    <doi:10.2307/2533558>, and multiple baseline designs also with the
-    randomization test of Wampold and Worsham (1986). For each participant,
-    provides two effect sizes. These are Ruscio's (2008) A
-    <doi:10.1037/1082-989X.13.1.19>, also known as the Non-overlap of All Pairs
-    or the probability of superiority, with the confidence interval of Newcombe
-    (2006) <doi:10.1002/sim.2324>, and Hedges' g with a noncentral t confidence
-    interval. Estimates autocorrelation, and how each participant's effect size
-    depends on it. If a multilevel model cannot be used,
-    combines participants with the mean Ruscio's A, and with a random effects
-    meta-analysis of Hedges' g that uses the method of Knapp and Hartung (2003)
-    <doi:10.1002/sim.1482>. Approximates the power of this meta-analysis, based
-    on Valentine, Pigott, and Rothstein (2010) <doi:10.3102/1076998609346961>. A
-    difference between phases shows that scores changed, but not by itself that
-    the intervention caused the change.
+    called single-case, single-subject, or N-of-1 designs. Supports A-B
+    designs, multiple baseline designs, designs that withdraw the intervention,
+    such as ABAB, and follow-ups. Estimates the mean change across
+    participants, and each participant's change, with a multilevel model that
+    uses the method of Kenward and Roger (1997) <doi:10.2307/2533558>. The
+    model can account for changes over time, autocorrelation, and effects that
+    build up gradually. Multiple baseline designs can also be analysed with the
+    randomization test of Wampold and Worsham (1986). Effect sizes for each
+    participant are Ruscio's (2008) A <doi:10.1037/1082-989X.13.1.19>, also
+    known as the Non-overlap of All Pairs or the probability of superiority,
+    and Hedges' g, which can be combined in a meta-analysis if a multilevel
+    model cannot be used. Plots show each participant's scores over time, or
+    compare all participants in a modified Brinley plot, as described by
+    Blampied (2017) <doi:10.1016/j.beth.2016.09.002>. To plan a study,
+    simulates its power, and randomly assigns when participants start the
+    intervention. Also checks baselines for trends and drafts text for an
+    article. Includes a template for data entry, and a 'shiny' app for people
+    who do not write code. A difference between phases shows that scores
+    changed, but not by itself that the intervention caused the change.
 License: MIT + file LICENSE
 URL: https://github.com/ianhussey/sced, https://ianhussey.github.io/sced/
 BugReports: https://github.com/ianhussey/sced/issues

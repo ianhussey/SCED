@@ -212,6 +212,7 @@ run_qmd <- function(qmd, folder = tempdir()) {
 }
 
 test_that("the downloaded R code reproduces the results", {
+  skip_on_cran() # slow
   skip_if_not_installed("knitr")
   shiny::testServer(app, {
     session$setInputs(level = "model", spread = FALSE, stepped = TRUE, x_label = "Week", y_label = "A \"quoted\" label",
@@ -247,6 +248,7 @@ test_that("the app only says that data stays on the computer if it does", {
 })
 
 test_that("the change can be immediate or gradual, and looking at both is reported", {
+  skip_on_cran() # slow
   shiny::testServer(app, {
     session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
                       important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, screen = "data",
@@ -281,6 +283,7 @@ test_that("the change can be immediate or gradual, and looking at both is report
 })
 
 test_that("the app helps to write up the study", {
+  skip_on_cran() # slow
   shiny::testServer(app, {
     session$setInputs(level = "model", spread = FALSE, stepped = FALSE, x_label = "", y_label = "", improvement = "unset",
                       important = NA, labels = TRUE, scores = FALSE, baseline = FALSE, unadjusted = FALSE, screen = "results",
@@ -312,6 +315,7 @@ test_that("the app helps to write up the study", {
 })
 
 test_that("the app shows a follow-up", {
+  skip_on_cran() # slow
   study <- staggered()
   followup <- data.frame(Participant = rep(unique(study$Participant), each = 2), Timepoint = max(study$Timepoint) + 5:6,
                          Score = c(3, 4, 4, 6, 5, 5), Condition = "FU")
@@ -343,6 +347,7 @@ test_that("the app shows a follow-up", {
 })
 
 test_that("participants with a baseline trend can be left out in the app", {
+  skip_on_cran() # slow
   study <- as.data.frame(withr::with_seed(1, simulate_data(participants = 5, timepoints_a = 5:9, timepoints_b = 10:6)))
   first <- study$Participant == 1 & study$Condition == "A"
   study$Score[first] <- sort(study$Score[first])

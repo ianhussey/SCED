@@ -1,4 +1,5 @@
 test_that("the expected autocorrelation of deviations matches simulation", {
+  skip_on_cran() # slow
   set.seed(1)
   condition <- rep(c("A", "B"), c(4, 6))
   data <- simulate_data(4000, 4, 6, cohens_d = 0, autocorrelation = 0.4)

@@ -19,7 +19,8 @@
 #' participants and timepoints.
 #' @export
 #' @examples
-#' sced_assign_starts(participants = c("P01", "P02", "P03", "P04", "P05"), starts = c(6, 8, 10, 12, 14), seed = 20)
+#' sced_assign_starts(participants = c("P01", "P02", "P03", "P04", "P05"),
+#'                    starts = c(6, 8, 10, 12, 14), seed = 20)
 sced_assign_starts <- function(participants, starts, seed = NULL) {
 
   if (is.numeric(participants) && length(participants) == 1) {
