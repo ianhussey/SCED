@@ -36,7 +36,7 @@ sced_plot(abab, time = "linear")
 
 The blue lines are from the [multilevel model](#analyse-all-participants) below, which estimates one change for each participant and adjusts it for a linear trend over time. The shaded area is its 95% confidence interval.
 
-In an ABAB design, look at whether scores return to the baseline level each time that the intervention is withdrawn, whether they change again when it restarts, and whether the change is similar each time. If they do not return, the effect may last, or something else may have caused the change. See also [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
+Use the plot to check the data, and the estimates below to judge whether scores followed the intervention each time. See [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
 
 # Look at each change
 

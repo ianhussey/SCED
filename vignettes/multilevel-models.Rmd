@@ -174,8 +174,6 @@ gradual <- simulate_data(participants = 6, timepoints_a = starts - 1, timepoints
 sced_plot(gradual, level = "none")
 ```
 
-Scores that drift up during phase B, instead of jumping when it starts, are the sign to look for. See [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
-
 `effect = "gradual"` lets the change grow in a straight line during phase B, and estimates its mean over phase B:
 
 ```{r}

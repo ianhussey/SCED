@@ -104,9 +104,9 @@ The What Works Clearinghouse and most other standards want at least three opport
 
 ## Statistics come first, and visual analysis second
 
-Visual analysis is traditionally the main way to judge a SCED. Recent guidance keeps it in every analysis plan ([Wolfe & Ferron, 2026](https://doi.org/10.1007/s40614-026-00522-3)), with statistics as a complement (Kratochwill et al., 2026). sced leads with the estimates of a multilevel model, and uses plots to check and describe the data.
+Visual analysis is traditionally the main way to judge a SCED. Recent guidance keeps it in every analysis plan ([Wolfe & Ferron, 2026](https://doi.org/10.1007/s40614-026-00522-3)), with statistics as a complement (Kratochwill et al., 2026). sced leads with the estimates of a multilevel model, and uses plots to show the data and to check them.
 
-**Why:** an estimate with an interval says how large a change was and how uncertain it is, and others can reproduce it. But this is a matter of emphasis: `sced_plot()` draws every score, and you should look at it, because plots show what a model may miss, such as a delayed effect. If a guideline or journal requires a visual analysis, describe level, trend, variability, overlap, and how soon scores changed, and who judged this. The worked example explains [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots), but the package has no formal protocol for visual analysis.
+**Why:** an estimate with an interval says how large a change was and how uncertain it is, and others can reproduce it. If a guideline or journal asks for level, trend, variability, overlap, or how soon scores changed, report the metric for each and not a judgement by eye. The worked example [lists them](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots). `sced_plot()` draws every score, so that readers can see what the numbers describe, and to find errors in the data and patterns that nobody planned for. sced has no protocol for a formal visual analysis with several raters.
 
 ### Much of visual analysis is quantitative analysis by hand
 
@@ -185,7 +185,6 @@ Kratochwill et al. treat Bayesian and frequentist models alike, and Bayesian mod
 # What is missing
 
 - **Counts and percentages.** Generalized multilevel models are recommended for these ([Li et al., 2025](https://doi.org/10.1037/met0000607); [Van den Noortgate & Onghena, 2024](https://doi.org/10.5334/pb.1307)). `sced_multilevel()` assumes normally distributed errors. Its residual standard deviation, and so its standardized changes, are not valid for counts ([Li & Luo, 2025](https://doi.org/10.1080/00273171.2025.2561945)). Consider another package, especially if events are rare or scores are close to 0% or 100%.
-- **A formal protocol for visual analysis**, with criteria and several raters.
 - **Comparing models side by side.** You can fit several models and report them all, but no function puts them in one table. The app does list every model that you looked at.
 - **Calendar dates.** `Timepoint` counts measurements and assumes that they are evenly spaced.
 - **Some designs.** Alternating treatments, changing criterion, and ABAC designs are not supported. Trials with a control arm need [other code](https://ianhussey.github.io/sced/articles/estimating-efficacy.html), because no function of sced compares arms.

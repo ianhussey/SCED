@@ -67,25 +67,22 @@ Do not count how many participants' intervals exclude zero change to judge wheth
 \code{effect} from \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }
 
-\section{What to look for in the scores}{
+\section{What to use the plot for}{
 
-The model summarizes the scores, so also look at the scores themselves:
+\strong{Answer questions about the data with estimates, and not by eye.} The plot shows what the numbers describe. For the
+usual questions of visual analysis, use these:
 \itemize{
-\item \strong{Level:} are the scores in phase B mostly higher or lower than in phase A?
-\item \strong{Trend:} were scores already changing in phase A, in the same direction as afterwards? Then the change may be a
-continuation. \code{show_trend = TRUE} draws the trend of each phase.
-\item \strong{How soon scores change:} if they drift during phase B instead of jumping when it starts, the effect may have built
-up gradually. If time is in the model, the default then underestimates it. See \code{effect} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
-\item \strong{When scores change:} with staggered starts, do scores change when each participant's own phase B starts, or at the
-same time for everyone? The latter suggests a shared cause other than the intervention.
-\item \strong{Variability and overlap:} how much do the scores of the two phases overlap, and does the spread differ between them?
-\item \strong{Unusual scores:} check single extreme scores for errors in the data. Do not remove a score only because it is
-extreme.
+\item \strong{Change in level:} \code{effect} and \code{participants} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
+\item \strong{Trend in phase A:} \code{\link[=sced_baseline_trend]{sced_baseline_trend()}}, and \code{trend_A} in \code{\link[=sced_analysis]{sced_analysis()}}.
+\item \strong{Changes that everyone shares over time:} \code{time} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
+\item \strong{A change that builds up:} \code{slope} in \code{\link[=sced_multilevel]{sced_multilevel()}}, with \code{effect = "gradual"}.
+\item \strong{Overlap between phases:} \code{ruscios_A} in \code{\link[=sced_analysis]{sced_analysis()}}.
+\item \strong{Variability:} \code{sd_error} in \code{\link[=sced_variation]{sced_variation()}}, and \code{deviation_A} and \code{deviation_B} in \code{\link[=sced_analysis]{sced_analysis()}}.
 }
 
-Short phases often show patterns by chance. Use the plot to notice problems and to describe the data, and not to choose
-a model or to replace the estimate and its interval. If the plot suggests another model than the one you planned, report both.
-\href{https://ianhussey.github.io/sced/articles/sced.html#read-the-plots}{Read the plots} has an example.
+Use the plot to find what no metric was planned for, such as errors in the data, unusual scores, and unexpected
+patterns. Do not remove a score only because it is extreme. If you notice something that matters, quantify it, and
+report that you did so after seeing the data. See \href{https://ianhussey.github.io/sced/articles/sced.html#read-the-plots}{Read the plots}.
 }
 
 \examples{

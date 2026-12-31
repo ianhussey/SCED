@@ -135,34 +135,27 @@ Four of the six participants' scores rose a little during the baseline, but one 
 
 # Read the plots
 
-The estimates and their intervals say how large the changes were. The plots help you to judge whether the model makes sense. In `sced_plot()`, look at the scores themselves, and not only at the blue lines:
+**Answer questions about the data with estimates, and not by eye.** The plots show the data and the model's results, so that you and your readers can see what the numbers describe. People who judge plots by eye often disagree, and cannot say how uncertain their judgement is. [Much of visual analysis is quantitative analysis by hand](https://ianhussey.github.io/sced/articles/guidelines.html#much-of-visual-analysis-is-quantitative-analysis-by-hand), and each of its usual questions has a metric:
 
-- **Level.** Are the scores in phase B mostly higher or lower than in phase A?
-- **Trend.** Were scores already changing in phase A, in the same direction as afterwards? Then the change may be a continuation. `show_trend = TRUE` draws the trend of each phase.
-- **How soon scores change.** Do they jump when phase B starts, or drift during it?
-- **When scores change.** With staggered starts, do scores change when each participant's own phase B starts, or at the same time for everyone? The latter suggests a shared cause other than the intervention.
-- **Variability and overlap.** How much do the scores of the two phases overlap, and does the spread differ between them?
-- **Unusual scores.** Check single extreme scores for errors in the data. Do not remove a score only because it is extreme.
+| Question | Metric |
+|---|---|
+| Did the level of the scores change? | `effect` in `sced_multilevel()`, and `participants` for each person |
+| Were scores already changing in phase A? | `sced_baseline_trend()`, and `trend_A` with its interval in `sced_analysis()` |
+| Did scores change for everyone at the same time, whatever the phase? | `time` in `sced_multilevel()` adjusts for this |
+| Did the change build up during phase B? | `slope` in `sced_multilevel()` with `effect = "gradual"` |
+| How much do the scores of the two phases overlap? | `ruscios_A` in `sced_analysis()` |
+| How much do one person's scores vary? | `sd_error` in `sced_variation()`, and `deviation_A` and `deviation_B` in `sced_analysis()` |
+| Did people change by different amounts? | `sd_change` in `sced_variation()`, and the prediction interval in `effect` |
 
-In these simulated data, the effect builds up over 10 timepoints. Scores rise during phase B instead of jumping at its start:
+Choose the options of the model before you see the results or the plots. In short phases, metrics such as the baseline trend are imprecise. Looking at the plot does not solve this, because it shows the same few scores.
 
-```{r fig.height=4, fig.width=6, fig.alt="Three participants whose scores are flat in phase A and rise steadily during the first part of phase B."}
-set.seed(7)
-gradual <- simulate_data(participants = 3, timepoints_a = c(6, 9, 12), timepoints_b = c(18, 15, 12),
-                         cohens_d = 4, buildup = 10)
-sced_plot(gradual, level = "none")
-```
+**Use the plots for what no metric was planned for**, and to check that the numbers make sense:
 
-If time is in the model, the default (`effect = "immediate"`) would underestimate this change, because it assumes that the full effect starts at once. See [Effects that build up](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up).
+- **Errors in the data**, such as a score that is impossible, or a phase that starts at the wrong timepoint.
+- **Unusual scores.** Find out what happened. Do not remove a score only because it is extreme.
+- **Unexpected patterns**, such as scores that all reach the end of the scale.
 
-In `sced_plot_brinley()`, look at:
-
-- **The diamond and its interval.** How large is the mean change, and how precisely is it known? If the interval crosses the diagonal, no change on average is compatible with the data. This does not show that there was no change.
-- **The spread of the points.** If they are about equally far from the diagonal, people changed by similar amounts. Some of the spread is always chance, so compare it with the grey lines.
-- **Differences along the diagonal.** People with extreme scores in phase A often change more. Regression to the mean alone can cause this.
-- **Single points far from the others.** Look at these participants in `sced_plot()`.
-
-**Short phases often show patterns by chance.** Use the plots to notice problems and to describe the data, and not to choose a model or to replace the estimates. If a plot suggests another model than the one you planned, report both. No pattern in an A-B design can show that the intervention caused the change.
+If you notice something that matters, quantify it, and report that you did so after seeing the data. Report the analysis that you planned as well. No pattern in an A-B design can show that the intervention caused the change.
 
 # Add a follow-up
 

@@ -1,6 +1,6 @@
 # sced 0.24.3
 
-* The documentation now explains [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots): what to look for in the scores, such as trends in the baseline, effects that build up gradually, and unusual scores. It is in the worked example, `?sced_plot`, `?sced_plot_brinley`, the README, and below both plots in the app.
+* The documentation now explains [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots): which metric answers each of the usual questions of visual analysis, such as whether scores were already changing in the baseline, and what the plots themselves are for. It is in the worked example, `?sced_plot`, `?sced_plot_brinley`, the README, and below both plots in the app.
 
 # sced 0.24.2
 

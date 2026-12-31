@@ -23,23 +23,20 @@
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 #' `effect` from [sced_multilevel()].
 #'
-#' @section What to look for in the scores:
-#' The model summarizes the scores, so also look at the scores themselves:
+#' @section What to use the plot for:
+#' **Answer questions about the data with estimates, and not by eye.** The plot shows what the numbers describe. For the
+#' usual questions of visual analysis, use these:
 #'
-#' - **Level:** are the scores in phase B mostly higher or lower than in phase A?
-#' - **Trend:** were scores already changing in phase A, in the same direction as afterwards? Then the change may be a
-#' continuation. `show_trend = TRUE` draws the trend of each phase.
-#' - **How soon scores change:** if they drift during phase B instead of jumping when it starts, the effect may have built
-#' up gradually. If time is in the model, the default then underestimates it. See `effect` in [sced_multilevel()].
-#' - **When scores change:** with staggered starts, do scores change when each participant's own phase B starts, or at the
-#' same time for everyone? The latter suggests a shared cause other than the intervention.
-#' - **Variability and overlap:** how much do the scores of the two phases overlap, and does the spread differ between them?
-#' - **Unusual scores:** check single extreme scores for errors in the data. Do not remove a score only because it is
-#' extreme.
+#' - **Change in level:** `effect` and `participants` in [sced_multilevel()].
+#' - **Trend in phase A:** [sced_baseline_trend()], and `trend_A` in [sced_analysis()].
+#' - **Changes that everyone shares over time:** `time` in [sced_multilevel()].
+#' - **A change that builds up:** `slope` in [sced_multilevel()], with `effect = "gradual"`.
+#' - **Overlap between phases:** `ruscios_A` in [sced_analysis()].
+#' - **Variability:** `sd_error` in [sced_variation()], and `deviation_A` and `deviation_B` in [sced_analysis()].
 #'
-#' Short phases often show patterns by chance. Use the plot to notice problems and to describe the data, and not to choose
-#' a model or to replace the estimate and its interval. If the plot suggests another model than the one you planned, report both.
-#' [Read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots) has an example.
+#' Use the plot to find what no metric was planned for, such as errors in the data, unusual scores, and unexpected
+#' patterns. Do not remove a score only because it is extreme. If you notice something that matters, quantify it, and
+#' report that you did so after seeing the data. See [Read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots).
 #'
 #' @inheritParams sced_analysis
 #' @param show_MAD_interval If `TRUE`, shade the interval of one median absolute deviation either side of each phase's median. This draws medians instead of the multilevel model.
