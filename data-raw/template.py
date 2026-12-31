@@ -29,8 +29,8 @@ add_header(data)
 number = DataValidation(type="decimal", operator="between", formula1="-1E+100", formula2="1E+100", allow_blank=True,
                         showErrorMessage=True, errorTitle="Not a number", error="Enter a number.")
 number.add(f"B2:C{last_row}")
-condition = DataValidation(type="list", formula1='"A,B"', allow_blank=True, showErrorMessage=True,
-                           errorTitle="Not a condition", error="Enter A (before the intervention) or B (after it).")
+condition = DataValidation(type="list", formula1='"A,B,FU"', allow_blank=True, showErrorMessage=True,
+                           errorTitle="Not a condition", error="Enter A (before the intervention), B (after it), or FU (follow-up).")
 condition.add(f"D2:D{last_row}")
 data.add_data_validation(number)
 data.add_data_validation(condition)
@@ -53,7 +53,7 @@ lines = [
     ("Participant: a name or number that identifies the participant. Repeat it in every one of their rows. Do not use real names.", False),
     ("Timepoint: a number that gives the order of the measurements, such as 1, 2, 3, or the number of days since the study began.", False),
     ("Score: the outcome, as a number.", False),
-    ("Condition: A for measurements before the intervention, and B for those after it started.", False),
+    ("Condition: A for measurements before the intervention, and B for those after it started. If you measured participants again later, use FU for this follow-up.", False),
     ("", False),
     ("Good to know", True),
     ("If a measurement is missing, leave its Score empty. Do not use a number such as 99 or -1 for missing scores, as it would be analysed as a real score.", False),

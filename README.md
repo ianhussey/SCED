@@ -96,6 +96,8 @@ The two standardized estimates are the same here because these simulated partici
 
 Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21]. If your participants were randomly assigned to their starts, also use `sced_randomization_test()`.
 
+**If you measured participants again later**, label those scores `FU`, and use `sced_followup()`. They are drawn by `sced_plot()`, and left out of the main analysis.
+
 **To write up the study**, start from the text in `multilevel$report`. `sced_design()` makes a table of the phases, and `sced_plot_residuals()` checks the model. See the [worked example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model).
 
 The same numbers as in the plots, for each participant, and their change divided by the SD within participants:
@@ -177,7 +179,7 @@ Most analyses need only `sced_plot()`, `sced_plot_brinley()`, `sced_analysis()`,
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.21.0). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.22.0). https://github.com/ianhussey/sced
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

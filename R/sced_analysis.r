@@ -39,7 +39,7 @@
 #' the effect did not wear off, this is counted as variation within condition A, and makes Hedges' g smaller.
 #' Use [sced_changes()] to see what happened at each change of phase, which is what these designs are for.
 #'
-#' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
+#' @param data A data frame with one row per participant per timepoint, and the columns `Participant`, `Timepoint` (numeric), `Score` (numeric; your dependent variable), and `Condition` ("A" or "B", also if there are several phases of each, or "FU" for scores from a follow-up, which only [sced_followup()], [sced_plot()], and [sced_design()] use). Other columns are ignored. Rows with missing values in these columns are removed. See [simulated_data] for an example.
 #' @param n_boots Number of bootstrapped resamples. Only used if `interval = "bootstrap"`.
 #' @param invert_effect_sizes Deprecated. Use `improvement = "lower"` instead of `TRUE`.
 #' @param adjust_probability_ceiling Deprecated, and has no effect.

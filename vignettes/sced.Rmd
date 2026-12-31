@@ -133,6 +133,34 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 
 Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = FALSE` and `show_prediction_interval = FALSE` for a simpler plot, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
 
+# Add a follow-up
+
+If you measured participants again some time after phase B, write `FU` as the `Condition` of these scores. The multilevel model above does not use them, so its results stay the same, but `sced_plot()` draws them. These are simulated scores from 10 to 12 timepoints after the end of phase B:
+
+```{r fig.height=8, fig.width=7, fig.alt="The same plot of six participants' scores, with three more scores for each at the right, labelled FU"}
+set.seed(1)
+followup <- data.frame(Participant = rep(unique(simulated_data$Participant), each = 3),
+                       Timepoint = max(simulated_data$Timepoint) + 10:12,
+                       Score = rnorm(18, mean = 1),
+                       Condition = "FU")
+columns <- c("Participant", "Timepoint", "Score", "Condition")
+with_followup <- rbind(simulated_data[columns], followup)
+
+sced_plot(with_followup, model = multilevel, stepped_phase_change = TRUE)
+```
+
+`sced_followup()` estimates the mean change from the baseline to the follow-up:
+
+```{r}
+sced_followup(with_followup)$effect |>
+  round_df(2) |>
+  knitr::kable(row.names = FALSE)
+```
+
+**This change is not adjusted for time**, because everyone's follow-up comes last. Natural recovery is counted as part of it. `time = "linear"` adjusts for a straight trend, but only by assuming that it continued until the follow-up. Decide before you look at the results.
+
+Reporting guidelines recommend reporting a follow-up ([Kratochwill et al., 2026](https://doi.org/10.1016/j.jsp.2025.101528)), but we know of none that says how to analyse it. `?sced_followup` explains the choice.
+
 # Check the model
 
 Scores should vary around the model's expectations in the same way everywhere. This plots the differences between the two:

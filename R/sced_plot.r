@@ -2,7 +2,8 @@
 #'
 #' Each panel is a participant, labelled on the right. Participants are ordered by the timepoint at which phase B first
 #' starts. Points and the line through them are scores, and vertical dotted lines mark the changes of phase. If any
-#' participant has more than two phases, as in an ABAB design, each phase is labelled with its condition.
+#' participant has more than two phases, as in an ABAB design, or a follow-up (`"FU"`), each phase is labelled with its
+#' condition. The multilevel model does not include the follow-up. See [sced_followup()].
 #'
 #' The blue lines are the participant's means in each phase. By default, they come from the same multilevel model as in
 #' [sced_multilevel()] and [sced_plot_brinley()], so all three show the same results. The caption says which method is
@@ -67,7 +68,9 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
     stop("`time` and `model` can only be used with `level = \"multilevel\"`.", call. = FALSE)
   }
 
-  data <- check_sced_data(data)
+  all_data <- check_sced_data(data, followup = TRUE)
+  # the follow-up is drawn, but is not part of the model
+  data <- all_data[all_data$Condition != "FU", ]
   if (!is.null(model)) {
     given <- given_model(model, if (!time_missing) time)
     model <- given$model
@@ -84,7 +87,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
     }
   }
 
-  plot_data <- data |>
+  plot_data <- all_data |>
     dplyr::group_by(Participant) |>
     dplyr::mutate(intervention_point = min(Timepoint[Condition == "B"])) |>
     dplyr::group_by(Participant, Phase) |>
@@ -127,7 +130,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
   }
 
   levels <- switch(level,
-                   multilevel = model_levels(plot_data, model, time),
+                   multilevel = model_levels(plot_data[plot_data$Condition != "FU", ], model, time),
                    mean = mean_levels(plot_data))
   if (level == "multilevel") {
     in_b <- levels[levels$Condition == "B", ]
@@ -140,7 +143,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
 
   if (show_trend) {
     plot <- plot +
-      ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black", linewidth = 0.5)
+      ggplot2::geom_smooth(data = plot_data[plot_data$Condition != "FU", ], method = "lm", formula = y ~ x, se = FALSE, colour = "black", linewidth = 0.5)
   }
   if (level == "median") {
     plot <- plot + ggplot2::geom_line(ggplot2::aes(y = median_score), linetype = "dashed")
@@ -164,6 +167,10 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
                     if (show_MAD_interval) "\nShaded: one median absolute deviation either side"))
   if (show_trend) {
     caption <- paste(c(caption, "Straight solid lines: linear trend within each phase"), collapse = "\n")
+  }
+
+  if (level == "multilevel" && any(plot_data$Condition == "FU")) {
+    caption <- paste0(caption, "\nFU: follow-up, which is not part of the model")
   }
 
   plot +

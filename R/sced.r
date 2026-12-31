@@ -21,5 +21,5 @@ globalVariables(c(
   "Phase", "change", "n_before", "n_after", "yi", "vi", "median_score", "phase_mad", "intervention_point",
   "first", "last", "start", "end", "lwr", "upr", "reference",
   "condition_change", "score_A", "score_B", "mad_A", "mad_B", "interval_method",
-  "change_lwr", "change_upr", "p", "scores", "measured", "x", "residual"
+  "change_lwr", "change_upr", "p", "scores", "measured", "next_phase", "x", "residual"
 ))

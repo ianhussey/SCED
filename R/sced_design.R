@@ -17,9 +17,9 @@
 #' [simulated_data]. Rows with a missing `Score` count as timepoints without a score.
 #' @return A list with the following elements.
 #' \describe{
-#'   \item{phases}{Data frame with one row per phase of each participant: `Phase` (e.g., A1), its `first` and `last` timepoint with a score, the number of `scores`, and the number of timepoints `without_score`. The latter are whole numbers of `Timepoint` that have no score between the start of the phase and the start of the next phase. If you numbered timepoints in another way, e.g., by day, they are not necessarily missing. `NA` if timepoints are not whole numbers.}
+#'   \item{phases}{Data frame with one row per phase of each participant: `Phase` (e.g., A1), its `first` and `last` timepoint with a score, the number of `scores`, and the number of timepoints `without_score`. The latter are whole numbers of `Timepoint` that have no score between the start of the phase and the start of the next phase. If you numbered timepoints in another way, e.g., by day, they are not necessarily missing. `NA` if timepoints are not whole numbers, and for a follow-up (`"FU"`). The time between phase B and a follow-up does not count.}
 #'   \item{starts}{Data frame with one row per participant, in the order of their starts: the timepoint at which phase B first `start`s, the number of `baseline_scores` before it, and the `lag` in timepoints since the previous different start.}
-#'   \item{summary}{Data frame with one row: the number of `participants` and `scores`, the number of `different_starts`, the fewest scores in any first baseline (`shortest_baseline`) and in any later phase (`shortest_later_phase`), and `without_score`, in total.}
+#'   \item{summary}{Data frame with one row: the number of `participants` and `scores`, the number of `different_starts`, the fewest scores in any first baseline (`shortest_baseline`) and in any later phase (`shortest_later_phase`), `without_score`, in total, and the number of `participants_with_followup`. `scores` includes the follow-up, and `shortest_later_phase` does not.}
 #' }
 #' @references
 #' Kratochwill, T. R., Ferron, J. M., & Levin, J. R. (2026). *Journal of School Psychology, 115*, 101528.
@@ -36,7 +36,7 @@
 #' design$summary
 sced_design <- function(data) {
 
-  data <- suppressMessages(check_sced_data(data))
+  data <- suppressMessages(check_sced_data(data, followup = TRUE))
   whole <- all(data$Timepoint == round(data$Timepoint))
 
   phases <- data |>
@@ -45,10 +45,12 @@ sced_design <- function(data) {
                      measured = dplyr::n_distinct(Timepoint), .groups = "drop") |>
     dplyr::arrange(Participant, first) |>
     dplyr::group_by(Participant) |>
-    dplyr::mutate(without_score = as.integer(if (whole) dplyr::coalesce(dplyr::lead(first), last + 1) - first - measured
-                                             else NA)) |>
+    dplyr::mutate(next_phase = ifelse(dplyr::lead(Condition, default = "FU") == "FU", last + 1, dplyr::lead(first)),
+                  without_score = as.integer(if (whole) next_phase - first - measured else NA),
+                  # a follow-up starts when it was planned to, so the time until then and within it is not missing
+                  without_score = ifelse(Condition == "FU", NA, without_score)) |>
     dplyr::ungroup() |>
-    dplyr::select(-measured) |>
+    dplyr::select(-measured, -next_phase) |>
     as.data.frame()
 
   first_b <- phases[phases$Phase == "B1", ]
@@ -64,6 +66,7 @@ sced_design <- function(data) {
        summary = data.frame(participants = nrow(starts), scores = sum(phases$scores),
                             different_starts = length(different),
                             shortest_baseline = min(first_a$scores),
-                            shortest_later_phase = min(phases$scores[phases$Phase != "A1"]),
-                            without_score = sum(phases$without_score)))
+                            shortest_later_phase = min(phases$scores[!phases$Phase %in% c("A1", "FU")]),
+                            without_score = sum(phases$without_score[phases$Phase != "FU"]),
+                            participants_with_followup = sum(phases$Phase == "FU")))
 }

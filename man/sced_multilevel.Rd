@@ -13,7 +13,7 @@ sced_multilevel(
 )
 }
 \arguments{
-\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} (must contain only "A" and "B", also if there are several phases of each). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
+\item{data}{A data frame with one row per participant per timepoint, and the columns \code{Participant}, \code{Timepoint} (numeric), \code{Score} (numeric; your dependent variable), and \code{Condition} ("A" or "B", also if there are several phases of each, or "FU" for scores from a follow-up, which only \code{\link[=sced_followup]{sced_followup()}}, \code{\link[=sced_plot]{sced_plot()}}, and \code{\link[=sced_design]{sced_design()}} use). Other columns are ignored. Rows with missing values in these columns are removed. See \link{simulated_data} for an example.}
 
 \item{time}{\code{"none"} models only the change between phases. \code{"linear"} adds a straight trend over \code{Timepoint},
 shared by all participants. \code{"calendar"} adds a separate shared level for every timepoint, so that the effect is
@@ -93,6 +93,11 @@ condition B. It assumes that this is the same each time that the intervention is
 the baseline level each time that it is withdrawn. Check this with \code{\link[=sced_plot]{sced_plot()}} and \code{\link[=sced_changes]{sced_changes()}}. Withdrawing
 the intervention makes it easier to tell its effect from that of time, also if all participants change phase at the
 same timepoints, but the intervention is still introduced later than the baseline, so include time in the model here too.
+}
+
+\section{Follow-up}{
+
+Scores with the condition \code{"FU"} are not part of the model, so they do not change its results. Use \code{\link[=sced_followup]{sced_followup()}} for them.
 }
 
 \section{The prediction interval}{

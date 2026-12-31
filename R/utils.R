@@ -4,7 +4,8 @@
 # four relevant columns with incomplete rows removed, Condition as a character
 # vector, and rows sorted by timepoint within participant. Also adds the column
 # Phase, which numbers the phases of each condition, e.g., A1, B1, A2, B2.
-check_sced_data <- function(data, call = "sced_analysis") {
+# Follow-up scores have Condition and Phase "FU". They are left out, unless `followup` is TRUE.
+check_sced_data <- function(data, followup = FALSE) {
 
   if (!is.data.frame(data)) {
     stop("`data` must be a data frame.", call. = FALSE)
@@ -27,7 +28,7 @@ check_sced_data <- function(data, call = "sced_analysis") {
   data <- data |>
     dplyr::ungroup() |>
     dplyr::select(dplyr::all_of(required)) |>
-    dplyr::mutate(Condition = as.character(Condition))
+    dplyr::mutate(Condition = recode_followup(as.character(Condition)))
 
   n_incomplete <- sum(!stats::complete.cases(data))
   if (n_incomplete > 0) {
@@ -35,9 +36,9 @@ check_sced_data <- function(data, call = "sced_analysis") {
     data <- tidyr::drop_na(data)
   }
 
-  unknown_conditions <- setdiff(unique(data$Condition), c("A", "B"))
+  unknown_conditions <- setdiff(unique(data$Condition), c("A", "B", "FU"))
   if (length(unknown_conditions) > 0) {
-    stop("`Condition` must contain only \"A\" and \"B\". Also found: ",
+    stop("`Condition` must contain only \"A\" and \"B\", and \"FU\" for a follow-up. Also found: ",
          paste(unknown_conditions, collapse = ", "), ". ",
          "If participants had several phases of each, as in an ABAB design, still use only \"A\" and \"B\". ",
          "The phases are numbered for you.", call. = FALSE)
@@ -46,15 +47,26 @@ check_sced_data <- function(data, call = "sced_analysis") {
   data <- data |>
     dplyr::arrange(Participant, Timepoint) |>
     dplyr::group_by(Participant) |>
-    dplyr::mutate(Phase = number_phases(Condition)) |>
+    dplyr::mutate(Phase = number_phases(Condition),
+                  not_last = Condition == "FU" & rev(cumsum(rev(Condition != "FU"))) > 0) |>
     dplyr::ungroup()
+
+  if (any(data$not_last)) {
+    stop("The follow-up (\"FU\") must come after all of a participant's scores in phases A and B. Check participant(s): ",
+         paste(unique(data$Participant[data$not_last]), collapse = ", "), ".", call. = FALSE)
+  }
+  data$not_last <- NULL
+  if (!followup && any(data$Condition == "FU")) {
+    message(sum(data$Condition == "FU"), " follow-up score(s) are not part of this analysis. Use sced_followup() for them.")
+    data <- data[data$Condition != "FU", ]
+  }
 
   phases <- data |>
     dplyr::group_by(Participant) |>
     dplyr::summarize(both = all(c("A", "B") %in% Condition),
                      starts_with_b = Condition[1] == "B",
                      # a phase this short suggests an error in the data, or a design that alternates quickly
-                     single = dplyr::n_distinct(Phase) > 2 && min(table(Phase)) == 1,
+                     single = dplyr::n_distinct(Phase[Condition != "FU"]) > 2 && min(table(Phase[Condition != "FU"])) == 1,
                      duplicated = any(duplicated(Timepoint)),
                      .groups = "drop")
 
@@ -83,10 +95,17 @@ check_sced_data <- function(data, call = "sced_analysis") {
 }
 
 
-# Names of the phases, e.g., A1, B1, A2, B2, from the condition at each consecutive timepoint
+# "FU" for the usual ways to write that a score is from the follow-up
+recode_followup <- function(condition) {
+  ifelse(grepl("^\\s*(fu|follow[ _-]?up)\\s*$", condition, ignore.case = TRUE), "FU", condition)
+}
+
+
+# Names of the phases, e.g., A1, B1, A2, B2, from the condition at each consecutive timepoint. The follow-up has no number.
 number_phases <- function(condition) {
   runs <- rle(condition)
-  runs$values <- paste0(runs$values, stats::ave(seq_along(runs$values), runs$values, FUN = seq_along))
+  runs$values <- ifelse(runs$values == "FU", "FU",
+                        paste0(runs$values, stats::ave(seq_along(runs$values), runs$values, FUN = seq_along)))
   inverse.rle(runs)
 }
 

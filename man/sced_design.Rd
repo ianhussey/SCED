@@ -13,9 +13,9 @@ sced_design(data)
 \value{
 A list with the following elements.
 \describe{
-\item{phases}{Data frame with one row per phase of each participant: \code{Phase} (e.g., A1), its \code{first} and \code{last} timepoint with a score, the number of \code{scores}, and the number of timepoints \code{without_score}. The latter are whole numbers of \code{Timepoint} that have no score between the start of the phase and the start of the next phase. If you numbered timepoints in another way, e.g., by day, they are not necessarily missing. \code{NA} if timepoints are not whole numbers.}
+\item{phases}{Data frame with one row per phase of each participant: \code{Phase} (e.g., A1), its \code{first} and \code{last} timepoint with a score, the number of \code{scores}, and the number of timepoints \code{without_score}. The latter are whole numbers of \code{Timepoint} that have no score between the start of the phase and the start of the next phase. If you numbered timepoints in another way, e.g., by day, they are not necessarily missing. \code{NA} if timepoints are not whole numbers, and for a follow-up (\code{"FU"}). The time between phase B and a follow-up does not count.}
 \item{starts}{Data frame with one row per participant, in the order of their starts: the timepoint at which phase B first \code{start}s, the number of \code{baseline_scores} before it, and the \code{lag} in timepoints since the previous different start.}
-\item{summary}{Data frame with one row: the number of \code{participants} and \code{scores}, the number of \code{different_starts}, the fewest scores in any first baseline (\code{shortest_baseline}) and in any later phase (\code{shortest_later_phase}), and \code{without_score}, in total.}
+\item{summary}{Data frame with one row: the number of \code{participants} and \code{scores}, the number of \code{different_starts}, the fewest scores in any first baseline (\code{shortest_baseline}) and in any later phase (\code{shortest_later_phase}), \code{without_score}, in total, and the number of \code{participants_with_followup}. \code{scores} includes the follow-up, and \code{shortest_later_phase} does not.}
 }
 }
 \description{
