@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,19 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.19.0" id="sced-0190">sced 0.19.0<a class="anchor" aria-label="anchor" href="#sced-0190"></a></h2>
+<p>Effects that build up gradually can now be analysed. Results are unchanged unless you use the new options.</p>
+<ul><li>
+<strong><code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> underestimates effects that build up gradually if time is in the model</strong>, because it assumes that they start at once. In simulations of an effect that grew over 10 timepoints, with a true mean change of 0.78 SD, it estimated 0.19-0.21. The documentation now says so. If you used it for an intervention whose effect may be gradual, consider the new option.</li>
+<li>The new argument <code>effect = "gradual"</code> lets the change grow during phase B, and estimates its mean over phase B. In the same simulations, it estimated 0.81-0.82, and its 95% intervals contained the true change in 97% of studies. It is less precise, so <code>"immediate"</code> is still the default. The growth per timepoint is returned as <code>slope</code>.</li>
+<li>The article now has a section on <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html#choose-the-model-in-advance">choosing the model in advance</a>, with simulations of what happens if people fit both models and pick one.</li>
+<li>
+<code><a href="../reference/sced_plot.html">sced_plot()</a></code> and <code><a href="../reference/sced_plot_brinley.html">sced_plot_brinley()</a></code> draw such a model if you give it to them as <code>model</code>.</li>
+<li>
+<code><a href="../reference/simulate_data.html">simulate_data()</a></code> and <code><a href="../reference/sced_power.html">sced_power()</a></code> have a new argument, <code>buildup</code>, to simulate gradual effects. <code><a href="../reference/sced_power.html">sced_power()</a></code> also has <code>effect</code>, to choose the model.</li>
+<li>See <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up">Effects that build up</a> for an example and the simulations.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.18.2" id="sced-0182">sced 0.18.2<a class="anchor" aria-label="anchor" href="#sced-0182"></a></h2>
 <ul><li>The app now calls the modified Brinley plot by its name, says how to read it, and refers to Blampied (2017) and Manolov and Tanious (2022). These references are also in the help page, README, <code><a href="../articles/sced.html">vignette("sced")</a></code>, and downloaded R code.</li>

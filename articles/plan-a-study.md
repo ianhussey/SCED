@@ -137,7 +137,12 @@ as in those with 20. Each number is based on 400 simulated studies.
   in different directions, and only the average was zero.
 
 The simulated trend is a straight line and the effect starts at once, so
-real studies are likely to have less power. The code is in the
+real studies are likely to have less power. **If you expect the effect
+to build up gradually, power can be far lower.** Set `buildup` to the
+number of timepoints that it needs, and `effect = "gradual"` to analyse
+it with a [model that allows for
+this](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up).
+The code is in the
 [repository](https://github.com/ianhussey/sced/blob/master/simulations/planning.R).
 
 ## Assign participants to starts
@@ -173,8 +178,8 @@ small *p* value. There is a warning if it could not go below .05.
 
 ## Before you start
 
-- **Write down your analysis**, including the `time` option and the
-  test’s direction, and preregister it.
+- **Write down your analysis**, including the `time` and `effect`
+  options and the test’s direction, and preregister it.
 - **Keep to the assigned starts.** If one changes, report it.
 - **Get the data template** with
   [`sced_template()`](https://ianhussey.github.io/sced/reference/sced_template.md).

@@ -11,7 +11,7 @@ would have been found if participants had been assigned to those starts differen
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,6 +126,8 @@ autocorrelation affect every assignment, so they do not produce false positives.
 <p><strong>The test is only valid if participants were randomly assigned to starts.</strong> It is not valid if, e.g., each participant
 started once their baseline looked stable, or once a therapist became available. It cannot be used if all participants
 started at the same timepoint. It does not rule out other reactions to starting an intervention, such as expectations.</p>
+<p>It compares phase means, so it has little power if the effect builds up gradually. See
+<a href="https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up">From SCED to multilevel modeling</a>.</p>
 <p>It is only for designs in which each participant changes once from phase A to phase B, and not for, e.g., ABAB.</p>
 <p>With few participants there are few possible assignments, which limits how small <em>p</em> can be. With different starts for
 everyone, there are 6 for 3 participants, 24 for 4, and 120 for 5.</p>

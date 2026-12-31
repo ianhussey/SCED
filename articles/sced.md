@@ -79,6 +79,11 @@ function warns you if you do not choose.
 introduces these models, and explains why this matters and which option
 to use.
 
+The model also assumes that scores change at once when phase B starts.
+If you expect the effect to build up gradually, set
+`effect = "gradual"`, because the change is otherwise underestimated.
+Decide this before you look at the results.
+
 If all your participants started at the same timepoint, no analysis can
 separate the intervention from changes over time. The results then
 describe how much scores changed, and cannot show why.

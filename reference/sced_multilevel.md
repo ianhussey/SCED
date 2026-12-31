@@ -13,7 +13,8 @@ sced_multilevel(
   data,
   time = c("none", "linear", "calendar"),
   autocorrelation = TRUE,
-  improvement = NULL
+  improvement = NULL,
+  effect = c("immediate", "gradual")
 )
 ```
 
@@ -56,6 +57,13 @@ sced_multilevel(
   higher in phase B. This does not affect the means in `participants`,
   `code`, and `model_fit`, which always use the scores as they are.
 
+- effect:
+
+  `"immediate"` assumes that scores change at once when phase B starts,
+  and stay changed by the same amount. `"gradual"` lets the change grow
+  in a straight line during phase B, and estimates its mean over
+  phase B. See the section on effects that build up gradually.
+
 ## Value
 
 A list with the following elements.
@@ -66,6 +74,12 @@ A list with the following elements.
   of `Score`, its standard error, degrees of freedom, *p* value, 95%
   confidence interval (`ci_lwr`, `ci_upr`), and 95% prediction interval
   (`pi_lwr`, `pi_upr`). See the section on the prediction interval.
+
+- slope:
+
+  With `effect = "gradual"`, a data frame with how much the change grows
+  per timepoint in phase B, its standard error, degrees of freedom, and
+  95% confidence interval. Otherwise `NULL`.
 
 - standardized:
 
@@ -133,6 +147,29 @@ introduces these models, and shows how often each gives false positives.
 As with the rest of the package, a difference between phases in a single
 baseline A-B design does not show that the intervention caused it. See
 [`vignette("uses-and-misuses")`](https://ianhussey.github.io/sced/articles/uses-and-misuses.md).
+
+## Effects that build up gradually
+
+By default, the model assumes that the intervention changes scores at
+once, and by the same amount from then on. **If the effect builds up
+gradually and time is in the model, the change is then underestimated,
+often badly**, because much of the improvement is mistaken for the
+change over time. Leaving time out is not a solution, as natural
+recovery is then counted as part of the effect.
+
+`effect = "gradual"` lets the change grow (or shrink) in a straight line
+during phase B. All estimates are then of the mean change over phase B,
+and `slope` is how much the change grows per timepoint. The mean change
+is averaged over each participant's own phase B, and then across
+participants. The estimate is less precise, so if you have good reasons
+to expect an immediate effect, use the default. **Choose before you look
+at the results**, from what is known about the intervention. Don't fit
+both and report the one with the better result: if you fitted both,
+report both, and say which one you had planned. If phase B is longer for
+some participants, or the effect levels off, the straight line is an
+approximation. See [From SCED to multilevel
+modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up)
+for simulations.
 
 ## More than two phases
 

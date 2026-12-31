@@ -11,7 +11,7 @@ around a mean across participants. The change is in the units of Score."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,8 @@ around a mean across participants. The change is in the units of <code>Score</co
 <span>  <span class="va">data</span>,</span>
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"linear"</span>, <span class="st">"calendar"</span><span class="op">)</span>,</span>
 <span>  autocorrelation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  improvement <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  improvement <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"immediate"</span>, <span class="st">"gradual"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -95,11 +96,20 @@ whole number timepoints. Gaps between timepoints are taken into account.</p></dd
 <code>"higher"</code> or <code>NULL</code>, they mean that scores were higher in phase B. This does not affect the means in <code>participants</code>,
 <code>code</code>, and <code>model_fit</code>, which always use the scores as they are.</p></dd>
 
+
+<dt id="arg-effect">effect<a class="anchor" aria-label="anchor" href="#arg-effect"></a></dt>
+<dd><p><code>"immediate"</code> assumes that scores change at once when phase B starts, and stay changed by the same
+amount. <code>"gradual"</code> lets the change grow in a straight line during phase B, and estimates its mean over phase B. See
+the section on effects that build up gradually.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with the following elements.</p><dl><dt>effect</dt>
 <dd><p>Data frame with the mean change from phase A to phase B, in the units of <code>Score</code>, its standard error, degrees of freedom, <em>p</em> value, 95% confidence interval (<code>ci_lwr</code>, <code>ci_upr</code>), and 95% prediction interval (<code>pi_lwr</code>, <code>pi_upr</code>). See the section on the prediction interval.</p></dd>
+
+<dt>slope</dt>
+<dd><p>With <code>effect = "gradual"</code>, a data frame with how much the change grows per timepoint in phase B, its standard error, degrees of freedom, and 95% confidence interval. Otherwise <code>NULL</code>.</p></dd>
 
 <dt>standardized</dt>
 <dd><p>Data frame with the standardized mean change, its 95% confidence interval (<code>ci_lwr</code>, <code>ci_upr</code>), and its 95% prediction interval (<code>pi_lwr</code>, <code>pi_upr</code>), with one row per <code>denominator</code>: <code>"total"</code> and <code>"within"</code>. <code>sd</code> is the standard deviation that the change was divided by, in the units of <code>Score</code>, and <code>sd_df</code> its approximate degrees of freedom. See the section on the standardized change.</p></dd>
@@ -134,6 +144,24 @@ that changes everyone's scores over time, such as natural recovery, is counted a
 models, and shows how often each gives false positives.</p>
 <p>As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 intervention caused it. See <code><a href="../articles/uses-and-misuses.html">vignette("uses-and-misuses")</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="effects-that-build-up-gradually">Effects that build up gradually<a class="anchor" aria-label="anchor" href="#effects-that-build-up-gradually"></a></h2>
+
+
+<p>By default, the model assumes that the intervention changes scores at once, and by the same amount from then on.
+<strong>If the effect builds up gradually and time is in the model, the change is then underestimated, often badly</strong>, because
+much of the improvement is mistaken for the change over time. Leaving time out is not a solution, as natural recovery
+is then counted as part of the effect.</p>
+<p><code>effect = "gradual"</code> lets the change grow (or shrink) in a straight line during phase B. All estimates are then of the
+mean change over phase B, and <code>slope</code> is how much the change grows per timepoint. The mean change is averaged over each
+participant's own phase B, and then across participants. The estimate is less precise, so if you
+have good reasons to expect an immediate effect, use the default. <strong>Choose before you look at the results</strong>, from what is
+known about the intervention. Don't fit both and report the one with the better result: if you fitted both, report both,
+and say which one you had planned. If phase B is longer for some participants, or the effect levels off, the straight
+line is an approximation. See
+<a href="https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up">From SCED to multilevel modeling</a>
+for simulations.</p>
     </div>
     <div class="section level2">
     <h2 id="more-than-two-phases">More than two phases<a class="anchor" aria-label="anchor" href="#more-than-two-phases"></a></h2>

@@ -93,7 +93,9 @@ multilevel <- sced_multilevel(simulated_data, time = "calendar", improvement = "
 
 The participants started the intervention at different times, so
 `time = "calendar"` can adjust for changes over time that they share,
-such as natural recovery. See [From SCED to multilevel
+such as natural recovery. If you expect the effect to build up gradually
+and not to start at once, add `effect = "gradual"`, because the change
+is otherwise underestimated. See [From SCED to multilevel
 modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html).
 
 Plot each participant, as above:
@@ -317,7 +319,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.18.2). <https://github.com/ianhussey/sced>
+Designs (Version 0.19.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

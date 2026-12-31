@@ -139,10 +139,11 @@ sced_plot_brinley(
   An optional result of
   [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
   for the same `data`. The plot then draws this model instead of fitting
-  its own, so that it always matches the results that you report. Its
-  `time` is used, so leave out the `time` argument, and so is its
-  `improvement`, if it has one. If `NULL`, the model is fitted for the
-  plot, with autocorrelation. It is the same as that of
+  its own, so that it always matches the results that you report. This
+  is also how to draw a model with `effect = "gradual"`. Its `time` is
+  used, so leave out the `time` argument, and so is its `improvement`,
+  if it has one. If `NULL`, the model is fitted for the plot, with
+  autocorrelation. It is the same as that of
   [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
   with the same `time`.
 

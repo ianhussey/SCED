@@ -16,7 +16,8 @@ simulate_data(
   design = "AB",
   trend = 0,
   sd_baseline = 0,
-  sd_effect = 0
+  sd_effect = 0,
+  buildup = 1
 )
 ```
 
@@ -69,6 +70,12 @@ simulate_data(
 
   Standard deviation of the true effect between participants. The
   default of 0 means that all have the same effect.
+
+- buildup:
+
+  Number of timepoints until the effect reaches its full size,
+  `cohens_d`, growing in equal steps from the start of each phase B. The
+  default of 1 means that it does so at once.
 
 ## Value
 

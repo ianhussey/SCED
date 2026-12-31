@@ -24,7 +24,9 @@ sced_power(
   time = c("linear", "calendar", "none"),
   n_studies = 200,
   alpha = 0.05,
-  seed = 1
+  seed = 1,
+  buildup = 1,
+  effect = c("immediate", "gradual")
 )
 ```
 
@@ -47,7 +49,8 @@ sced_power(
 
 - cohens_d:
 
-  The true mean effect to detect.
+  The true mean effect to detect. If `buildup` is more than 1, this is
+  its full size, and the mean over phase B is smaller.
 
 - autocorrelation:
 
@@ -103,6 +106,20 @@ sced_power(
   Seed for the simulation. Your session's random number generator is
   left as it was. Use `NULL` to use the session's generator.
 
+- buildup:
+
+  Number of timepoints until the effect reaches its full size,
+  `cohens_d`, growing in equal steps from the start of each phase B. The
+  default of 1 means that it does so at once.
+
+- effect:
+
+  Whether the multilevel model assumes an `"immediate"` or a `"gradual"`
+  effect. See
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+  This is how the data are analysed. Use `buildup` for how they are
+  simulated.
+
 ## Value
 
 A data frame with one row per analysis, and the following columns.
@@ -145,9 +162,10 @@ All sizes are in units of the standard deviation of one participant's
 scores within a phase. Effects standardized in this way are often much
 larger than those of group designs. Results are only as good as these
 guesses, so try several, including pessimistic ones. In particular,
-`sd_effect` and `autocorrelation` are rarely 0 in real data. The
-simulated effect starts at once, and any change over time is a straight
-line, so real power is likely to be lower.
+`sd_effect` and `autocorrelation` are rarely 0 in real data. If the
+effect is likely to build up gradually, set `buildup`, as this can
+greatly reduce power. Any change over time is a straight line, so real
+power is likely to be lower.
 
 With 200 simulated studies, estimates are accurate to about 7 percentage
 points. Use more for the final design. For 6 participants with 20

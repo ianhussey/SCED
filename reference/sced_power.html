@@ -11,7 +11,7 @@ power, and with an average effect of zero, which gives the false positives."><me
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,9 @@ each one, and counts how many are significant. It does this both with the effect
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"linear"</span>, <span class="st">"calendar"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  n_studies <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span></span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  buildup <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"immediate"</span>, <span class="st">"gradual"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,7 +96,8 @@ each one, and counts how many are significant. It does this both with the effect
 
 
 <dt id="arg-cohens-d">cohens_d<a class="anchor" aria-label="anchor" href="#arg-cohens-d"></a></dt>
-<dd><p>The true mean effect to detect.</p></dd>
+<dd><p>The true mean effect to detect. If <code>buildup</code> is more than 1, this is its full size, and the mean over
+phase B is smaller.</p></dd>
 
 
 <dt id="arg-autocorrelation">autocorrelation<a class="anchor" aria-label="anchor" href="#arg-autocorrelation"></a></dt>
@@ -138,6 +141,15 @@ The randomization test needs starts that differ between participants.</p></dd>
 <dd><p>Seed for the simulation. Your session's random number generator is left as it was. Use <code>NULL</code> to use the
 session's generator.</p></dd>
 
+
+<dt id="arg-buildup">buildup<a class="anchor" aria-label="anchor" href="#arg-buildup"></a></dt>
+<dd><p>Number of timepoints until the effect reaches its full size, <code>cohens_d</code>, growing in equal steps from the start of each phase B. The default of 1 means that it does so at once.</p></dd>
+
+
+<dt id="arg-effect">effect<a class="anchor" aria-label="anchor" href="#arg-effect"></a></dt>
+<dd><p>Whether the multilevel model assumes an <code>"immediate"</code> or a <code>"gradual"</code> effect. See <code><a href="sced_multilevel.html">sced_multilevel()</a></code>.
+This is how the data are analysed. Use <code>buildup</code> for how they are simulated.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -165,8 +177,9 @@ intervention from other changes, and the power means nothing. This happens, e.g.
 (<code>trend</code>) and time is left out of the model.</p>
 <p>All sizes are in units of the standard deviation of one participant's scores within a phase. Effects standardized in
 this way are often much larger than those of group designs. Results are only as good as these guesses, so try several,
-including pessimistic ones. In particular, <code>sd_effect</code> and <code>autocorrelation</code> are rarely 0 in real data. The simulated
-effect starts at once, and any change over time is a straight line, so real power is likely to be lower.</p>
+including pessimistic ones. In particular, <code>sd_effect</code> and <code>autocorrelation</code> are rarely 0 in real data. If the
+effect is likely to build up gradually, set <code>buildup</code>, as this can greatly reduce power. Any change over time is a
+straight line, so real power is likely to be lower.</p>
 <p>With 200 simulated studies, estimates are accurate to about 7 percentage points. Use more for the final design. For 6
 participants with 20 timepoints, it takes roughly 10 seconds per 100 studies.</p>
 <p>The randomization test asks whether the intervention affects anyone. If <code>sd_effect</code> is not 0, some people are affected

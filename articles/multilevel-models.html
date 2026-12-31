@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -333,11 +333,263 @@ to leave time out.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="effects-that-build-up">Effects that build up<a class="anchor" aria-label="anchor" href="#effects-that-build-up"></a>
+</h2>
+<p>So far, the models have assumed that the intervention <strong>changes
+scores at once, and by the same amount from then on</strong>. Therapy
+and teaching often work gradually instead. The adjustment for time then
+mistakes much of the improvement for something that would have happened
+anyway.</p>
+<p>Here, the intervention does work. Its effect grows over 10 timepoints
+to 2 points, and nothing else changes:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">gradual</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_data.html">simulate_data</a></span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">6</span>, timepoints_a <span class="op">=</span> <span class="va">starts</span> <span class="op">-</span> <span class="fl">1</span>, timepoints_b <span class="op">=</span> <span class="fl">21</span> <span class="op">-</span> <span class="va">starts</span>,</span>
+<span>                         cohens_d <span class="op">=</span> <span class="fl">2</span>, buildup <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/sced_plot.html">sced_plot</a></span><span class="op">(</span><span class="va">gradual</span>, level <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multilevel-models_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="Six participants whose scores are flat in phase A, and rise steadily for the first ten timepoints of phase B." width="576"></p>
+<p><code>effect = "gradual"</code> lets the change grow in a straight
+line during phase B, and estimates its mean over phase B:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">immediate_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">gradual</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span></span>
+<span><span class="va">gradual_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">gradual</span>, time <span class="op">=</span> <span class="st">"calendar"</span>, effect <span class="op">=</span> <span class="st">"gradual"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="st">"immediate"</span>, <span class="va">immediate_model</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="st">"gradual"</span>, <span class="va">gradual_model</span><span class="op">$</span><span class="va">effect</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"effect"</span>, <span class="st">"estimate"</span>, <span class="st">"ci_lwr"</span>, <span class="st">"ci_upr"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">effect</th>
+<th align="right">estimate</th>
+<th align="right">ci_lwr</th>
+<th align="right">ci_upr</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">immediate</td>
+<td align="right">-0.15</td>
+<td align="right">-1.23</td>
+<td align="right">0.93</td>
+</tr>
+<tr class="even">
+<td align="left">gradual</td>
+<td align="right">0.99</td>
+<td align="right">0.19</td>
+<td align="right">1.79</td>
+</tr>
+</tbody>
+</table>
+<p>The true mean change over phase B is 1.05.
+<code>gradual_model$slope</code> is how much the change grew per
+timepoint. To plot this model, use, e.g.,
+<code>sced_plot(gradual, model = gradual_model)</code>.</p>
+<p>This table shows the results of 400 simulated studies per condition,
+with 6 participants, 20 timepoints, slow natural recovery, an
+autocorrelation of 0.2, and an effect that grows to 1.5 SD on
+average.</p>
+<table class="table">
+<thead><tr class="header">
+<th align="left"></th>
+<th align="right">Full effect at once</th>
+<th align="right">After 5 timepoints</th>
+<th align="right">After 10 timepoints</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><strong>True mean change over phase B</strong></td>
+<td align="right"><strong>1.49</strong></td>
+<td align="right"><strong>1.15</strong></td>
+<td align="right"><strong>0.78</strong></td>
+</tr>
+<tr class="even">
+<td align="left">Estimate, <code>"immediate"</code>
+</td>
+<td align="right">1.52</td>
+<td align="right">0.61-0.63</td>
+<td align="right">0.19-0.21</td>
+</tr>
+<tr class="odd">
+<td align="left">Estimate, <code>"gradual"</code>
+</td>
+<td align="right">1.53-1.56</td>
+<td align="right">1.08-1.12</td>
+<td align="right">0.81-0.82</td>
+</tr>
+<tr class="even">
+<td align="left">Intervals that contain it,
+<code>"immediate"</code>
+</td>
+<td align="right">97-98%</td>
+<td align="right">79-82%</td>
+<td align="right">75-77%</td>
+</tr>
+<tr class="odd">
+<td align="left">Intervals that contain it, <code>"gradual"</code>
+</td>
+<td align="right">96-97%</td>
+<td align="right">96%</td>
+<td align="right">97%</td>
+</tr>
+<tr class="even">
+<td align="left">Significant, <code>"immediate"</code>
+</td>
+<td align="right">89-91%</td>
+<td align="right">24-27%</td>
+<td align="right">4-5%</td>
+</tr>
+<tr class="odd">
+<td align="left">Significant, <code>"gradual"</code>
+</td>
+<td align="right">62-79%</td>
+<td align="right">38-51%</td>
+<td align="right">25-34%</td>
+</tr>
+<tr class="even">
+<td align="left">Significant,
+<code><a href="../reference/sced_randomization_test.html">sced_randomization_test()</a></code>
+</td>
+<td align="right">89%</td>
+<td align="right">26%</td>
+<td align="right">6%</td>
+</tr>
+</tbody>
+</table>
+<p>Ranges are for <code>time = "linear"</code> and
+<code>"calendar"</code>. Without an effect, 6% of studies were
+significant with <code>"immediate"</code>, and 3-5% with
+<code>"gradual"</code>.</p>
+<ul>
+<li><strong>If the effect builds up, the default can miss most of
+it.</strong></li>
+<li>
+<strong><code>"gradual"</code> is less precise</strong>, so it finds
+immediate effects less often. Gradual effects are hard to find with any
+of these methods, because they look like a change over time. With 4
+participants, power was only 10-16% for the slowest effect.</li>
+<li>
+<strong>The randomization test is still valid</strong>, but it
+compares phase means, so it often misses gradual effects too.</li>
+<li>
+<strong>Leaving time out is not a solution</strong>, because natural
+recovery is then counted as part of the effect.</li>
+</ul>
+<p>The code is in the <a href="https://github.com/ianhussey/sced/blob/master/simulations/gradual_effects.R" class="external-link">repository</a>.</p>
+<div class="section level3">
+<h3 id="choose-the-model-in-advance">Choose the model in advance<a class="anchor" aria-label="anchor" href="#choose-the-model-in-advance"></a>
+</h3>
+<p><strong>Choose between <code>"immediate"</code> and
+<code>"gradual"</code> before you look at the results</strong>, from
+what is known about the intervention, and preregister the choice. sced
+doesn’t choose for you, and can’t tell whether you tried both. If you
+did, report both, and say which one you had planned.</p>
+<p>This table shows what happens if people fit both models and then
+choose. It uses the same design as above, with
+<code>time = "linear"</code>, 1000 simulated studies per condition
+without an effect, and 400 with one. Ranges are for 4 and 6
+participants.</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th align="left"></th>
+<th align="right">No effect</th>
+<th align="right">Full effect at once</th>
+<th align="right">After 10 timepoints</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Significant, <code>"immediate"</code>
+</td>
+<td align="right">3%</td>
+<td align="right">70-92%</td>
+<td align="right">2-4%</td>
+</tr>
+<tr class="even">
+<td align="left">Significant, <code>"gradual"</code>
+</td>
+<td align="right">3%</td>
+<td align="right">52-78%</td>
+<td align="right">15-32%</td>
+</tr>
+<tr class="odd">
+<td align="left">Significant, at least one of the two</td>
+<td align="right">4-5%</td>
+<td align="right">73-92%</td>
+<td align="right">16-33%</td>
+</tr>
+<tr class="even">
+<td align="left">Significant, at least one of four (also with
+<code>"calendar"</code>)</td>
+<td align="right">6%</td>
+<td align="right">76-94%</td>
+<td align="right">18-38%</td>
+</tr>
+<tr class="odd">
+<td align="left">Significant, model with the lower AIC</td>
+<td align="right">4%</td>
+<td align="right">64-87%</td>
+<td align="right">15-32%</td>
+</tr>
+<tr class="even">
+<td align="left">Intervals that contain the true change, model with the
+lower AIC</td>
+<td align="right">96%</td>
+<td align="right">96-98%</td>
+<td align="right">90-94%</td>
+</tr>
+<tr class="odd">
+<td align="left">Lower AIC for <code>"gradual"</code>
+</td>
+<td align="right">18-24%</td>
+<td align="right">17-22%</td>
+<td align="right">57-75%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<strong>Picking whichever model is significant increased false
+positives</strong>, from 3% to 4-5%, and to 6% with four models. The
+increase is small here because the models mostly agree when there is no
+effect, and each has fewer than 5% false positives to begin with. It
+would grow with every other choice, such as which outcome to report or
+which participants to exclude.</li>
+<li>
+<strong>The models can still give very different estimates</strong>,
+as in the example above. Reporting only the larger one is misleading,
+even if both are significant.</li>
+<li>
+<strong>Model fit is not a reliable guide in studies this
+small.</strong> The AIC preferred the wrong model in 17-22% of studies
+with an immediate effect, and in 25-43% with a gradual one. If you
+compare the AIC anyway, refit both models with maximum likelihood first
+(<code>method = "ML"</code>): the default, REML, can’t be used to
+compare models with different fixed effects.</li>
+</ul>
+<p>The code is in the <a href="https://github.com/ianhussey/sced/blob/master/simulations/choosing_models.R" class="external-link">repository</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
+</h3>
+<p>The same problem is known from stepped wedge trials, in which groups
+also start an intervention at different times (<a href="https://doi.org/10.1002/sim.9511" class="external-link">Kenny et al., 2022</a>). Models
+for single case studies often include a change in slope for this reason
+(<a href="https://doi.org/10.5334/pb.1307" class="external-link">Van den Noortgate &amp;
+Onghena, 2024</a>).</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="one-participants-change">One participant’s change<a class="anchor" aria-label="anchor" href="#one-participants-change"></a>
 </h2>
 <p>The black points in the plot above are in the model’s
 <code>participants</code>, with their 95% intervals:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">recovery</span>, time <span class="op">=</span> <span class="st">"calendar"</span><span class="op">)</span><span class="op">$</span><span class="va">participants</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"difference"</span>, <span class="st">"adjusted"</span>, <span class="st">"adjusted_ci_lwr"</span>,</span>
 <span>                                                           <span class="st">"adjusted_ci_upr"</span>, <span class="st">"multilevel"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -491,7 +743,7 @@ difference who started when. <code><a href="../reference/sced_randomization_test
 moves participants to each other’s starts in every possible way, and
 checks whether the actual assignment gives an unusually large
 change.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_randomization_test.html">sced_randomization_test</a></span><span class="op">(</span><span class="va">recovery</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="va">test</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   k starts mean_difference expected_difference assignments exact     p</span></span>
@@ -617,17 +869,16 @@ starting an intervention, such as expectations, or for an event that
 happened to coincide with one participant’s start. They also do not make
 up for a small number of participants, and results from a few people say
 little about others. See <code><a href="../articles/uses-and-misuses.html">vignette("uses-and-misuses")</a></code>.</p>
-<p>The models also assume that the intervention changes scores at once,
-and by the same amount from then on. If effects build up gradually, the
-estimate is an average over phase B, and is likely to be too small if
-time is in the model.</p>
+<p>By default, the models also assume that the intervention changes
+scores at once. See <a href="#effects-that-build-up">effects that build
+up</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="fit-it-yourself">Fit it yourself<a class="anchor" aria-label="anchor" href="#fit-it-yourself"></a>
 </h2>
 <p><code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> is meant as a first step. It returns
 the code of its model, which uses the nlme package:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="va">code</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## nlme::lme(Score ~ Condition,</span></span>
 <span><span class="co">##           random = list(Participant = nlme::pdDiag(~ Condition)),</span></span>
@@ -647,31 +898,24 @@ because a few participants cannot tell you whether they are.</li>
 correlated.</li>
 </ul>
 <p>You can copy this code and change it. For example, this version lets
-the slope over time change when phase B starts, to describe an effect
-that builds up:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+some participants’ scores vary more than others’:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
-<span><span class="va">data</span><span class="op">$</span><span class="va">Participant</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">Participant</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># timepoints since phase B started, and 0 before that</span></span>
-<span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">Condition</span> <span class="op">==</span> <span class="st">"B"</span>, <span class="va">data</span><span class="op">$</span><span class="va">Timepoint</span>, <span class="cn">Inf</span><span class="op">)</span>, <span class="va">data</span><span class="op">$</span><span class="va">Participant</span>, FUN <span class="op">=</span> <span class="va">min</span><span class="op">)</span></span>
-<span><span class="va">data</span><span class="op">$</span><span class="va">Time_in_B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">Timepoint</span> <span class="op">-</span> <span class="va">start</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">lme</a></span><span class="op">(</span><span class="va">Score</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Timepoint</span> <span class="op">+</span> <span class="va">Time_in_B</span>,</span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">lme</a></span><span class="op">(</span><span class="va">Score</span> <span class="op">~</span> <span class="va">Condition</span> <span class="op">+</span> <span class="va">Timepoint</span>,</span>
 <span>                 random <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Participant <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/pdDiag.html" class="external-link">pdDiag</a></span><span class="op">(</span><span class="op">~</span> <span class="va">Condition</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                 correlation <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/corAR1.html" class="external-link">corAR1</a></span><span class="op">(</span>form <span class="op">=</span> <span class="op">~</span> <span class="va">Timepoint</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span>,</span>
+<span>                 weights <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/varIdent.html" class="external-link">varIdent</a></span><span class="op">(</span>form <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span>,</span>
 <span>                 data <span class="op">=</span> <span class="va">data</span>,</span>
 <span>                 control <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/lmeControl.html" class="external-link">lmeControl</a></span><span class="op">(</span>opt <span class="op">=</span> <span class="st">"optim"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">tTable</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##             Value Std.Error  DF t-value p-value</span></span>
-<span><span class="co">## (Intercept) -0.18      0.20 171   -0.92    0.36</span></span>
-<span><span class="co">## ConditionB   1.36      0.29 171    4.72    0.00</span></span>
-<span><span class="co">## Timepoint    0.03      0.02 171    1.53    0.13</span></span>
-<span><span class="co">## Time_in_B    0.00      0.03 171   -0.15    0.88</span></span></code></pre>
-<p><code>Time_in_B</code> is the change in slope. Complicated models
-need more data than most single case studies have, so add terms because
-you have a reason to, and report how much the results depend on
-them.</p>
+<span><span class="co">## (Intercept) -0.18      0.17 172   -1.04    0.30</span></span>
+<span><span class="co">## ConditionB   1.35      0.26 172    5.13    0.00</span></span>
+<span><span class="co">## Timepoint    0.03      0.02 172    1.71    0.09</span></span></code></pre>
+<p>Complicated models need more data than most single case studies have,
+so add terms because you have a reason to, and report how much the
+results depend on them.</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of an nlme model uses degrees of freedom that
 are too large when there are few participants, so its <em>p</em> values
 are too small. <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> corrects this with the
@@ -703,9 +947,16 @@ with those of group designs for a wider range of models than
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
+<p>Kenny, A., Voldal, E. C., Xia, F., Heagerty, P. J., &amp; Hughes, J.
+P. (2022). Analysis of stepped wedge cluster randomized trials in the
+presence of a time-varying treatment effect. <em>Statistics in Medicine,
+41</em>(22), 4311-4339. <a href="https://doi.org/10.1002/sim.9511" class="external-link uri">https://doi.org/10.1002/sim.9511</a></p>
 <p>Kenward, M. G., &amp; Roger, J. H. (1997). Small sample inference for
 fixed effects from restricted maximum likelihood. <em>Biometrics,
 53</em>(3), 983-997. <a href="https://doi.org/10.2307/2533558" class="external-link uri">https://doi.org/10.2307/2533558</a></p>
+<p>Van den Noortgate, W., &amp; Onghena, P. (2024). Harnessing available
+evidence in single-case experimental studies: The use of multilevel
+meta-analysis. <em>Psychologica Belgica, 64</em>(1), 164-184. <a href="https://doi.org/10.5334/pb.1307" class="external-link uri">https://doi.org/10.5334/pb.1307</a></p>
 <p>Wampold, B. E., &amp; Worsham, N. L. (1986). Randomization tests for
 multiple-baseline designs. <em>Behavioral Assessment, 8</em>(2),
 135-143.</p>
