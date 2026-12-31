@@ -21,7 +21,7 @@ This article keeps the many measurements of an A-B design, and adds a second gro
 
 People often improve without the intervention, e.g., through natural recovery or regression to the mean. If they are randomly assigned to arms, these things affect both arms alike on average. The change in the control arm shows what would have happened anyway, and **the effect of the intervention is how much more the intervention arm changed**.
 
-Here is a simulated trial with 20 people per arm, and 14 daily measurements in each phase. Everyone's symptoms improve slowly, whichever arm they are in. The intervention adds an improvement of 4 points.
+Here is a simulated trial with 20 people per arm, and 14 daily measurements in each phase. Everyone's symptoms improve slowly, whichever arm they are in. The intervention adds an improvement of 6 points.
 
 ```{r}
 library(sced)
@@ -41,7 +41,7 @@ simulate_arm <- function(arm, effect) {
 
 set.seed(42)
 trial <- rbind(simulate_arm("Control", 0),
-               simulate_arm("Intervention", -0.8))
+               simulate_arm("Intervention", -1.2))
 trial$Arm <- factor(trial$Arm, levels = c("Control", "Intervention"))
 ```
 
@@ -132,9 +132,9 @@ cbind(estimate = coef(ancova), confint(ancova))["ArmIntervention", ] |>
 ci <- confint(ancova)["ArmIntervention", ]
 ```
 
-**This is the estimated effect of the intervention.** Symptoms were `r fall(coef(ancova)[["ArmIntervention"]])` points lower in the intervention arm than in the control arm, 95% CI [`r fall(ci[[2]])`, `r fall(ci[[1]])`]. The true effect in this simulation is 4 points.
+**This is the estimated effect of the intervention.** Symptoms were `r fall(coef(ancova)[["ArmIntervention"]])` points lower in the intervention arm than in the control arm, 95% CI [`r fall(ci[[2]])`, `r fall(ci[[1]])`]. The true effect in this simulation is 6 points.
 
-Adjusting for the baseline gives more precise estimates than comparing the changes, or phase B alone ([Frison & Pocock, 1992](https://doi.org/10.1002/sim.4780111304)). In simulations without an effect, 5% of trials were significant with 5, 10, or 20 people per arm, as they should be.
+The intervention arm happened to start with slightly worse symptoms, which is normal with random allocation. The adjustment takes this into account. It also gives more precise estimates than comparing the changes, or phase B alone ([Frison & Pocock, 1992](https://doi.org/10.1002/sim.4780111304)). In simulations without an effect, 5% of trials were significant with 5, 10, or 20 people per arm, as they should be.
 
 ## Use a multilevel model
 
@@ -160,7 +160,7 @@ c(estimate = result[["Value"]],
   ci_lwr = result[["Value"]] - margin,
   ci_upr = result[["Value"]] + margin,
   p = 2 * pt(-abs(result[["Value"]] / result[["Std.Error"]]), df)) |>
-  round(3)
+  signif(2)
 ```
 
 - `phase_B` is the change in the control arm.
