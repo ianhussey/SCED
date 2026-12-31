@@ -7,7 +7,8 @@
 #' The app has two screens:
 #'
 #' * **Data:** download the template, and load your file. This uses [sced_template()] and [sced_read()]. You also say how
-#' to handle changes over time, because this can change the conclusion.
+#' to handle changes over time, and whether you expect scores to change at once or gradually, because this can change the
+#' conclusion. Decide before you look at the results. If you look at more than one model, the app lists them all.
 #' * **Results:** the mean change and each participant's change, as tables and in the plots of [sced_plot()] and
 #' [sced_plot_brinley()]. All of these come from one multilevel model, fitted with [sced_multilevel()]. The effect sizes of
 #' [sced_analysis()], which are not adjusted for time, are left out unless you ask for them.
