@@ -76,11 +76,9 @@ data
 #> 15 P2                  7    15 B        
 #> 16 P2                  8    13 B        
 
-if (FALSE) { # \dontrun{
-# your own file, in your working directory
-data <- sced_read("my_data.xlsx")
-
-# choose the file in a window
-data <- sced_read(file.choose())
-} # }
+# choose your own file in a window. If it is in your working directory, you can
+# give its name instead, e.g., sced_read("my_data.xlsx")
+if (interactive()) {
+  data <- sced_read(file.choose())
+}
 ```

@@ -38,7 +38,6 @@ start at zero. The intervals are approximate. This takes a few seconds.
 ## Examples
 
 ``` r
-# \donttest{
 multilevel <- sced_multilevel(simulated_data, time = "calendar")
 sced_variation(multilevel)
 #>         parameter    estimate     ci_lwr    ci_upr
@@ -46,5 +45,4 @@ sced_variation(multilevel)
 #> 2       sd_change 0.165478411  0.0000000 0.7196695
 #> 3        sd_error 1.000733280  0.8937311 1.1324319
 #> 4 autocorrelation 0.063037779 -0.1099516 0.2366115
-# }
 ```

@@ -410,7 +410,7 @@ cat(paste(">", multilevel$report), sep = "\n\n")
 
 > All participants’ scores were analysed with one multilevel model,
 > fitted by restricted maximum likelihood with the R packages sced
-> (version 0.24.3) and nlme (version 3.1.171). It estimated the mean
+> (version 0.24.4) and nlme (version 3.1.171). It estimated the mean
 > change from phase A to phase B, and allowed participants to differ in
 > their baseline level and in their change. It was adjusted for changes
 > over time that were the same for all participants, with a separate

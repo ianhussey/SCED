@@ -13,14 +13,13 @@
 Source:
 [`inst/CITATION`](https://github.com/ianhussey/sced/blob/master/inst/CITATION)
 
-Hussey, I. (2026). sced: An R package for simple and robust
-visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.24.3). https://github.com/ianhussey/sced
+Hussey, I. (2026). sced: Planning and analysis of Single Case
+Experimental Designs (Version 0.24.4). https://github.com/ianhussey/sced
 
     @Manual{,
-      title = {sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs},
+      title = {sced: Planning and analysis of Single Case Experimental Designs},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.24.3},
+      note = {R package version 0.24.4},
       url = {https://github.com/ianhussey/sced},
     }

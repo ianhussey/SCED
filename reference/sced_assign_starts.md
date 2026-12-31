@@ -55,7 +55,8 @@ to check whether the design has enough participants and timepoints.
 ## Examples
 
 ``` r
-sced_assign_starts(participants = c("P01", "P02", "P03", "P04", "P05"), starts = c(6, 8, 10, 12, 14), seed = 20)
+sced_assign_starts(participants = c("P01", "P02", "P03", "P04", "P05"),
+                   starts = c(6, 8, 10, 12, 14), seed = 20)
 #>   Participant start seed
 #> 1         P01    10   20
 #> 2         P02    12   20

@@ -197,13 +197,13 @@ counterpart of Cohen’s d mostly agree on the total SD.**
   reporting d_(av) or d_(rm), with d_(av) for meta-analysis.
 - Jake Westfall’s blog post [Five different “Cohen’s d” statistics for
   within-subject
-  designs](https://jakewestfall.org/blog/index.php/2016/03/25/five-different-cohens-d-statistics-for-within-subject-designs/) (2016)
-  shows how far the versions can differ for the same data. He prefers
-  the SD of all responses, ignoring the design, because it can be
-  compared across designs. He argues that versions such as d_(z), or
-  those that use the residual SD (our `"within"`), should not be called
-  Cohen’s d. He is also skeptical of standardized effect sizes in
-  general.
+  designs](https://imaging.mrc-cbu.cam.ac.uk/statswiki/FAQ/tdunpaired)
+  (2016; the blog is no longer online, so this links to a copy) shows
+  how far the versions can differ for the same data. He prefers the SD
+  of all responses, ignoring the design, because it can be compared
+  across designs. He argues that versions such as d_(z), or those that
+  use the residual SD (our `"within"`), should not be called Cohen’s
+  d. He is also skeptical of standardized effect sizes in general.
 - Westfall, Kenny, and Judd (2014) divide by the square root of the sum
   of all variances in the model, including those of the effect.
   Brysbaert and Stevens (2018) explain this for a wider audience.

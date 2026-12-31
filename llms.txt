@@ -1,10 +1,9 @@
 # sced
 
-sced is an R package to plot, analyse, and meta-analyse data from Single
-Case Experimental Designs, where each participant is measured repeatedly
-in different phases, e.g., before (A) and after (B) the start of an
-intervention. These are also called single-case, single-subject, or
-N-of-1 designs.
+sced is an R package to plan, plot, and analyse Single Case Experimental
+Designs, where each participant is measured repeatedly in different
+phases, e.g., before (A) and after (B) the start of an intervention.
+These are also called single-case, single-subject, or N-of-1 designs.
 
 **A single baseline A-B design cannot tell you whether an intervention
 works, only whether scores changed.** Read [uses and misuses of
@@ -352,9 +351,9 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 ## Citation
 
-Hussey, I. (2026). sced: An R package for simple and robust
-visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.24.3). <https://github.com/ianhussey/sced>
+Hussey, I. (2026). sced: Planning and analysis of Single Case
+Experimental Designs (Version 0.24.4).
+<https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## sced 0.24.4
+
+Preparation for submission to CRAN. Results are unchanged.
+
+- New title and description, which cover what the package does now. The
+  citation has the new title too.
+- The link to Jake Westfall’s blog post on Cohen’s d now goes to a copy,
+  because the blog is no longer online.
+- The slowest tests are skipped on CRAN. They still run on GitHub.
+
 ## sced 0.24.3
 
 - The documentation now explains [how to read the
