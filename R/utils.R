@@ -25,6 +25,8 @@ check_sced_data <- function(data, followup = FALSE) {
     stop("`Timepoint` must be numeric.", call. = FALSE)
   }
 
+  warn_arm_ignored(data)
+
   data <- data |>
     dplyr::ungroup() |>
     dplyr::select(dplyr::all_of(required)) |>
@@ -385,4 +387,27 @@ lower_is_improvement <- function(improvement, invert = FALSE) {
     warning("`invert_effect_sizes` is deprecated. Use `improvement = \"lower\"` instead.", call. = FALSE)
   }
   invert || identical(improvement, "lower")
+}
+
+
+# Warn if a column seems to say which arm of a trial each participant was in, because it is not used, and all
+# participants are analysed as one group. `data` needs the column Participant.
+warn_arm_ignored <- function(data) {
+  data <- as.data.frame(data)
+  arm_names <- c("arm", "studyarm", "trialarm", "treatmentarm", "group", "treatmentgroup", "studygroup", "treatment",
+                 "allocation")
+  is_arm <- vapply(names(data), function(name) {
+    if (!gsub("[^a-z]", "", tolower(name)) %in% arm_names) return(FALSE)
+    arms <- unique(data.frame(Participant = as.character(data$Participant), Arm = trimws(as.character(data[[name]]))))
+    arms <- arms[stats::complete.cases(arms) & nzchar(arms$Arm), ]
+    # more than one arm, and each participant in only one of them
+    length(unique(arms$Arm)) > 1 && !anyDuplicated(arms$Participant)
+  }, logical(1))
+
+  if (any(is_arm)) {
+    warning("The column `", names(data)[is_arm][1], "` is ignored, and all participants are analysed as one group. ",
+            "If it says who was in an intervention or a control group, the results average the two groups together, ",
+            "and do not estimate the effect of the intervention. To compare the groups, see ",
+            "https://ianhussey.github.io/sced/articles/estimating-efficacy.html", call. = FALSE)
+  }
 }

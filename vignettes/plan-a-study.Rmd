@@ -21,7 +21,7 @@ library(sced)
 
 If you want to know whether an intervention works, a single baseline A-B design is not enough, however many timepoints it has. See `vignette("uses-and-misuses")`. Consider these instead:
 
-- **A randomized controlled trial**, if you can recruit enough people. It is the strongest option.
+- **A randomized controlled trial**, if you can recruit enough people. It is the strongest option. It can also have many measurements per person. See `vignette("estimating-efficacy")`.
 - **An ABAB design**, if the effect of the intervention wears off. See `vignette("abab")`.
 - **A multiple baseline design**, in which participants start the intervention at different, randomly assigned timepoints. The rest of this article uses this one.
 
