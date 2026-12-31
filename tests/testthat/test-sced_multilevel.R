@@ -180,3 +180,55 @@ test_that("participants' standardized changes use the same SD as the mean change
   expect_equal(own$standardized_ci_lwr > 0, own$adjusted_ci_lwr > 0)
   expect_true(all(own$standardized_ci_lwr < own$standardized & own$standardized < own$standardized_ci_upr))
 })
+
+test_that("a gradual effect is estimated as its mean over phase B", {
+  # without noise between participants, so that the truth is known
+  baseline <- c(5, 7, 9, 11, 13, 15)
+  data <- do.call(rbind, lapply(1:6, function(i) {
+    since <- pmax(1:20 - baseline[i], 0)
+    data.frame(Participant = i, Timepoint = 1:20, Condition = ifelse(since > 0, "B", "A"),
+               Score = 0.1 * 1:20 + 0.3 * since)
+  }))
+  set.seed(1)
+  data$Score <- data$Score + rnorm(120, sd = 0.01)
+  own <- 0.3 * (20 - baseline + 1) / 2
+  for (time in c("linear", "calendar")) {
+    result <- sced_multilevel(data, time = time, effect = "gradual")
+    expect_equal(result$effect$estimate, mean(own), tolerance = 0.01)
+    expect_equal(result$slope$estimate, 0.3, tolerance = 0.01)
+    expect_equal(result$participants$adjusted, own, tolerance = 0.02)
+    expect_equal(result$participants$multilevel, own, tolerance = 0.02)
+  }
+  # the default mistakes much of it for a change over time
+  expect_lt(sced_multilevel(data, time = "linear")$effect$estimate, 0.8 * mean(own))
+  expect_null(sced_multilevel(data, time = "linear")$slope)
+
+  lower <- sced_multilevel(data, time = "linear", effect = "gradual", improvement = "lower")
+  expect_equal(lower$slope$estimate, -0.3, tolerance = 0.01)
+  expect_lt(lower$slope$ci_lwr, lower$slope$ci_upr)
+})
+
+test_that("the returned code reproduces a model with a gradual effect, also with several phases", {
+  set.seed(2)
+  data <- simulate_data(4, 6, 8, design = "ABAB", buildup = 4, sd_baseline = 1)
+  result <- sced_multilevel(data, time = "linear", effect = "gradual")
+  data <- as.data.frame(data)[sample(nrow(data)), ]
+  refit <- eval(parse(text = result$code))
+  expect_equal(nlme::fixef(refit)[["ConditionB"]], result$effect$estimate, tolerance = 1e-3)
+  expect_equal(nlme::fixef(refit)[["Time_in_B"]], result$slope$estimate, tolerance = 1e-3)
+})
+
+test_that("a gradual effect that the design cannot show is refused", {
+  set.seed(3)
+  expect_error(sced_multilevel(simulate_data(4, 5, 1), time = "none", effect = "gradual"), "more than one timepoint")
+  # with one timepoint in phase A, there is no trend to compare with
+  expect_error(sced_multilevel(simulate_data(4, 1, 8), time = "linear", effect = "gradual"), "told apart")
+})
+
+test_that("plots can draw a model with a gradual effect", {
+  model <- sced_multilevel(simulated_data, time = "calendar", effect = "gradual")
+  plot <- sced_plot(simulated_data, model = model)
+  expect_match(plot$labels$caption, "grow during phase B")
+  expect_match(sced_plot_brinley(simulated_data, model = model)$labels$caption, "grow during phase B")
+  expect_no_match(sced_plot(simulated_data, time = "calendar")$labels$caption, "grow")
+})

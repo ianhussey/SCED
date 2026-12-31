@@ -10,8 +10,9 @@
 #'
 #' All sizes are in units of the standard deviation of one participant's scores within a phase. Effects standardized in
 #' this way are often much larger than those of group designs. Results are only as good as these guesses, so try several,
-#' including pessimistic ones. In particular, `sd_effect` and `autocorrelation` are rarely 0 in real data. The simulated
-#' effect starts at once, and any change over time is a straight line, so real power is likely to be lower.
+#' including pessimistic ones. In particular, `sd_effect` and `autocorrelation` are rarely 0 in real data. If the
+#' effect is likely to build up gradually, set `buildup`, as this can greatly reduce power. Any change over time is a
+#' straight line, so real power is likely to be lower.
 #'
 #' With 200 simulated studies, estimates are accurate to about 7 percentage points. Use more for the final design. For 6
 #' participants with 20 timepoints, it takes roughly 10 seconds per 100 studies.
@@ -23,10 +24,13 @@
 #'
 #' @inheritParams simulate_data
 #' @param participants Number of participants. At least three for the multilevel model.
-#' @param cohens_d The true mean effect to detect.
+#' @param cohens_d The true mean effect to detect. If `buildup` is more than 1, this is its full size, and the mean over
+#' phase B is smaller.
 #' @param analysis `"multilevel"` for [sced_multilevel()], `"randomization"` for [sced_randomization_test()], or both.
 #' The randomization test needs starts that differ between participants.
 #' @param time How the multilevel model accounts for time. See [sced_multilevel()].
+#' @param effect Whether the multilevel model assumes an `"immediate"` or a `"gradual"` effect. See [sced_multilevel()].
+#' This is how the data are analysed. Use `buildup` for how they are simulated.
 #' @param n_studies Number of studies to simulate.
 #' @param alpha Two-sided significance level.
 #' @param seed Seed for the simulation. Your session's random number generator is left as it was. Use `NULL` to use the
@@ -50,9 +54,11 @@
 #'            trend = 0.05, sd_baseline = 1, sd_effect = 0.4, n_studies = 5)
 sced_power <- function(participants, timepoints_a, timepoints_b, cohens_d, autocorrelation = 0.2, design = "AB",
                        trend = 0, sd_baseline = 1, sd_effect = 0.5, analysis = "multilevel",
-                       time = c("linear", "calendar", "none"), n_studies = 200, alpha = 0.05, seed = 1) {
+                       time = c("linear", "calendar", "none"), n_studies = 200, alpha = 0.05, seed = 1,
+                       buildup = 1, effect = c("immediate", "gradual")) {
 
   time <- match.arg(time)
+  assumed <- match.arg(effect)
   analysis <- match.arg(analysis, c("multilevel", "randomization"), several.ok = TRUE)
   if (!is.numeric(n_studies) || length(n_studies) != 1 || is.na(n_studies) || n_studies < 1) {
     stop("`n_studies` must be a single positive number.", call. = FALSE)
@@ -65,7 +71,7 @@ sced_power <- function(participants, timepoints_a, timepoints_b, cohens_d, autoc
   analyse <- function(data) {
     vapply(analysis, function(name) {
       if (name == "multilevel") {
-        effect <- sced_multilevel(data, time = time)$effect
+        effect <- sced_multilevel(data, time = time, effect = assumed)$effect
         c(effect$p, effect$ci_upr - effect$ci_lwr)
       } else {
         c(sced_randomization_test(data, max_assignments = 1000, seed = NULL)$p, NA)
@@ -77,7 +83,7 @@ sced_power <- function(participants, timepoints_a, timepoints_b, cohens_d, autoc
     replicate(n_studies, {
       data <- simulate_data(participants, timepoints_a, timepoints_b, cohens_d = effect,
                             autocorrelation = autocorrelation, design = design, trend = trend,
-                            sd_baseline = sd_baseline, sd_effect = sd_effect)
+                            sd_baseline = sd_baseline, sd_effect = sd_effect, buildup = buildup)
       tryCatch(analyse(data), error = function(e) {
         problem <<- conditionMessage(e)
         matrix(NA_real_, 2, length(analysis))
@@ -103,7 +109,7 @@ sced_power <- function(participants, timepoints_a, timepoints_b, cohens_d, autoc
     power <- proportion(studies$effect[1, i, ])
     false_positives <- proportion(studies$none[1, i, ])
     data.frame(analysis = if (analysis[i] == "multilevel") {
-                 paste0("sced_multilevel(time = \"", time, "\")")
+                 paste0("sced_multilevel(time = \"", time, "\"", if (assumed == "gradual") ", effect = \"gradual\"", ")")
                } else {
                  "sced_randomization_test()"
                },

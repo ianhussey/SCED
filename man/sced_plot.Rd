@@ -33,7 +33,8 @@ warning. Set \code{time = "none"} yourself if that is what you want.}
 not part of the multilevel model. Shown by default only with \code{level = "median"}.}
 
 \item{model}{An optional result of \code{\link[=sced_multilevel]{sced_multilevel()}} for the same \code{data}. The plot then draws this model instead of
-fitting its own, so that it always matches the results that you report. Its \code{time} is used, so leave out the \code{time}
+fitting its own, so that it always matches the results that you report. This is also how to draw a
+model with \code{effect = "gradual"}. Its \code{time} is used, so leave out the \code{time}
 argument.}
 }
 \value{

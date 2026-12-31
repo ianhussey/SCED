@@ -158,6 +158,87 @@ If participants took part at different times, as in a nonconcurrent design, they
 
 Decide before you look at the results. Adding time makes intervals wider, because part of the difference between phases can no longer be attributed to either cause. That uncertainty is real, and not a reason to leave time out.
 
+# Effects that build up
+
+So far, the models have assumed that the intervention **changes scores at once, and by the same amount from then on**. Therapy and teaching often work gradually instead. The adjustment for time then mistakes much of the improvement for something that would have happened anyway.
+
+Here, the intervention does work. Its effect grows over 10 timepoints to 2 points, and nothing else changes:
+
+```{r fig.height=6, fig.width=6, fig.alt="Six participants whose scores are flat in phase A, and rise steadily for the first ten timepoints of phase B."}
+set.seed(7)
+gradual <- simulate_data(participants = 6, timepoints_a = starts - 1, timepoints_b = 21 - starts,
+                         cohens_d = 2, buildup = 10)
+
+sced_plot(gradual, level = "none")
+```
+
+`effect = "gradual"` lets the change grow in a straight line during phase B, and estimates its mean over phase B:
+
+```{r}
+immediate_model <- sced_multilevel(gradual, time = "calendar")
+gradual_model <- sced_multilevel(gradual, time = "calendar", effect = "gradual")
+
+rbind(data.frame(effect = "immediate", immediate_model$effect),
+      data.frame(effect = "gradual", gradual_model$effect))[c("effect", "estimate", "ci_lwr", "ci_upr")] |>
+  round_df(2) |>
+  knitr::kable()
+```
+
+```{r include=FALSE}
+true_mean <- 2 * mean(sapply(21 - starts, function(n) mean(pmin(seq_len(n) / 10, 1))))
+stopifnot(abs(immediate_model$effect$estimate - true_mean) > abs(gradual_model$effect$estimate - true_mean))
+```
+
+The true mean change over phase B is `r two(true_mean)`. `gradual_model$slope` is how much the change grew per timepoint. To plot this model, use, e.g., `sced_plot(gradual, model = gradual_model)`.
+
+This table shows the results of 400 simulated studies per condition, with 6 participants, 20 timepoints, slow natural recovery, an autocorrelation of 0.2, and an effect that grows to 1.5 SD on average.
+
+| | Full effect at once | After 5 timepoints | After 10 timepoints |
+|:---|---:|---:|---:|
+| **True mean change over phase B** | **1.49** | **1.15** | **0.78** |
+| Estimate, `"immediate"` | 1.52 | 0.61-0.63 | 0.19-0.21 |
+| Estimate, `"gradual"` | 1.53-1.56 | 1.08-1.12 | 0.81-0.82 |
+| Intervals that contain it, `"immediate"` | 97-98% | 79-82% | 75-77% |
+| Intervals that contain it, `"gradual"` | 96-97% | 96% | 97% |
+| Significant, `"immediate"` | 89-91% | 24-27% | 4-5% |
+| Significant, `"gradual"` | 62-79% | 38-51% | 25-34% |
+| Significant, `sced_randomization_test()` | 89% | 26% | 6% |
+
+Ranges are for `time = "linear"` and `"calendar"`. Without an effect, 6% of studies were significant with `"immediate"`, and 3-5% with `"gradual"`.
+
+- **If the effect builds up, the default can miss most of it.**
+- **`"gradual"` is less precise**, so it finds immediate effects less often. Gradual effects are hard to find with any of these methods, because they look like a change over time. With 4 participants, power was only 10-16% for the slowest effect.
+- **The randomization test is still valid**, but it compares phase means, so it often misses gradual effects too.
+- **Leaving time out is not a solution**, because natural recovery is then counted as part of the effect.
+
+The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/gradual_effects.R).
+
+## Choose the model in advance
+
+**Choose between `"immediate"` and `"gradual"` before you look at the results**, from what is known about the intervention, and preregister the choice. sced doesn't choose for you, and can't tell whether you tried both. If you did, report both, and say which one you had planned.
+
+This table shows what happens if people fit both models and then choose. It uses the same design as above, with `time = "linear"`, 1000 simulated studies per condition without an effect, and 400 with one. Ranges are for 4 and 6 participants.
+
+| | No effect | Full effect at once | After 10 timepoints |
+|:---|---:|---:|---:|
+| Significant, `"immediate"` | 3% | 70-92% | 2-4% |
+| Significant, `"gradual"` | 3% | 52-78% | 15-32% |
+| Significant, at least one of the two | 4-5% | 73-92% | 16-33% |
+| Significant, at least one of four (also with `"calendar"`) | 6% | 76-94% | 18-38% |
+| Significant, model with the lower AIC | 4% | 64-87% | 15-32% |
+| Intervals that contain the true change, model with the lower AIC | 96% | 96-98% | 90-94% |
+| Lower AIC for `"gradual"` | 18-24% | 17-22% | 57-75% |
+
+- **Picking whichever model is significant increased false positives**, from 3% to 4-5%, and to 6% with four models. The increase is small here because the models mostly agree when there is no effect, and each has fewer than 5% false positives to begin with. It would grow with every other choice, such as which outcome to report or which participants to exclude.
+- **The models can still give very different estimates**, as in the example above. Reporting only the larger one is misleading, even if both are significant.
+- **Model fit is not a reliable guide in studies this small.** The AIC preferred the wrong model in 17-22% of studies with an immediate effect, and in 25-43% with a gradual one. If you compare the AIC anyway, refit both models with maximum likelihood first (`method = "ML"`): the default, REML, can't be used to compare models with different fixed effects.
+
+The code is in the [repository](https://github.com/ianhussey/sced/blob/master/simulations/choosing_models.R).
+
+## Further reading
+
+The same problem is known from stepped wedge trials, in which groups also start an intervention at different times ([Kenny et al., 2022](https://doi.org/10.1002/sim.9511)). Models for single case studies often include a change in slope for this reason ([Van den Noortgate & Onghena, 2024](https://doi.org/10.5334/pb.1307)).
+
 # One participant's change
 
 The black points in the plot above are in the model's `participants`, with their 95% intervals:
@@ -231,7 +312,7 @@ The 95% intervals of the models with time contained the true effect in 94-97% of
 
 These analyses account for changes over time that are **shared by all participants**. They do not account for reactions to starting an intervention, such as expectations, or for an event that happened to coincide with one participant's start. They also do not make up for a small number of participants, and results from a few people say little about others. See `vignette("uses-and-misuses")`.
 
-The models also assume that the intervention changes scores at once, and by the same amount from then on. If effects build up gradually, the estimate is an average over phase B, and is likely to be too small if time is in the model.
+By default, the models also assume that the intervention changes scores at once. See [effects that build up](#effects-that-build-up).
 
 # Fit it yourself
 
@@ -245,25 +326,21 @@ cat(model$code)
 - `random` lets each participant have their own level and change. `pdDiag` means that these two are not correlated, because a few participants cannot tell you whether they are.
 - `correlation` lets the errors of adjacent timepoints be correlated.
 
-You can copy this code and change it. For example, this version lets the slope over time change when phase B starts, to describe an effect that builds up:
+You can copy this code and change it. For example, this version lets some participants' scores vary more than others':
 
 ```{r}
 data <- as.data.frame(simulated_data)
-data$Participant <- factor(data$Participant)
 
-# timepoints since phase B started, and 0 before that
-start <- ave(ifelse(data$Condition == "B", data$Timepoint, Inf), data$Participant, FUN = min)
-data$Time_in_B <- pmax(data$Timepoint - start, 0)
-
-fit <- nlme::lme(Score ~ Condition + Timepoint + Time_in_B,
+fit <- nlme::lme(Score ~ Condition + Timepoint,
                  random = list(Participant = nlme::pdDiag(~ Condition)),
                  correlation = nlme::corAR1(form = ~ Timepoint | Participant),
+                 weights = nlme::varIdent(form = ~ 1 | Participant),
                  data = data,
                  control = nlme::lmeControl(opt = "optim"))
 round(summary(fit)$tTable, 2)
 ```
 
-`Time_in_B` is the change in slope. Complicated models need more data than most single case studies have, so add terms because you have a reason to, and report how much the results depend on them.
+Complicated models need more data than most single case studies have, so add terms because you have a reason to, and report how much the results depend on them.
 
 `summary()` of an nlme model uses degrees of freedom that are too large when there are few participants, so its *p* values are too small. `sced_multilevel()` corrects this with the method of Kenward and Roger (1997). For your own models, the [lmerTest](https://CRAN.R-project.org/package=lmerTest) package does this for models without autocorrelation.
 
@@ -276,6 +353,10 @@ round(summary(fit)$tTable, 2)
 
 # References
 
+Kenny, A., Voldal, E. C., Xia, F., Heagerty, P. J., & Hughes, J. P. (2022). Analysis of stepped wedge cluster randomized trials in the presence of a time-varying treatment effect. *Statistics in Medicine, 41*(22), 4311-4339. <https://doi.org/10.1002/sim.9511>
+
 Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed effects from restricted maximum likelihood. *Biometrics, 53*(3), 983-997. <https://doi.org/10.2307/2533558>
+
+Van den Noortgate, W., & Onghena, P. (2024). Harnessing available evidence in single-case experimental studies: The use of multilevel meta-analysis. *Psychologica Belgica, 64*(1), 164-184. <https://doi.org/10.5334/pb.1307>
 
 Wampold, B. E., & Worsham, N. L. (1986). Randomization tests for multiple-baseline designs. *Behavioral Assessment, 8*(2), 135-143.
