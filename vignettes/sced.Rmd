@@ -133,6 +133,37 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 
 Four of the six participants' scores rose a little during the baseline, but one fell by more, and the interval of the mean change includes zero. There is no clear sign that the group was already changing. This does not prove that baselines were stable, especially when they are short. Use `show_data = TRUE` to draw every score, `show_change_interval = FALSE` and `show_prediction_interval = FALSE` for a simpler plot, `cutoff` to mark a clinical cutoff, and see `?sced_plot_brinley` for the other options.
 
+# Read the plots
+
+The estimates and their intervals say how large the changes were. The plots help you to judge whether the model makes sense. In `sced_plot()`, look at the scores themselves, and not only at the blue lines:
+
+- **Level.** Are the scores in phase B mostly higher or lower than in phase A?
+- **Trend.** Were scores already changing in phase A, in the same direction as afterwards? Then the change may be a continuation. `show_trend = TRUE` draws the trend of each phase.
+- **How soon scores change.** Do they jump when phase B starts, or drift during it?
+- **When scores change.** With staggered starts, do scores change when each participant's own phase B starts, or at the same time for everyone? The latter suggests a shared cause other than the intervention.
+- **Variability and overlap.** How much do the scores of the two phases overlap, and does the spread differ between them?
+- **Unusual scores.** Check single extreme scores for errors in the data. Do not remove a score only because it is extreme.
+
+In these simulated data, the effect builds up over 10 timepoints. Scores rise during phase B instead of jumping at its start:
+
+```{r fig.height=4, fig.width=6, fig.alt="Three participants whose scores are flat in phase A and rise steadily during the first part of phase B."}
+set.seed(7)
+gradual <- simulate_data(participants = 3, timepoints_a = c(6, 9, 12), timepoints_b = c(18, 15, 12),
+                         cohens_d = 4, buildup = 10)
+sced_plot(gradual, level = "none")
+```
+
+If time is in the model, the default (`effect = "immediate"`) would underestimate this change, because it assumes that the full effect starts at once. See [Effects that build up](https://ianhussey.github.io/sced/articles/multilevel-models.html#effects-that-build-up).
+
+In `sced_plot_brinley()`, look at:
+
+- **The diamond and its interval.** How large is the mean change, and how precisely is it known? If the interval crosses the diagonal, no change on average is compatible with the data. This does not show that there was no change.
+- **The spread of the points.** If they are about equally far from the diagonal, people changed by similar amounts. Some of the spread is always chance, so compare it with the grey lines.
+- **Differences along the diagonal.** People with extreme scores in phase A often change more. Regression to the mean alone can cause this.
+- **Single points far from the others.** Look at these participants in `sced_plot()`.
+
+**Short phases often show patterns by chance.** Use the plots to notice problems and to describe the data, and not to choose a model or to replace the estimates. If a plot suggests another model than the one you planned, report both. No pattern in an A-B design can show that the intervention caused the change.
+
 # Add a follow-up
 
 If you measured participants again some time after phase B, write `FU` as the `Condition` of these scores. The multilevel model above does not use them, so its results stay the same, but `sced_plot()` draws them. These are simulated scores from 10 to 12 timepoints after the end of phase B:

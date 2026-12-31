@@ -26,9 +26,3 @@ Ideas for later versions of sced, with the reasons for them. Nothing here is pro
 [Manolov and Moeyaert (2025)](https://doi.org/10.1007/s10864-025-09593-9) advise choosing the main model from theory, and then reporting whether other reasonable models lead to a different conclusion. The app lists every model that the user looked at. In R, users have to fit the models and combine the results themselves.
 
 - [ ] Add a function that shows the results of several models in one table, e.g., with different `time` and `effect` options. The planned model comes first and is marked. No model is named as the best, because fit is a poor guide in small studies: [in our simulations](https://ianhussey.github.io/sced/articles/multilevel-models.html#choose-the-model-in-advance), the AIC preferred the wrong model in 17-43% of studies with an effect. (Small)
-
-## Visual analysis
-
-Visual analysis is still described as a cornerstone that belongs in every analysis plan ([Wolfe & Ferron, 2026](https://doi.org/10.1007/s40614-026-00522-3)), and [Kratochwill et al. (2026)](https://doi.org/10.1016/j.jsp.2025.101528) treat statistics as a complement to it. sced draws the plots, but does not explain how to read them.
-
-- [ ] Add a short section to the worked example on how to read `sced_plot()` for level, trend, variability, overlap, and how soon scores change. This would also help users to notice effects that build up gradually. (Small)

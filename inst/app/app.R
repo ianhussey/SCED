@@ -3,6 +3,20 @@ library(shiny)
 library(bslib)
 
 website <- "https://ianhussey.github.io/sced/"
+
+# A closed section below a plot that says what to look for
+how_to_read <- function(...) {
+  tags$details(
+    class = "mb-3",
+    tags$summary("How to read this plot"),
+    tags$ul(...),
+    p("Short phases often show patterns by chance. Use the plot to notice problems, and not to choose another model. If you",
+      "look at another model, report both. See",
+      a("how to read the plots", href = paste0(website, "articles/sced.html#read-the-plots"), target = "_blank",
+        .noWS = "after"), ".")
+  )
+}
+
 misuses <- a("uses and misuses", href = paste0(website, "articles/uses-and-misuses.html"), target = "_blank")
 
 note <- function(..., type = "info") div(class = paste0("alert alert-", type), role = "status", ...)
@@ -115,6 +129,19 @@ ui <- page_navbar(
         "output.has_data",
         h4("Scores over time"),
         plotOutput("plot", height = "auto"),
+        how_to_read(
+          tags$li(strong("Level:"), "are the scores in phase B mostly higher or lower than in phase A?"),
+          tags$li(strong("Trend:"), "were scores already changing in phase A, in the same direction as afterwards? Then the",
+                  "change may be a continuation."),
+          tags$li(strong("How soon scores change:"), "do they jump when phase B starts, or drift during it? A drift suggests",
+                  "an effect that builds up gradually."),
+          tags$li(strong("When scores change:"), "with staggered starts, do they change when each person's own phase B starts,",
+                  "or at the same time for everyone? The latter suggests a shared cause other than the intervention."),
+          tags$li(strong("Variability and overlap:"), "how much do the scores of the two phases overlap, and does the spread",
+                  "differ between them?"),
+          tags$li(strong("Unusual scores:"), "check single extreme scores for errors in the data. Do not remove a score only",
+                  "because it is extreme.")
+        ),
         p(downloadButton("save_plot", "Download plot"))
       ),
 
@@ -130,6 +157,16 @@ ui <- page_navbar(
           "."),
         uiOutput("brinley_notes"),
         plotOutput("brinley", height = "560px"),
+        how_to_read(
+          tags$li(strong("The diamond and its interval:"), "how large is the mean change, and how precisely is it known? If the",
+                  "interval crosses the diagonal, no change on average is compatible with the data. This does not show that",
+                  "there was no change."),
+          tags$li(strong("The spread of the points:"), "if they are about equally far from the diagonal, people changed by",
+                  "similar amounts. Some of the spread is always chance."),
+          tags$li(strong("Differences along the diagonal:"), "people with extreme scores in phase A often change more.",
+                  "Regression to the mean alone can cause this."),
+          tags$li(strong("Single points far from the others:"), "look at these people in the plot of scores over time.")
+        ),
         p(downloadButton("save_brinley", "Download plot"))
       ),
 

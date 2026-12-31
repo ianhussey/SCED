@@ -1,3 +1,7 @@
+# sced 0.24.3
+
+* The documentation now explains [how to read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots): what to look for in the scores, such as trends in the baseline, effects that build up gradually, and unusual scores. It is in the worked example, `?sced_plot`, `?sced_plot_brinley`, the README, and below both plots in the app.
+
 # sced 0.24.2
 
 * [Guidelines and best practice](https://ianhussey.github.io/sced/articles/guidelines.html#n-of-1-trials-in-medicine) now compares sced with the CENT and SPENT guidelines for N-of-1 trials in medicine. The main gap is effects that carry over into the next period, which the article on ABAB designs now mentions too.

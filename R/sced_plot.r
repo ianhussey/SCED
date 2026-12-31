@@ -23,6 +23,24 @@
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall. Use
 #' `effect` from [sced_multilevel()].
 #'
+#' @section What to look for in the scores:
+#' The model summarizes the scores, so also look at the scores themselves:
+#'
+#' - **Level:** are the scores in phase B mostly higher or lower than in phase A?
+#' - **Trend:** were scores already changing in phase A, in the same direction as afterwards? Then the change may be a
+#' continuation. `show_trend = TRUE` draws the trend of each phase.
+#' - **How soon scores change:** if they drift during phase B instead of jumping when it starts, the effect may have built
+#' up gradually. If time is in the model, the default then underestimates it. See `effect` in [sced_multilevel()].
+#' - **When scores change:** with staggered starts, do scores change when each participant's own phase B starts, or at the
+#' same time for everyone? The latter suggests a shared cause other than the intervention.
+#' - **Variability and overlap:** how much do the scores of the two phases overlap, and does the spread differ between them?
+#' - **Unusual scores:** check single extreme scores for errors in the data. Do not remove a score only because it is
+#' extreme.
+#'
+#' Short phases often show patterns by chance. Use the plot to notice problems and to describe the data, and not to choose
+#' a model or to replace the estimate and its interval. If the plot suggests another model than the one you planned, report both.
+#' [Read the plots](https://ianhussey.github.io/sced/articles/sced.html#read-the-plots) has an example.
+#'
 #' @inheritParams sced_analysis
 #' @param show_MAD_interval If `TRUE`, shade the interval of one median absolute deviation either side of each phase's median. This draws medians instead of the multilevel model.
 #' @param stepped_phase_change If `TRUE`, join the vertical lines of neighbouring panels, so that one stepped line runs down the plot. This is a common way to show the staggered starts of a multiple baseline design. It changes only the lines. If you add your own facets to the plot, the panels are no longer joined.

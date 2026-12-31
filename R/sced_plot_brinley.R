@@ -21,6 +21,15 @@
 #' Do not count how many participants' intervals exclude zero change to judge whether there was a change overall, as this
 #' is vote counting. Use the diamond and its interval. See the section on *p* values in [sced_analysis()].
 #'
+#' @section What to look for:
+#' - **The diamond and its interval:** how large is the mean change, and how precisely is it known? If the interval crosses the
+#' diagonal, no change on average is compatible with the data. This does not show that there was no change.
+#' - **The spread of the points:** if they are about equally far from the diagonal, people changed by similar amounts.
+#' Some of the spread is always chance, so compare it with the grey lines.
+#' - **Differences along the diagonal:** people with extreme scores in phase A often change more. Regression to the mean
+#' alone can cause this.
+#' - **Single points far from the others:** look at these participants in [sced_plot()].
+#'
 #' @section Why "improvement" and not "benefit":
 #' The sides of the diagonal are labelled "Improvement" and "Deterioration", and not "Benefit" and "Harm", on purpose.
 #' Improvement and deterioration describe what happened to the scores. Benefit and harm say that the intervention caused

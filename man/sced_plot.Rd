@@ -67,6 +67,27 @@ Do not count how many participants' intervals exclude zero change to judge wheth
 \code{effect} from \code{\link[=sced_multilevel]{sced_multilevel()}}.
 }
 
+\section{What to look for in the scores}{
+
+The model summarizes the scores, so also look at the scores themselves:
+\itemize{
+\item \strong{Level:} are the scores in phase B mostly higher or lower than in phase A?
+\item \strong{Trend:} were scores already changing in phase A, in the same direction as afterwards? Then the change may be a
+continuation. \code{show_trend = TRUE} draws the trend of each phase.
+\item \strong{How soon scores change:} if they drift during phase B instead of jumping when it starts, the effect may have built
+up gradually. If time is in the model, the default then underestimates it. See \code{effect} in \code{\link[=sced_multilevel]{sced_multilevel()}}.
+\item \strong{When scores change:} with staggered starts, do scores change when each participant's own phase B starts, or at the
+same time for everyone? The latter suggests a shared cause other than the intervention.
+\item \strong{Variability and overlap:} how much do the scores of the two phases overlap, and does the spread differ between them?
+\item \strong{Unusual scores:} check single extreme scores for errors in the data. Do not remove a score only because it is
+extreme.
+}
+
+Short phases often show patterns by chance. Use the plot to notice problems and to describe the data, and not to choose
+a model or to replace the estimate and its interval. If the plot suggests another model than the one you planned, report both.
+\href{https://ianhussey.github.io/sced/articles/sced.html#read-the-plots}{Read the plots} has an example.
+}
+
 \examples{
 sced_plot(simulated_data, time = "calendar")
 
