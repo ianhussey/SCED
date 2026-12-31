@@ -12,7 +12,8 @@ sced_followup(
   data,
   time = c("none", "linear"),
   autocorrelation = TRUE,
-  improvement = NULL
+  improvement = NULL,
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
 )
 ```
 
@@ -48,6 +49,15 @@ sced_followup(
   `"higher"` or `NULL`, it means that scores were higher at follow-up.
   This does not affect the means in `participants`, `code`, and
   `model_fit`.
+
+- exclude_baseline_trend:
+
+  Which participants to leave out because of a trend in their first
+  phase A. `"none"` keeps everyone. `"increasing"` leaves out those
+  whose scores were already increasing: use this if higher scores are an
+  improvement. `"decreasing"` leaves out those whose scores were already
+  decreasing: use this if lower scores are. See the section on baseline
+  trends.
 
 ## Value
 

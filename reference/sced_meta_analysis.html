@@ -9,7 +9,7 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,8 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 <span>  <span class="va">results</span>,</span>
 <span>  variance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"analytic"</span>, <span class="st">"bootstrap"</span><span class="op">)</span>,</span>
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"knha"</span>, <span class="st">"z"</span><span class="op">)</span>,</span>
-<span>  ruscios_A_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equal"</span>, <span class="st">"random_effects"</span><span class="op">)</span></span>
+<span>  ruscios_A_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equal"</span>, <span class="st">"random_effects"</span><span class="op">)</span>,</span>
+<span>  exclude_baseline_trend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"increasing"</span>, <span class="st">"decreasing"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,11 +84,18 @@ participant as a study. Also estimates the mean Ruscio's A across participants, 
 <dt id="arg-ruscios-a-weights">ruscios_A_weights<a class="anchor" aria-label="anchor" href="#arg-ruscios-a-weights"></a></dt>
 <dd><p>How to weight participants when calculating the mean Ruscio's A. <code>"equal"</code> gives every participant the same weight. <code>"random_effects"</code> gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.</p></dd>
 
+
+<dt id="arg-exclude-baseline-trend">exclude_baseline_trend<a class="anchor" aria-label="anchor" href="#arg-exclude-baseline-trend"></a></dt>
+<dd><p>Which participants to leave out because of a trend in their first phase A: <code>"none"</code>,
+those whose scores were already <code>"increasing"</code> (if higher scores are an improvement), or already <code>"decreasing"</code> (if lower
+scores are). See <code><a href="sced_baseline_trend.html">sced_baseline_trend()</a></code>. This is about the scores as they are, also if you set <code>improvement</code> in
+<code><a href="sced_analysis.html">sced_analysis()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with the following elements.</p><dl><dt>data</dt>
-<dd><p>The <code>results</code> that were analysed.</p></dd>
+<dd><p>The <code>results</code> that were analysed, i.e., without any participants who were left out.</p></dd>
 
 <dt>median_median_difference_unstandardized_effect_size</dt>
 <dd><p>Median across participants of the difference in medians between phases.</p></dd>
@@ -126,9 +134,9 @@ different timepoints, use <code><a href="sced_multilevel.html">sced_multilevel()
 about 5%. If they all started at the same timepoint, no analysis can separate the intervention from time, so
 interpret the result only as a description of how much scores changed. See <code><a href="../articles/multilevel-models.html">vignette("multilevel-models")</a></code>. The function
 gives a warning about this each time, and the text that it returns says that the result is not adjusted for time.</p>
-<p>There is no option to exclude participants because of their baseline, as choosing whom to leave out after seeing the
-data can bias the result. The baseline trends and variability that <code><a href="sced_analysis.html">sced_analysis()</a></code> returns are descriptions, to help
-you interpret the results.</p>
+<p>By default, nobody is left out because of a baseline trend. <code>exclude_baseline_trend</code> does the same here as in
+<code><a href="sced_multilevel.html">sced_multilevel()</a></code>: choose it before you look at the data, and preregister the choice. There is no option to leave out
+participants whose baseline is unusually variable.</p>
 <p>The model of Hedges' g is fitted by restricted maximum likelihood with <code><a href="https://wviechtb.github.io/metafor/reference/rma.uni.html" class="external-link">metafor::rma.uni()</a></code>. Its defaults were chosen for the
 small numbers of participants and data points that are typical of Single Case Experimental Designs. The
 simulations behind them are described in <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>

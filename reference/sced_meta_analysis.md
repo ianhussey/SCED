@@ -13,7 +13,8 @@ sced_meta_analysis(
   results,
   variance = c("analytic", "bootstrap"),
   test = c("knha", "z"),
-  ruscios_A_weights = c("equal", "random_effects")
+  ruscios_A_weights = c("equal", "random_effects"),
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
 )
 ```
 
@@ -51,13 +52,24 @@ sced_meta_analysis(
   varies little and numbers of data points differ greatly, but is biased
   if the effect is related to the number of data points.
 
+- exclude_baseline_trend:
+
+  Which participants to leave out because of a trend in their first
+  phase A: `"none"`, those whose scores were already `"increasing"` (if
+  higher scores are an improvement), or already `"decreasing"` (if lower
+  scores are). See
+  [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md).
+  This is about the scores as they are, also if you set `improvement` in
+  [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md).
+
 ## Value
 
 A list with the following elements.
 
 - data:
 
-  The `results` that were analysed.
+  The `results` that were analysed, i.e., without any participants who
+  were left out.
 
 - median_median_difference_unstandardized_effect_size:
 
@@ -121,11 +133,12 @@ description of how much scores changed. See
 The function gives a warning about this each time, and the text that it
 returns says that the result is not adjusted for time.
 
-There is no option to exclude participants because of their baseline, as
-choosing whom to leave out after seeing the data can bias the result.
-The baseline trends and variability that
-[`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
-returns are descriptions, to help you interpret the results.
+By default, nobody is left out because of a baseline trend.
+`exclude_baseline_trend` does the same here as in
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md):
+choose it before you look at the data, and preregister the choice. There
+is no option to leave out participants whose baseline is unusually
+variable.
 
 The model of Hedges' g is fitted by restricted maximum likelihood with
 [`metafor::rma.uni()`](https://wviechtb.github.io/metafor/reference/rma.uni.html).

@@ -296,14 +296,90 @@ continued unchanged.
 variable than others’. Because this is relative to the sample, it cannot
 show whether baselines are stable in general.
 
-**No exclusions.** Until version 0.13.0,
+### Baseline trends
+
+If someone was already improving before the intervention started, their
+change is hard to interpret.
+[`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md)
+checks this with the method of the What Works Clearinghouse (2022). It
+compares the last three scores of the first phase A with all earlier
+ones. There is a trend if more than 85% of these pairs show an
+improvement (nonoverlap of all pairs, with ties counting as half).
+
+**The Clearinghouse does not remove participants with such a trend.** It
+gives the study a lower rating, unless enough other participants meet
+all of its criteria.
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+follows this: it reports the trends and keeps everyone.
+`exclude_baseline_trend` leaves these participants out instead. If you
+want this, preregister it.
+
+#### How often is the check wrong?
+
+This table shows how often different checks found an improving baseline,
+in 3000 simulated baselines per cell. “No trend” is false alarms, which
+should be rare. “Trend” is an improvement of 0.1 standard deviations per
+timepoint, which should be found often.
+
+| Check | No trend, 6 scores | 10 scores | 15 scores | Trend, 6 scores | 10 scores | 15 scores |
+|:---|---:|---:|---:|---:|---:|---:|
+| Clearinghouse: nonoverlap above .85 | 10% | 6% | 4% | 17% | 17% | 19% |
+| Slope of the ranks (`trend_A`) above 0.5 | 15% | 7% | 3% | 25% | 26% | 35% |
+| 95% interval of `trend_A` above 0 | 3% | 3% | 3% | 6% | 13% | 33% |
+| Kendall’s test, one-sided | 3% | 4% | 5% | 6% | 15% | 42% |
+
+- **No check works well in short baselines.** Those that miss fewer
+  trends also give more false alarms. With 4 scores, the Clearinghouse’s
+  check gave 27% false alarms.
+- **The Clearinghouse’s check hardly improves with longer baselines**,
+  because it always looks at only the last three scores. With 15 scores,
+  the others found more trends.
+- **Autocorrelation adds false alarms.** At an autocorrelation of 0.3,
+  the Clearinghouse’s check gave 15% with 6 scores, and 11% with 10.
+
+We use the Clearinghouse’s check because it is an established convention
+that can be named in a preregistration, and not because it is accurate.
+
+#### Does leaving participants out help?
+
+This table compares the results of
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+with everyone and without participants with an improving baseline. There
+were 400 simulated studies per row, with 6 participants, 20 timepoints,
+staggered starts, an autocorrelation of 0.2, and time in the model
+(`time = "linear"`). The bias is in standard deviations of one
+participant’s scores, and power is for a true change of 1.
+
+| Changes that the intervention did not cause | Studies with such a baseline | Bias, everyone | Bias, left out | Power, everyone | Power, left out |
+|:---|---:|---:|---:|---:|---:|
+| None | 38% | 0.04 | 0.09 | 68% | 66% |
+| Everyone improves equally | 53% | 0.04 | 0.11 | 68% | 65% |
+| Everyone improves, but some faster | 55% | 0.01 | 0.08 | 52% | 51% |
+| A third improve during the first 6 timepoints | 51% | -0.01 | 0.03 | 60% | 55% |
+
+- **Leaving participants out did not make the results more accurate in
+  any of these conditions**, even if participants had different trends.
+  The estimates were slightly too large, because people with high scores
+  just before phase B are the ones who are removed.
+- **It does not replace time in the model.** If everyone improved
+  equally and time was left out of the model, the bias was 0.48 with
+  everyone and 0.49 after leaving participants out.
+- **Some studies became too small.** With 4 participants, 4-10% of
+  studies had fewer than three left, which is too few for the model.
+- **Choosing afterwards adds false positives.** Without an effect, 3-4%
+  of studies were significant with everyone, and 4-5% if whichever
+  result was significant was reported.
+
+These simulations cover only a few situations. There can be good reasons
+to require a stable baseline, such as an outcome that is known to
+recover by itself. A better way to do so is to plan longer baselines and
+random starts. See
+[`vignette("plan-a-study")`](https://ianhussey.github.io/sced/articles/plan-a-study.md).
+
+There is no option to leave out participants with an unusually variable
+baseline.
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
-could leave out participants with a baseline trend or an unusually
-variable baseline. We removed this. Any cutoff is a convention, the
-checks are imprecise when baselines are short, and choosing whom to
-leave out after seeing the data can bias the result. To deal with
-changes over time, include time in
-[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md).
+had one until version 0.13.0.
 
 ## Power
 
@@ -331,3 +407,7 @@ Valentine, J. C., Pigott, T. D., & Rothstein, H. R. (2010). How many
 studies do you need? A primer on statistical power for meta-analysis.
 *Journal of Educational and Behavioral Statistics, 35*(2), 215-247.
 <https://doi.org/10.3102/1076998609346961>
+
+What Works Clearinghouse. (2022). *What Works Clearinghouse procedures
+and standards handbook, version 5.0*. U.S. Department of Education,
+Institute of Education Sciences.

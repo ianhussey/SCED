@@ -11,7 +11,7 @@ i.e., whether they were still changed."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,8 @@ i.e., whether they were still changed.</p>
 <span>  <span class="va">data</span>,</span>
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"linear"</span><span class="op">)</span>,</span>
 <span>  autocorrelation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  improvement <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  improvement <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude_baseline_trend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"increasing"</span>, <span class="st">"decreasing"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -91,6 +92,13 @@ whole number timepoints. Gaps between timepoints are taken into account.</p></dd
 <dd><p>Whether <code>"higher"</code> or <code>"lower"</code> scores are an improvement. With <code>"lower"</code>, a positive change means that
 scores were lower at follow-up, so positive changes are always improvements. With <code>"higher"</code> or <code>NULL</code>, it means that
 scores were higher at follow-up. This does not affect the means in <code>participants</code>, <code>code</code>, and <code>model_fit</code>.</p></dd>
+
+
+<dt id="arg-exclude-baseline-trend">exclude_baseline_trend<a class="anchor" aria-label="anchor" href="#arg-exclude-baseline-trend"></a></dt>
+<dd><p>Which participants to leave out because of a trend in their first phase A. <code>"none"</code> keeps
+everyone. <code>"increasing"</code> leaves out those whose scores were already increasing: use this if higher scores are an
+improvement. <code>"decreasing"</code> leaves out those whose scores were already decreasing: use this if lower scores are. See the
+section on baseline trends.</p></dd>
 
 </dl></div>
     <div class="section level2">

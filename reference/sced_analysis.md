@@ -116,6 +116,14 @@ A tibble with one row per participant and the following columns.
   A make differences between phases difficult to interpret. The
   `_ci_lwr` and `_ci_upr` columns are 95% confidence intervals.
 
+- baseline_nap:
+
+  How much the last three scores of the first phase A are above the
+  earlier ones, from 0 to 1. The What Works Clearinghouse considers
+  values above .85 a trend, if higher scores are an improvement, and
+  below .15 if lower scores are. See
+  [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md).
+
 - autocorrelation:
 
   Estimated correlation between the errors of adjacent measurements,
@@ -262,7 +270,7 @@ how Ruscio's A is combined.
 ``` r
 results <- sced_analysis(data = simulated_data)
 round_df(results, 2)
-#> # A tibble: 6 × 23
+#> # A tibble: 6 × 24
 #>   Participant   n_A   n_B deviation_A deviation_B deviation_A_likely_o…¹ trend_A
 #>         <dbl> <dbl> <dbl>       <dbl>       <dbl> <lgl>                    <dbl>
 #> 1           1    10    20        0.53        1.2  NA                       -0.58
@@ -272,10 +280,10 @@ round_df(results, 2)
 #> 5           5    20    10        1.68        0.47 NA                        0.17
 #> 6           6    20    10        0.52        0.61 NA                        0.05
 #> # ℹ abbreviated name: ¹​deviation_A_likely_outlier
-#> # ℹ 16 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
-#> #   trend_B <dbl>, trend_B_ci_lwr <dbl>, trend_B_ci_upr <dbl>,
-#> #   autocorrelation <dbl>, median_difference <dbl>, ruscios_A <dbl>,
-#> #   ruscios_A_se <dbl>, ruscios_A_ci_lwr <dbl>, ruscios_A_ci_upr <dbl>,
-#> #   hedges_g <dbl>, hedges_g_se <dbl>, hedges_g_ci_lwr <dbl>,
-#> #   hedges_g_ci_upr <dbl>, interval_method <chr>
+#> # ℹ 17 more variables: trend_A_ci_lwr <dbl>, trend_A_ci_upr <dbl>,
+#> #   baseline_nap <dbl>, trend_B <dbl>, trend_B_ci_lwr <dbl>,
+#> #   trend_B_ci_upr <dbl>, autocorrelation <dbl>, median_difference <dbl>,
+#> #   ruscios_A <dbl>, ruscios_A_se <dbl>, ruscios_A_ci_lwr <dbl>,
+#> #   ruscios_A_ci_upr <dbl>, hedges_g <dbl>, hedges_g_se <dbl>,
+#> #   hedges_g_ci_lwr <dbl>, hedges_g_ci_upr <dbl>, interval_method <chr>
 ```

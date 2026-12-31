@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -487,7 +487,7 @@ therefore do not show that everyone changed by the same amount.</p>
 <blockquote>
 <p>All participants’ scores were analysed with one multilevel model,
 fitted by restricted maximum likelihood with the R packages sced
-(version 0.22.0) and nlme (version 3.1.171). It estimated the mean
+(version 0.23.0) and nlme (version 3.1.171). It estimated the mean
 change from phase A to phase B, and allowed participants to differ in
 their baseline level and in their change. It was adjusted for changes
 over time that were the same for all participants, with a separate level
@@ -499,16 +499,19 @@ model before you saw the results, and why. Report any other models that
 you fitted.]</p>
 </blockquote>
 <blockquote>
-<p>The mean change from phase A to phase B was 1.26 points, 95% CI
-[0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores).
-Positive changes mean higher scores in phase B. The 95% prediction
-interval, for the change of a new participant, was [0.31, 2.21]. The
-standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by
-the total standard deviation (design-comparable d), and 1.25, 95% CI
-[0.58, 1.96], when divided by the standard deviation within
-participants. The standard deviation between participants was 0.01 for
-the baseline level and 0.17 for the change. The standard deviation of
-the errors was 1.00, and their autocorrelation was 0.06.</p>
+<p>By the criterion of the What Works Clearinghouse (2022), scores were
+already increasing in the first phase A of 0 of 6 participants, and
+decreasing in that of 0. Nobody was left out because of this. The mean
+change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93],
+t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes
+mean higher scores in phase B. The 95% prediction interval, for the
+change of a new participant, was [0.31, 2.21]. The standardized mean
+change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard
+deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when
+divided by the standard deviation within participants. The standard
+deviation between participants was 0.01 for the baseline level and 0.17
+for the change. The standard deviation of the errors was 1.00, and their
+autocorrelation was 0.06.</p>
 </blockquote>
 <p>Edit it before you use it: replace “points” with the units of your
 scores, and complete the part in square brackets.</p>
@@ -840,8 +843,69 @@ trends.</p>
 </table>
 <p>Intervals on trends are wide when there are few timepoints, so a
 baseline without a clear trend is not evidence that there was no trend.
-Use these columns to interpret the results, and not to decide whom to
-leave out after you have seen the data. That can bias the result.</p>
+Do not use these columns to decide whom to leave out after you have seen
+the data. That can bias the result.</p>
+<p>The What Works Clearinghouse checks baselines in another way. It
+compares the last three scores with all earlier ones, and considers it a
+trend if almost all of them are better:</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_baseline_trend.html">sced_baseline_trend</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Baseline scores"</span>, <span class="st">"Nonoverlap"</span>, <span class="st">"Trend"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">Participant</th>
+<th align="right">Baseline scores</th>
+<th align="right">Nonoverlap</th>
+<th align="left">Trend</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">10</td>
+<td align="right">0.29</td>
+<td align="left">none</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">10</td>
+<td align="right">0.57</td>
+<td align="left">none</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">15</td>
+<td align="right">0.81</td>
+<td align="left">none</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">15</td>
+<td align="right">0.58</td>
+<td align="left">none</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="right">20</td>
+<td align="right">0.55</td>
+<td align="left">none</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="right">20</td>
+<td align="right">0.69</td>
+<td align="left">none</td>
+</tr>
+</tbody>
+</table>
+<p><code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> reports this too, and keeps everyone,
+as the Clearinghouse does. To leave out participants whose baseline was
+already improving, use
+<code>exclude_baseline_trend = "increasing"</code>, or
+<code>"decreasing"</code> if lower scores are better.
+<strong>Preregister this choice</strong>, and report the results with
+everyone too. This check is often wrong in short baselines, as the <a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends">simulations</a>
+show.</p>
 </div>
 <div class="section level3">
 <h3 id="check-for-autocorrelation">Check for autocorrelation<a class="anchor" aria-label="anchor" href="#check-for-autocorrelation"></a>
@@ -854,7 +918,7 @@ multilevel model estimates autocorrelation and accounts for it.</p>
 <p><code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code> estimates this, pooled across
 participants. An estimate of 0 means that adjacent measurements are no
 more similar than others in the same phase.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_autocorrelation.html">sced_autocorrelation</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
 <span><span class="co">##   participants autocorrelation autocorrelation_ci_lwr autocorrelation_ci_upr</span></span>
@@ -863,7 +927,7 @@ more similar than others in the same phase.</p>
 <p>Even the pooled estimate is often imprecise.
 <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> therefore shows each participant’s
 Hedges’ g and its interval under several assumed autocorrelations:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_sensitivity.html">sced_sensitivity</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sensitivity</span><span class="op">$</span><span class="va">results</span>, <span class="va">Participant</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -926,7 +990,7 @@ significant even though the intervention does nothing. This happened in
 <p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> fits a random effects meta-analysis
 to the Hedges’ g values, and returns text that reports the results. It
 warns you each time that it is not adjusted for time.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Warning: This meta-analysis is not adjusted for time, so any change over time,</span></span>
 <span><span class="co">## such as natural recovery, is counted as part of the effect. Use</span></span>
@@ -955,12 +1019,12 @@ in a new participant, so it is wider when effects differ between
 participants.</p>
 <p>The fitted model can be passed to metafor’s functions, e.g., to draw
 a forest plot.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span>,</span>
 <span>                xlab <span class="op">=</span> <span class="st">"Hedges' g"</span>,</span>
 <span>                addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sced_files/figure-html/unnamed-chunk-26-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="sced_files/figure-html/unnamed-chunk-27-1.png" class="r-plt" alt="" width="672"></p>
 <p>The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
 intervals that <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returns.</p>
@@ -976,7 +1040,7 @@ randomly assigns participants to starts.</p>
 meta-analysis, which takes no account of time. <code>tau2</code> is the
 variance of true effects between participants, on the same scale as the
 tau<sup>2</sup> that <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> reports.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/power_meta.html">power_meta</a></span><span class="op">(</span>yi <span class="op">=</span> <span class="fl">1</span>,       <span class="co"># mean Hedges' g to detect</span></span>
 <span>           ni <span class="op">=</span> <span class="fl">15</span>,      <span class="co"># data points per phase</span></span>
 <span>           k <span class="op">=</span> <span class="fl">6</span>,        <span class="co"># participants</span></span>
@@ -987,7 +1051,7 @@ tau<sup>2</sup> that <code><a href="../reference/sced_meta_analysis.html">sced_m
 heterogeneity instead: 0.33 is small, 1 is moderate, and 3 is large.</p>
 <p><code><a href="../reference/simulate_data.html">simulate_data()</a></code> creates data that you can use to try out
 an analysis before you collect or look at the real data.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/simulate_data.html">simulate_data</a></span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">2</span>, timepoints_a <span class="op">=</span> <span class="fl">10</span>, timepoints_b <span class="op">=</span> <span class="fl">10</span>, cohens_d <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 40 × 4</span></span></span>

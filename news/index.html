@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,19 @@
       <small>Source: <a href="https://github.com/ianhussey/sced/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.23.0" id="sced-0230">sced 0.23.0<a class="anchor" aria-label="anchor" href="#sced-0230"></a></h2>
+<p>You can now choose what to do about participants whose scores were already improving in phase A. Results are unchanged unless you ask for something else.</p>
+<ul><li>New function <code><a href="../reference/sced_baseline_trend.html">sced_baseline_trend()</a></code> checks each participant’s baseline with the method of the What Works Clearinghouse (2022): a nonoverlap of all pairs above .85 between the last three scores and all earlier ones.</li>
+<li>
+<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code> reports the results of this check in <code>baseline_trend</code> and in the text for an article. It keeps everyone by default, because the Clearinghouse gives such studies a lower rating but does not remove participants.</li>
+<li>New argument <code>exclude_baseline_trend</code> in <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>, <code><a href="../reference/sced_followup.html">sced_followup()</a></code>, and <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> leaves these participants out. Preregister this choice, and report the results with everyone too. It replaces <code>baseline_trend_exclusion_criterion</code>, which was removed in version 0.13.0. The plots show who was left out of a model.</li>
+<li>
+<code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> has a new column, <code>baseline_nap</code>.</li>
+<li>The app asks about this too, and lists the results with and without these participants if you looked at both.</li>
+<li>
+<a href="https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends">Analytic choices</a> has simulations of how often such checks are wrong, and of what leaving participants out does to the results.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.22.0" id="sced-0220">sced 0.22.0<a class="anchor" aria-label="anchor" href="#sced-0220"></a></h2>
 <p>Data can now include a follow-up. Results are unchanged for data without one.</p>

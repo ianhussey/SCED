@@ -37,6 +37,8 @@ Check the model and describe the study
 
 - [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
   : Describe the design as it was carried out
+- [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md)
+  : Check each participant's baseline for a trend
 - [`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
   : Check the assumptions of the multilevel model
 - [`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md)

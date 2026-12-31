@@ -1,5 +1,39 @@
 # Changelog
 
+## sced 0.23.0
+
+You can now choose what to do about participants whose scores were
+already improving in phase A. Results are unchanged unless you ask for
+something else.
+
+- New function
+  [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md)
+  checks each participant’s baseline with the method of the What Works
+  Clearinghouse (2022): a nonoverlap of all pairs above .85 between the
+  last three scores and all earlier ones.
+- [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+  reports the results of this check in `baseline_trend` and in the text
+  for an article. It keeps everyone by default, because the
+  Clearinghouse gives such studies a lower rating but does not remove
+  participants.
+- New argument `exclude_baseline_trend` in
+  [`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md),
+  [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md),
+  and
+  [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)
+  leaves these participants out. Preregister this choice, and report the
+  results with everyone too. It replaces
+  `baseline_trend_exclusion_criterion`, which was removed in version
+  0.13.0. The plots show who was left out of a model.
+- [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
+  has a new column, `baseline_nap`.
+- The app asks about this too, and lists the results with and without
+  these participants if you looked at both.
+- [Analytic
+  choices](https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends)
+  has simulations of how often such checks are wrong, and of what
+  leaving participants out does to the results.
+
 ## sced 0.22.0
 
 Data can now include a follow-up. Results are unchanged for data without

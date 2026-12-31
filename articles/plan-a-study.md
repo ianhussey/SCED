@@ -193,8 +193,9 @@ small *p* value. There is a warning if it could not go below .05.
   in each later phase. After the study,
   [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
   shows what you achieved.
-- **Write down your analysis**, including the `time` and `effect`
-  options and the test’s direction, and preregister it.
+- **Write down your analysis**, including the `time`, `effect`, and
+  `exclude_baseline_trend` options and the test’s direction, and
+  preregister it.
 - **Keep to the assigned starts.** If one changes, report it.
 - **Get the data template** with
   [`sced_template()`](https://ianhussey.github.io/sced/reference/sced_template.md).

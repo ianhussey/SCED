@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -677,13 +677,194 @@ have continued unchanged.</p>
 <p><strong>Variability.</strong> Participants are flagged if their
 baseline is much more variable than others’. Because this is relative to
 the sample, it cannot show whether baselines are stable in general.</p>
-<p><strong>No exclusions.</strong> Until version 0.13.0,
-<code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> could leave out participants with a
-baseline trend or an unusually variable baseline. We removed this. Any
-cutoff is a convention, the checks are imprecise when baselines are
-short, and choosing whom to leave out after seeing the data can bias the
-result. To deal with changes over time, include time in
-<code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>.</p>
+<div class="section level3">
+<h3 id="baseline-trends">Baseline trends<a class="anchor" aria-label="anchor" href="#baseline-trends"></a>
+</h3>
+<p>If someone was already improving before the intervention started,
+their change is hard to interpret. <code><a href="../reference/sced_baseline_trend.html">sced_baseline_trend()</a></code>
+checks this with the method of the What Works Clearinghouse (2022). It
+compares the last three scores of the first phase A with all earlier
+ones. There is a trend if more than 85% of these pairs show an
+improvement (nonoverlap of all pairs, with ties counting as half).</p>
+<p><strong>The Clearinghouse does not remove participants with such a
+trend.</strong> It gives the study a lower rating, unless enough other
+participants meet all of its criteria. <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>
+follows this: it reports the trends and keeps everyone.
+<code>exclude_baseline_trend</code> leaves these participants out
+instead. If you want this, preregister it.</p>
+<div class="section level4">
+<h4 id="how-often-is-the-check-wrong">How often is the check wrong?<a class="anchor" aria-label="anchor" href="#how-often-is-the-check-wrong"></a>
+</h4>
+<p>This table shows how often different checks found an improving
+baseline, in 3000 simulated baselines per cell. “No trend” is false
+alarms, which should be rare. “Trend” is an improvement of 0.1 standard
+deviations per timepoint, which should be found often.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Check</th>
+<th align="right">No trend, 6 scores</th>
+<th align="right">10 scores</th>
+<th align="right">15 scores</th>
+<th align="right">Trend, 6 scores</th>
+<th align="right">10 scores</th>
+<th align="right">15 scores</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Clearinghouse: nonoverlap above .85</td>
+<td align="right">10%</td>
+<td align="right">6%</td>
+<td align="right">4%</td>
+<td align="right">17%</td>
+<td align="right">17%</td>
+<td align="right">19%</td>
+</tr>
+<tr class="even">
+<td align="left">Slope of the ranks (<code>trend_A</code>) above
+0.5</td>
+<td align="right">15%</td>
+<td align="right">7%</td>
+<td align="right">3%</td>
+<td align="right">25%</td>
+<td align="right">26%</td>
+<td align="right">35%</td>
+</tr>
+<tr class="odd">
+<td align="left">95% interval of <code>trend_A</code> above 0</td>
+<td align="right">3%</td>
+<td align="right">3%</td>
+<td align="right">3%</td>
+<td align="right">6%</td>
+<td align="right">13%</td>
+<td align="right">33%</td>
+</tr>
+<tr class="even">
+<td align="left">Kendall’s test, one-sided</td>
+<td align="right">3%</td>
+<td align="right">4%</td>
+<td align="right">5%</td>
+<td align="right">6%</td>
+<td align="right">15%</td>
+<td align="right">42%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<strong>No check works well in short baselines.</strong> Those that
+miss fewer trends also give more false alarms. With 4 scores, the
+Clearinghouse’s check gave 27% false alarms.</li>
+<li>
+<strong>The Clearinghouse’s check hardly improves with longer
+baselines</strong>, because it always looks at only the last three
+scores. With 15 scores, the others found more trends.</li>
+<li>
+<strong>Autocorrelation adds false alarms.</strong> At an
+autocorrelation of 0.3, the Clearinghouse’s check gave 15% with 6
+scores, and 11% with 10.</li>
+</ul>
+<p>We use the Clearinghouse’s check because it is an established
+convention that can be named in a preregistration, and not because it is
+accurate.</p>
+</div>
+<div class="section level4">
+<h4 id="does-leaving-participants-out-help">Does leaving participants out help?<a class="anchor" aria-label="anchor" href="#does-leaving-participants-out-help"></a>
+</h4>
+<p>This table compares the results of <code><a href="../reference/sced_multilevel.html">sced_multilevel()</a></code>
+with everyone and without participants with an improving baseline. There
+were 400 simulated studies per row, with 6 participants, 20 timepoints,
+staggered starts, an autocorrelation of 0.2, and time in the model
+(<code>time = "linear"</code>). The bias is in standard deviations of
+one participant’s scores, and power is for a true change of 1.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Changes that the intervention did not cause</th>
+<th align="right">Studies with such a baseline</th>
+<th align="right">Bias, everyone</th>
+<th align="right">Bias, left out</th>
+<th align="right">Power, everyone</th>
+<th align="right">Power, left out</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">None</td>
+<td align="right">38%</td>
+<td align="right">0.04</td>
+<td align="right">0.09</td>
+<td align="right">68%</td>
+<td align="right">66%</td>
+</tr>
+<tr class="even">
+<td align="left">Everyone improves equally</td>
+<td align="right">53%</td>
+<td align="right">0.04</td>
+<td align="right">0.11</td>
+<td align="right">68%</td>
+<td align="right">65%</td>
+</tr>
+<tr class="odd">
+<td align="left">Everyone improves, but some faster</td>
+<td align="right">55%</td>
+<td align="right">0.01</td>
+<td align="right">0.08</td>
+<td align="right">52%</td>
+<td align="right">51%</td>
+</tr>
+<tr class="even">
+<td align="left">A third improve during the first 6 timepoints</td>
+<td align="right">51%</td>
+<td align="right">-0.01</td>
+<td align="right">0.03</td>
+<td align="right">60%</td>
+<td align="right">55%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<strong>Leaving participants out did not make the results more
+accurate in any of these conditions</strong>, even if participants had
+different trends. The estimates were slightly too large, because people
+with high scores just before phase B are the ones who are removed.</li>
+<li>
+<strong>It does not replace time in the model.</strong> If everyone
+improved equally and time was left out of the model, the bias was 0.48
+with everyone and 0.49 after leaving participants out.</li>
+<li>
+<strong>Some studies became too small.</strong> With 4 participants,
+4-10% of studies had fewer than three left, which is too few for the
+model.</li>
+<li>
+<strong>Choosing afterwards adds false positives.</strong> Without
+an effect, 3-4% of studies were significant with everyone, and 4-5% if
+whichever result was significant was reported.</li>
+</ul>
+<p>These simulations cover only a few situations. There can be good
+reasons to require a stable baseline, such as an outcome that is known
+to recover by itself. A better way to do so is to plan longer baselines
+and random starts. See <code><a href="../articles/plan-a-study.html">vignette("plan-a-study")</a></code>.</p>
+<p>There is no option to leave out participants with an unusually
+variable baseline. <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> had one until
+version 0.13.0.</p>
+</div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="power">Power<a class="anchor" aria-label="anchor" href="#power"></a>
@@ -709,6 +890,9 @@ Robustness to base rates and other factors. <em>Psychological Methods,
 many studies do you need? A primer on statistical power for
 meta-analysis. <em>Journal of Educational and Behavioral Statistics,
 35</em>(2), 215-247. <a href="https://doi.org/10.3102/1076998609346961" class="external-link uri">https://doi.org/10.3102/1076998609346961</a></p>
+<p>What Works Clearinghouse. (2022). <em>What Works Clearinghouse
+procedures and standards handbook, version 5.0</em>. U.S. Department of
+Education, Institute of Education Sciences.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

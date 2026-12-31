@@ -11,7 +11,7 @@ around a mean across participants. The change is in the units of Score."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.23.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,8 @@ around a mean across participants. The change is in the units of <code>Score</co
 <span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"linear"</span>, <span class="st">"calendar"</span><span class="op">)</span>,</span>
 <span>  autocorrelation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  improvement <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"immediate"</span>, <span class="st">"gradual"</span><span class="op">)</span></span>
+<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"immediate"</span>, <span class="st">"gradual"</span><span class="op">)</span>,</span>
+<span>  exclude_baseline_trend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"increasing"</span>, <span class="st">"decreasing"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,6 +103,13 @@ whole number timepoints. Gaps between timepoints are taken into account.</p></dd
 amount. <code>"gradual"</code> lets the change grow in a straight line during phase B, and estimates its mean over phase B. See
 the section on effects that build up gradually.</p></dd>
 
+
+<dt id="arg-exclude-baseline-trend">exclude_baseline_trend<a class="anchor" aria-label="anchor" href="#arg-exclude-baseline-trend"></a></dt>
+<dd><p>Which participants to leave out because of a trend in their first phase A. <code>"none"</code> keeps
+everyone. <code>"increasing"</code> leaves out those whose scores were already increasing: use this if higher scores are an
+improvement. <code>"decreasing"</code> leaves out those whose scores were already decreasing: use this if lower scores are. See the
+section on baseline trends.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -128,6 +136,9 @@ the section on effects that build up gradually.</p></dd>
 
 <dt>improvement</dt>
 <dd><p>The value of <code>improvement</code>, for your records and for the plots, or <code>NA</code> if it was not set.</p></dd>
+
+<dt>baseline_trend</dt>
+<dd><p>The result of <code><a href="sced_baseline_trend.html">sced_baseline_trend()</a></code> for all participants, with the column <code>excluded</code> for whether they were left out. All other elements are about the participants who were not.</p></dd>
 
 <dt>report</dt>
 <dd><p>Text for your article, as a character vector with the elements <code>method</code> and <code>results</code>. <strong>Edit it before you use it</strong>: replace "points" with the units of your scores, and complete the part in square brackets. Report the design (<code><a href="sced_design.html">sced_design()</a></code>) and the checks of the model (<code><a href="sced_plot_residuals.html">sced_plot_residuals()</a></code>) as well.</p></dd>
@@ -237,6 +248,20 @@ estimate wrongly excluded zero for that participant about half of the time, so n
 was a change overall. Use <code>effect</code>, which is about all of them.</p>
     </div>
     <div class="section level2">
+    <h2 id="baseline-trends">Baseline trends<a class="anchor" aria-label="anchor" href="#baseline-trends"></a></h2>
+
+
+<p>If someone's scores were already improving in phase A, their change is hard to interpret. <code>baseline_trend</code> shows who this
+may apply to, by the check of the What Works Clearinghouse (2022). By default everyone is kept, as the Clearinghouse gives
+a study with such baselines a lower rating, but does not remove participants. <code>exclude_baseline_trend</code> leaves
+them out instead.</p>
+<p><strong>Choose before you look at the data, and preregister the choice.</strong> If you leave participants out, report the
+results with everyone too. The check is imprecise in short baselines, so it leaves out people without a trend, and keeps
+people with one. See <code><a href="sced_baseline_trend.html">sced_baseline_trend()</a></code>. Including <code>time</code> in the model deals with changes that all participants share,
+without leaving anyone out. In simulations, leaving participants out did not make the results more accurate, and the
+estimates became slightly too large. See <code><a href="../articles/analytic-choices.html">vignette("analytic-choices")</a></code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Donner, A., &amp; Zou, G. Y. (2012). Closed-form confidence intervals for functions of the normal mean and standard
 deviation. <em>Statistical Methods in Medical Research, 21</em>(4), 347-359. <a href="https://doi.org/10.1177/0962280210383082" class="external-link">doi:10.1177/0962280210383082</a></p>
@@ -245,6 +270,8 @@ deviation. <em>Statistical Methods in Medical Research, 21</em>(4), 347-359. <a 
 <p>Pustejovsky, J. E., Hedges, L. V., &amp; Shadish, W. R. (2014). Design-comparable effect sizes in multiple baseline
 designs: A general modeling framework. <em>Journal of Educational and Behavioral Statistics, 39</em>(5), 368-393.
 <a href="https://doi.org/10.3102/1076998614547577" class="external-link">doi:10.3102/1076998614547577</a></p>
+<p>What Works Clearinghouse. (2022). <em>What Works Clearinghouse procedures and standards handbook, version 5.0</em>. U.S.
+Department of Education, Institute of Education Sciences.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -287,9 +314,9 @@ designs: A general modeling framework. <em>Journal of Educational and Behavioral
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5            3.149946   1.402292</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6            2.491951   1.259593</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">multilevel</span><span class="op">$</span><span class="va">report</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.22.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.23.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> By the criterion of the What Works Clearinghouse (2022), scores were already increasing in the first phase A of 0 of 6 participants, and decreasing in that of 0. Nobody was left out because of this. The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">multilevel</span><span class="op">$</span><span class="va">code</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> nlme::lme(Score ~ Condition + factor(Timepoint),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           random = list(Participant = nlme::pdDiag(~ Condition)),</span>

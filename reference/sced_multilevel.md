@@ -14,7 +14,8 @@ sced_multilevel(
   time = c("none", "linear", "calendar"),
   autocorrelation = TRUE,
   improvement = NULL,
-  effect = c("immediate", "gradual")
+  effect = c("immediate", "gradual"),
+  exclude_baseline_trend = c("none", "increasing", "decreasing")
 )
 ```
 
@@ -69,6 +70,15 @@ sced_multilevel(
   and stay changed by the same amount. `"gradual"` lets the change grow
   in a straight line during phase B, and estimates its mean over
   phase B. See the section on effects that build up gradually.
+
+- exclude_baseline_trend:
+
+  Which participants to leave out because of a trend in their first
+  phase A. `"none"` keeps everyone. `"increasing"` leaves out those
+  whose scores were already increasing: use this if higher scores are an
+  improvement. `"decreasing"` leaves out those whose scores were already
+  decreasing: use this if lower scores are. See the section on baseline
+  trends.
 
 ## Value
 
@@ -133,6 +143,13 @@ A list with the following elements.
 
   The value of `improvement`, for your records and for the plots, or
   `NA` if it was not set.
+
+- baseline_trend:
+
+  The result of
+  [`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md)
+  for all participants, with the column `excluded` for whether they were
+  left out. All other elements are about the participants who were not.
 
 - report:
 
@@ -304,6 +321,26 @@ Neither has a *p* value, on purpose. Do not count the participants whose
 intervals exclude zero to judge whether there was a change overall. Use
 `effect`, which is about all of them.
 
+## Baseline trends
+
+If someone's scores were already improving in phase A, their change is
+hard to interpret. `baseline_trend` shows who this may apply to, by the
+check of the What Works Clearinghouse (2022). By default everyone is
+kept, as the Clearinghouse gives a study with such baselines a lower
+rating, but does not remove participants. `exclude_baseline_trend`
+leaves them out instead.
+
+**Choose before you look at the data, and preregister the choice.** If
+you leave participants out, report the results with everyone too. The
+check is imprecise in short baselines, so it leaves out people without a
+trend, and keeps people with one. See
+[`sced_baseline_trend()`](https://ianhussey.github.io/sced/reference/sced_baseline_trend.md).
+Including `time` in the model deals with changes that all participants
+share, without leaving anyone out. In simulations, leaving participants
+out did not make the results more accurate, and the estimates became
+slightly too large. See
+[`vignette("analytic-choices")`](https://ianhussey.github.io/sced/articles/analytic-choices.md).
+
 ## References
 
 Donner, A., & Zou, G. Y. (2012). Closed-form confidence intervals for
@@ -320,6 +357,10 @@ Design-comparable effect sizes in multiple baseline designs: A general
 modeling framework. *Journal of Educational and Behavioral Statistics,
 39*(5), 368-393.
 [doi:10.3102/1076998614547577](https://doi.org/10.3102/1076998614547577)
+
+What Works Clearinghouse. (2022). *What Works Clearinghouse procedures
+and standards handbook, version 5.0*. U.S. Department of Education,
+Institute of Education Sciences.
 
 ## See also
 
@@ -367,9 +408,9 @@ multilevel$participants
 #> 5            3.149946   1.402292
 #> 6            2.491951   1.259593
 cat(multilevel$report, sep = "\n\n")
-#> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.22.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]
+#> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.23.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]
 #> 
-#> The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.
+#> By the criterion of the What Works Clearinghouse (2022), scores were already increasing in the first phase A of 0 of 6 participants, and decreasing in that of 0. Nobody was left out because of this. The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.
 cat(multilevel$code)
 #> nlme::lme(Score ~ Condition + factor(Timepoint),
 #>           random = list(Participant = nlme::pdDiag(~ Condition)),

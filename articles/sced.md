@@ -370,7 +370,7 @@ cat(paste(">", multilevel$report), sep = "\n\n")
 
 > All participants’ scores were analysed with one multilevel model,
 > fitted by restricted maximum likelihood with the R packages sced
-> (version 0.22.0) and nlme (version 3.1.171). It estimated the mean
+> (version 0.23.0) and nlme (version 3.1.171). It estimated the mean
 > change from phase A to phase B, and allowed participants to differ in
 > their baseline level and in their change. It was adjusted for changes
 > over time that were the same for all participants, with a separate
@@ -381,17 +381,19 @@ cat(paste(">", multilevel$report), sep = "\n\n")
 > whether you chose this model before you saw the results, and why.
 > Report any other models that you fitted.\]
 
-> The mean change from phase A to phase B was 1.26 points, 95% CI
-> \[0.59, 1.93\], t(37.3) = 3.81, p = .0005 (6 participants, 180
-> scores). Positive changes mean higher scores in phase B. The 95%
-> prediction interval, for the change of a new participant, was \[0.31,
-> 2.21\]. The standardized mean change was 1.25, 95% CI \[0.58, 1.96\],
-> when divided by the total standard deviation (design-comparable d),
-> and 1.25, 95% CI \[0.58, 1.96\], when divided by the standard
-> deviation within participants. The standard deviation between
-> participants was 0.01 for the baseline level and 0.17 for the change.
-> The standard deviation of the errors was 1.00, and their
-> autocorrelation was 0.06.
+> By the criterion of the What Works Clearinghouse (2022), scores were
+> already increasing in the first phase A of 0 of 6 participants, and
+> decreasing in that of 0. Nobody was left out because of this. The mean
+> change from phase A to phase B was 1.26 points, 95% CI \[0.59, 1.93\],
+> t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive
+> changes mean higher scores in phase B. The 95% prediction interval,
+> for the change of a new participant, was \[0.31, 2.21\]. The
+> standardized mean change was 1.25, 95% CI \[0.58, 1.96\], when divided
+> by the total standard deviation (design-comparable d), and 1.25, 95%
+> CI \[0.58, 1.96\], when divided by the standard deviation within
+> participants. The standard deviation between participants was 0.01 for
+> the baseline level and 0.17 for the change. The standard deviation of
+> the errors was 1.00, and their autocorrelation was 0.06.
 
 Edit it before you use it: replace “points” with the units of your
 scores, and complete the part in square brackets.
@@ -517,8 +519,37 @@ results[c("Participant", "trend_A", "trend_A_ci_lwr", "trend_A_ci_upr", "deviati
 
 Intervals on trends are wide when there are few timepoints, so a
 baseline without a clear trend is not evidence that there was no trend.
-Use these columns to interpret the results, and not to decide whom to
-leave out after you have seen the data. That can bias the result.
+Do not use these columns to decide whom to leave out after you have seen
+the data. That can bias the result.
+
+The What Works Clearinghouse checks baselines in another way. It
+compares the last three scores with all earlier ones, and considers it a
+trend if almost all of them are better:
+
+``` r
+
+sced_baseline_trend(simulated_data) |>
+  round_df(2) |>
+  knitr::kable(col.names = c("Participant", "Baseline scores", "Nonoverlap", "Trend"))
+```
+
+| Participant | Baseline scores | Nonoverlap | Trend |
+|------------:|----------------:|-----------:|:------|
+|           1 |              10 |       0.29 | none  |
+|           2 |              10 |       0.57 | none  |
+|           3 |              15 |       0.81 | none  |
+|           4 |              15 |       0.58 | none  |
+|           5 |              20 |       0.55 | none  |
+|           6 |              20 |       0.69 | none  |
+
+[`sced_multilevel()`](https://ianhussey.github.io/sced/reference/sced_multilevel.md)
+reports this too, and keeps everyone, as the Clearinghouse does. To
+leave out participants whose baseline was already improving, use
+`exclude_baseline_trend = "increasing"`, or `"decreasing"` if lower
+scores are better. **Preregister this choice**, and report the results
+with everyone too. This check is often wrong in short baselines, as the
+[simulations](https://ianhussey.github.io/sced/articles/analytic-choices.html#baseline-trends)
+show.
 
 ### Check for autocorrelation
 
@@ -628,7 +659,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](sced_files/figure-html/unnamed-chunk-26-1.png)
+![](sced_files/figure-html/unnamed-chunk-27-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
