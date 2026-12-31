@@ -16,7 +16,7 @@ Use \code{\link[=sced_plot]{sced_plot()}} to plot each participant's data, \code
 plot, \code{\link[=sced_multilevel]{sced_multilevel()}} to analyse all participants together, \code{\link[=sced_analysis]{sced_analysis()}} to describe each participant's change,
 \code{\link[=sced_design]{sced_design()}} to describe the design, \code{\link[=sced_plot_residuals]{sced_plot_residuals()}} to check the model, \code{\link[=sced_changes]{sced_changes()}} to compare consecutive phases in designs such as ABAB, and \code{\link[=sced_meta_analysis]{sced_meta_analysis()}} to combine
 participants if a multilevel model cannot be used. The included dataset \link{simulated_data} shows the format that data must be in.
-See \code{vignette("sced")} for a worked example, or use \code{\link[=sced_app]{sced_app()}} to plot and analyse data without writing code.
+See \code{vignette("sced")} for a worked example, or use \code{\link[=run_app]{run_app()}} to plot and analyse data without writing code.
 }
 \seealso{
 Useful links:

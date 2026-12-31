@@ -68,7 +68,7 @@ You can also load the file, plot it, and analyse it without writing any code, in
 ```{r eval=FALSE}
 install.packages(c("shiny", "bslib", "zip"))
 
-sced_app()
+run_app()
 ```
 
 # Check it

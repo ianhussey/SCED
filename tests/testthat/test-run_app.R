@@ -2,7 +2,7 @@ skip_if_not_installed("shiny", "1.7.4")
 skip_if_not_installed("bslib", "0.6.0")
 skip_if_not_installed("zip")
 
-app <- system.file("app", package = "sced")
+app <- system.file("apps", "sced", package = "sced")
 helpers <- new.env()
 sys.source(file.path(app, "R", "helpers.R"), helpers)
 
@@ -18,8 +18,25 @@ upload <- function(data) {
   data.frame(name = "data.csv", datapath = file)
 }
 
-test_that("sced_app() returns an app", {
-  expect_s3_class(sced_app(), "shiny.appobj")
+test_that("the app ships with the package", {
+  expect_identical(list_apps(), "sced")
+  expect_true(file.exists(file.path(app, "app.R")))
+  expect_s3_class(shiny::shinyAppDir(app), "shiny.appobj")
+})
+
+test_that("run_app() opens the app, and rejects unknown apps", {
+  opened <- NULL
+  local_mocked_bindings(runApp = function(appDir, ...) opened <<- list(appDir, ...), .package = "shiny")
+  run_app(port = 1234)
+  expect_equal(opened, list(app, display.mode = "normal", port = 1234))
+  expect_error(run_app("nope"), "should be")
+})
+
+test_that("sced_app() still opens the app, with a warning", {
+  opened <- NULL
+  local_mocked_bindings(runApp = function(appDir, ...) opened <<- appDir, .package = "shiny")
+  expect_warning(sced_app(), "run_app", class = "deprecatedWarning")
+  expect_equal(opened, app)
 })
 
 test_that("messages, warnings, and errors are collected", {

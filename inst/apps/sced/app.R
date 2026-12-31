@@ -1,4 +1,4 @@
-# The app that sced_app() opens. Helper functions are in R/helpers.R, which Shiny loads by itself.
+# The app that run_app() opens. Helper functions are in R/helpers.R, which Shiny loads by itself.
 library(shiny)
 library(bslib)
 

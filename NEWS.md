@@ -1,3 +1,8 @@
+# sced 0.25.0
+
+* The app is now opened with `run_app()`, as in the packages recalc, strait, and truffle. `sced_app()` still works, but gives a warning that it is deprecated. `list_apps()` lists the apps in the package. Arguments such as `port` and `launch.browser` are passed to `shiny::runApp()`.
+* The source of the app moved from `inst/app/` to `inst/apps/sced/`. The app itself, and its [address on the website](https://ianhussey.github.io/sced/app/), are unchanged.
+
 # sced 0.24.5
 
 * `sced_plot()` now joins the phase change lines of neighbouring panels into one stepped line by default, as is common for multiple baseline designs. The app does so too. Use `stepped_phase_change = FALSE` for the previous plot, with a separate line in each panel. Results are unchanged.
