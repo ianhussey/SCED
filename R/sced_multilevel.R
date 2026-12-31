@@ -117,10 +117,11 @@
 #'   \item{slope}{With `effect = "gradual"`, a data frame with how much the change grows per timepoint in phase B, its standard error, degrees of freedom, and 95% confidence interval. Otherwise `NULL`.}
 #'   \item{standardized}{Data frame with the standardized mean change, its 95% confidence interval (`ci_lwr`, `ci_upr`), and its 95% prediction interval (`pi_lwr`, `pi_upr`), with one row per `denominator`: `"total"` and `"within"`. `sd` is the standard deviation that the change was divided by, in the units of `Score`, and `sd_df` its approximate degrees of freedom. See the section on the standardized change.}
 #'   \item{participants}{Data frame with each participant's means and change, in the units of `Score`. `mean_A` and `mean_B` are the means of their scores in each condition. `adjusted_mean_B` is `mean_A` plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. `difference` is `mean_B` minus `mean_A`, which is not adjusted for time. `adjusted` is their own change with its 95% confidence interval (`adjusted_ci_lwr`, `adjusted_ci_upr`), adjusted for time as set by `time`, and for autocorrelation. It is `NA` if the design cannot separate it from time. `standardized` is the same change divided by the standard deviation of the errors, with its 95% confidence interval (`standardized_ci_lwr`, `standardized_ci_upr`). `multilevel` is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.}
-#'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.}
+#'   \item{variation}{Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation. [sced_variation()] gives their confidence intervals.}
 #'   \item{code}{The code of the model, as text.}
 #'   \item{model_fit}{The fitted model, which can be passed to nlme's functions.}
 #'   \item{improvement}{The value of `improvement`, for your records and for the plots, or `NA` if it was not set.}
+#'   \item{report}{Text for your article, as a character vector with the elements `method` and `results`. **Edit it before you use it**: replace "points" with the units of your scores, and complete the part in square brackets. Report the design ([sced_design()]) and the checks of the model ([sced_plot_residuals()]) as well.}
 #' }
 #' @seealso [sced_randomization_test()] for a test that needs no model of time, if starts were randomly assigned, and
 #' [sced_analysis()] and [sced_meta_analysis()] for the two step analysis.
@@ -140,6 +141,7 @@
 #' multilevel$effect
 #' multilevel$standardized
 #' multilevel$participants
+#' cat(multilevel$report, sep = "\n\n")
 #' cat(multilevel$code)
 sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autocorrelation = TRUE,
                             improvement = NULL, effect = c("immediate", "gradual")) {
@@ -274,7 +276,72 @@ sced_multilevel <- function(data, time = c("none", "linear", "calendar"), autoco
   result <- list(effect = effect, slope = slope, standardized = standardized, participants = participants, variation = variation,
                  code = code, model_fit = fit,
                  improvement = if (is.null(improvement)) NA_character_ else improvement)
-  if (invert) invert_multilevel(result) else result
+  if (invert) result <- invert_multilevel(result)
+  result$report <- report_multilevel(result, time)
+  result
+}
+
+
+# Text for a method and a results section, from a result of sced_multilevel()
+report_multilevel <- function(result, time) {
+
+  interval <- function(x, lower = "ci_lwr", upper = "ci_upr") {
+    paste0("[", format_number(x[[lower]]), ", ", format_number(x[[upper]]), "]")
+  }
+  effect <- result$effect
+  variation <- result$variation
+  total <- result$standardized[result$standardized$denominator == "total", ]
+  within <- result$standardized[result$standardized$denominator == "within", ]
+  gradual <- !is.null(result$slope)
+  autocorrelation <- !is.na(variation$autocorrelation)
+  direction <- if (is.na(result$improvement)) {
+    "higher scores in phase B"
+  } else {
+    paste0(result$improvement, " scores in phase B, which are an improvement")
+  }
+
+  method <- paste0(
+    "All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R ",
+    "packages sced (version ", utils::packageVersion("sced"), ") and nlme (version ", utils::packageVersion("nlme"), "). ",
+    "It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and ",
+    "in their change. ",
+    switch(time,
+           none = "It was not adjusted for changes over time. ",
+           linear = "It was adjusted for a linear change over time that was the same for all participants. ",
+           calendar = paste("It was adjusted for changes over time that were the same for all participants, with a separate",
+                            "level for each timepoint. ")),
+    if (gradual) {
+      paste("The effect could grow or shrink in a straight line during phase B, and the mean change is its mean over phase B. ")
+    } else {
+      "The effect was assumed to start at once when phase B started, and to stay the same. "
+    },
+    if (autocorrelation) {
+      "Errors were allowed to be autocorrelated (first order autoregressive). "
+    } else {
+      "Errors were assumed to be independent. "
+    },
+    "Standard errors and degrees of freedom used the method of Kenward and Roger (1997). ",
+    "[Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]")
+
+  results <- paste0(
+    "The mean change from phase A to phase B was ", format_number(effect$estimate), " points, 95% CI ", interval(effect),
+    ", t(", format_number(effect$df, 1), ") = ", format_number(effect$estimate / effect$se), ", p ",
+    format_pval_better(effect$p), " (", effect$k, " participants, ", nrow(result$model_fit$data), " scores). ",
+    "Positive changes mean ", direction, ". ",
+    "The 95% prediction interval, for the change of a new participant, was ", interval(effect, "pi_lwr", "pi_upr"), ". ",
+    if (gradual) {
+      paste0("The change grew by ", format_number(result$slope$estimate), " points per timepoint during phase B, 95% CI ",
+             interval(result$slope), ". ")
+    },
+    "The standardized mean change was ", format_number(total$estimate), ", 95% CI ", interval(total),
+    ", when divided by the total standard deviation (design-comparable d), and ", format_number(within$estimate),
+    ", 95% CI ", interval(within), ", when divided by the standard deviation within participants. ",
+    "The standard deviation between participants was ", format_number(variation$sd_baseline),
+    " for the baseline level and ", format_number(variation$sd_change), " for the change. The standard deviation of the ",
+    "errors was ", format_number(variation$sd_error),
+    if (autocorrelation) paste0(", and their autocorrelation was ", format_number(variation$autocorrelation)), ".")
+
+  c(method = method, results = results)
 }
 
 
@@ -285,6 +352,8 @@ invert_multilevel <- function(result) {
     x[c(lower, upper)] <- -x[c(upper, lower)]
     x
   }
+  # the text is written for one direction only
+  result$report <- NULL
   result$effect <- invert(result$effect, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))
   if (!is.null(result$slope)) result$slope <- invert(result$slope, "estimate", "ci_lwr", "ci_upr")
   result$standardized <- invert(result$standardized, "estimate", c("ci_lwr", "pi_lwr"), c("ci_upr", "pi_upr"))

@@ -1,3 +1,13 @@
+# sced 0.21.0
+
+This version helps you to write up a study. No existing estimates have changed.
+
+* `sced_multilevel()` now returns `report`: text for the method and results sections of an article. It says which model was fitted, and asks you to say whether you chose it in advance. Edit it before you use it.
+* New function `sced_design()` counts the scores in each participant's phases, and lists when each participant started, including the numbers that the What Works Clearinghouse uses to rate multiple baseline studies. It does not rate the study.
+* New function `sced_plot_residuals()` checks the assumptions of the multilevel model.
+* New function `sced_variation()` gives 95% confidence intervals for how much participants differ in their baseline level and their change, for the standard deviation of the errors, and for the autocorrelation. In 240 simulated studies per condition, with 4 or 6 participants, they contained the true value in 92-99% of studies.
+* The worked example has new sections on [checking the model](https://ianhussey.github.io/sced/articles/sced.html#check-the-model) and [writing up the study](https://ianhussey.github.io/sced/articles/sced.html#write-up-the-study).
+
 # sced 0.19.0
 
 Effects that build up gradually can now be analysed. Results are unchanged unless you use the new options.
