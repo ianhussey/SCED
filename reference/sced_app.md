@@ -39,10 +39,14 @@ The app has two screens:
   The effect sizes of
   [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md),
   which are not adjusted for time, are left out unless you ask for them.
+  Below these are a check of the model
+  ([`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)),
+  text for your article, and a table of the design
+  ([`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)).
 
-Plots can be downloaded as images, and tables of results as .csv files.
-You can also download a Quarto document with the R code for the same
-results.
+Plots can be downloaded as images, and tables of results as .csv files,
+and the text for your article as a .txt file. You can also download a
+Quarto document with the R code for the same results.
 
 The same app is on the [website](https://ianhussey.github.io/sced/app/),
 where it runs in your browser and does not need R.

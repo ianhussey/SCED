@@ -100,6 +100,14 @@ round_df(model$variation, 2)
 true change differs between participants. With few participants, it is a
 rough estimate.
 
+[`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
+helps you to check some of these assumptions, and
+[`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md)
+shows how uncertain the estimates of the variation are. See [Check the
+model](https://ianhussey.github.io/sced/articles/sced.html#check-the-model)
+for an example. To write up the results, start from the text in the
+model’s `report`.
+
 ### Participants borrow from each other
 
 The model also estimates each participant’s change. Most of these

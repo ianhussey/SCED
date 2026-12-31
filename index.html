@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,7 @@
 <div class="section level2">
 <h2 id="use-the-app">Use the app<a class="anchor" aria-label="anchor" href="#use-the-app"></a>
 </h2>
-<p>If you would rather not write code, <strong><a href="https://ianhussey.github.io/sced/app/">open the app</a></strong>. It loads your file, plots each participant, and estimates the mean change across participants. You can download the plots, the tables, and the R code. You do not need to install R.</p>
+<p>If you would rather not write code, <strong><a href="https://ianhussey.github.io/sced/app/">open the app</a></strong>. It loads your file, plots each participant, and estimates the mean change across participants. It also checks the model, and drafts text for your article. You can download the plots, the tables, the text, and the R code. You do not need to install R.</p>
 <p>The app runs entirely in your browser, so your data never leaves your computer. The first start downloads about 100 MB, so it can take a minute.</p>
 <p>You can also open the app from R:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -163,6 +163,7 @@
 </table>
 <p>The two standardized estimates are the same here because these simulated participants have the same baseline level. In real data they can differ greatly, so <a href="https://ianhussey.github.io/sced/articles/standardized-effects.html">say which one you report</a>.</p>
 <p>Scores were 1.26 points higher in phase B on average, 95% CI [0.59, 1.93], p = .0005. The 95% prediction interval, for the change of a new participant, is [0.31, 2.21]. If your participants were randomly assigned to their starts, also use <code><a href="reference/sced_randomization_test.html">sced_randomization_test()</a></code>.</p>
+<p><strong>To write up the study</strong>, start from the text in <code>multilevel$report</code>. <code><a href="reference/sced_design.html">sced_design()</a></code> makes a table of the phases, and <code><a href="reference/sced_plot_residuals.html">sced_plot_residuals()</a></code> checks the model. See the <a href="https://ianhussey.github.io/sced/articles/sced.html#check-the-model">worked example</a>.</p>
 <p>The same numbers as in the plots, for each participant, and their change divided by the SD within participants:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">multilevel</span><span class="op">$</span><span class="va">participants</span></span></code></pre></div>
@@ -305,7 +306,7 @@
 <li>
 <a href="https://ianhussey.github.io/sced/articles/enter-your-data.html">Enter your data</a>: how to fill in the template and load it. No experience with R is needed.</li>
 <li>
-<a href="https://ianhussey.github.io/sced/articles/sced.html">Worked example</a>: a full analysis, from formatting your data to the results across participants.</li>
+<a href="https://ianhussey.github.io/sced/articles/sced.html">Worked example</a>: a full analysis, from formatting your data to checking the model and writing up the study.</li>
 <li>
 <a href="https://ianhussey.github.io/sced/articles/multilevel-models.html">From SCED to multilevel modeling</a>: an introduction to multilevel models, and how to analyse multiple baseline designs.</li>
 <li>
@@ -328,7 +329,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.20.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Hussey, I. (2026). sced: An R package for simple and robust visualization, analysis, and meta-analysis of Single Case Experimental Designs (Version 0.21.0). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
 <p>Give the version that you used, which <code>packageVersion("sced")</code> returns.</p>
 </div>
 <div class="section level2">

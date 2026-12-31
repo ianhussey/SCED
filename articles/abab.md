@@ -114,6 +114,37 @@ returned to the baseline, so report it together with the plot and the
 changes. The trends in its results are those of the first phase A and
 the first phase B.
 
+## Describe the design
+
+[`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+counts the scores in each of a participant’s phases, which reporting
+guidelines ask for:
+
+``` r
+
+sced_design(abab)$phases |>
+  knitr::kable()
+```
+
+| Participant | Phase | Condition | first | last | scores | without_score |
+|------------:|:------|:----------|------:|-----:|-------:|--------------:|
+|           1 | A1    | A         |     1 |    8 |      8 |             0 |
+|           1 | B1    | B         |     9 |   16 |      8 |             0 |
+|           1 | A2    | A         |    17 |   24 |      8 |             0 |
+|           1 | B2    | B         |    25 |   32 |      8 |             0 |
+|           2 | A1    | A         |     1 |    8 |      8 |             0 |
+|           2 | B1    | B         |     9 |   16 |      8 |             0 |
+|           2 | A2    | A         |    17 |   24 |      8 |             0 |
+|           2 | B2    | B         |    25 |   32 |      8 |             0 |
+|           3 | A1    | A         |     1 |    8 |      8 |             0 |
+|           3 | B1    | B         |     9 |   16 |      8 |             0 |
+|           3 | A2    | A         |    17 |   24 |      8 |             0 |
+|           3 | B2    | B         |    25 |   32 |      8 |             0 |
+|           4 | A1    | A         |     1 |    8 |      8 |             0 |
+|           4 | B1    | B         |     9 |   16 |      8 |             0 |
+|           4 | A2    | A         |    17 |   24 |      8 |             0 |
+|           4 | B2    | B         |    25 |   32 |      8 |             0 |
+
 ## Analyse all participants
 
 Use the multilevel model, with time in it:

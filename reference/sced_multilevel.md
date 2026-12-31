@@ -112,6 +112,8 @@ A list with the following elements.
   Data frame with the standard deviation between participants of the
   baseline level and of the change, the standard deviation of the
   errors, and the autocorrelation.
+  [`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md)
+  gives their confidence intervals.
 
 - code:
 
@@ -125,6 +127,17 @@ A list with the following elements.
 
   The value of `improvement`, for your records and for the plots, or
   `NA` if it was not set.
+
+- report:
+
+  Text for your article, as a character vector with the elements
+  `method` and `results`. **Edit it before you use it**: replace
+  "points" with the units of your scores, and complete the part in
+  square brackets. Report the design
+  ([`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md))
+  and the checks of the model
+  ([`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md))
+  as well.
 
 ## Details
 
@@ -340,6 +353,10 @@ multilevel$participants
 #> 4            1.820489   1.217890
 #> 5            3.149946   1.402292
 #> 6            2.491951   1.259593
+cat(multilevel$report, sep = "\n\n")
+#> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.21.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]
+#> 
+#> The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.
 cat(multilevel$code)
 #> nlme::lme(Score ~ Condition + factor(Timepoint),
 #>           random = list(Participant = nlme::pdDiag(~ Condition)),

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -364,6 +364,236 @@ score, <code>show_change_interval = FALSE</code> and
 <code><a href="../reference/sced_plot_brinley.html">?sced_plot_brinley</a></code> for the other options.</p>
 </div>
 <div class="section level2">
+<h2 id="check-the-model">Check the model<a class="anchor" aria-label="anchor" href="#check-the-model"></a>
+</h2>
+<p>Scores should vary around the model’s expectations in the same way
+everywhere. This plots the differences between the two:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_plot_residuals.html">sced_plot_residuals</a></span><span class="op">(</span><span class="va">multilevel</span><span class="op">)</span></span></code></pre></div>
+<p><img src="sced_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="Three panels of residuals. Their mean stays close to zero before and after the start of phase B, their spread is similar for all expected scores, and they lie close to the line of a normal distribution." width="480"></p>
+<p>There are no clear patterns here. <code><a href="../reference/sced_plot_residuals.html">?sced_plot_residuals</a></code>
+explains what to look for, e.g., an effect that builds up gradually, or
+scores that vary more when they are higher, as counts often do. If you
+see a problem, still report the model that you planned, and describe the
+problem and any other model next to it.</p>
+<p>How much participants differ is hard to estimate from only six of
+them. <code><a href="../reference/sced_variation.html">sced_variation()</a></code> adds confidence intervals:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_variation.html">sced_variation</a></span><span class="op">(</span><span class="va">multilevel</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">""</span>, <span class="st">"Estimate"</span>, <span class="st">"Lower"</span>, <span class="st">"Upper"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left"></th>
+<th align="right">Estimate</th>
+<th align="right">Lower</th>
+<th align="right">Upper</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">sd_baseline</td>
+<td align="right">0.01</td>
+<td align="right">0.00</td>
+<td align="right">0.35</td>
+</tr>
+<tr class="even">
+<td align="left">sd_change</td>
+<td align="right">0.17</td>
+<td align="right">0.00</td>
+<td align="right">0.72</td>
+</tr>
+<tr class="odd">
+<td align="left">sd_error</td>
+<td align="right">1.00</td>
+<td align="right">0.89</td>
+<td align="right">1.13</td>
+</tr>
+<tr class="even">
+<td align="left">autocorrelation</td>
+<td align="right">0.06</td>
+<td align="right">-0.11</td>
+<td align="right">0.24</td>
+</tr>
+</tbody>
+</table>
+<p>The estimated standard deviation of the change
+(<code>sd_change</code>) is small, but its interval is wide. These data
+therefore do not show that everyone changed by the same amount.</p>
+</div>
+<div class="section level2">
+<h2 id="write-up-the-study">Write up the study<a class="anchor" aria-label="anchor" href="#write-up-the-study"></a>
+</h2>
+<p>The model comes with text for the method and results sections:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"&gt;"</span>, <span class="va">multilevel</span><span class="op">$</span><span class="va">report</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span></code></pre></div>
+<blockquote>
+<p>All participants’ scores were analysed with one multilevel model,
+fitted by restricted maximum likelihood with the R packages sced
+(version 0.21.0) and nlme (version 3.1.171). It estimated the mean
+change from phase A to phase B, and allowed participants to differ in
+their baseline level and in their change. It was adjusted for changes
+over time that were the same for all participants, with a separate level
+for each timepoint. The effect was assumed to start at once when phase B
+started, and to stay the same. Errors were allowed to be autocorrelated
+(first order autoregressive). Standard errors and degrees of freedom
+used the method of Kenward and Roger (1997). [Say whether you chose this
+model before you saw the results, and why. Report any other models that
+you fitted.]</p>
+</blockquote>
+<blockquote>
+<p>The mean change from phase A to phase B was 1.26 points, 95% CI
+[0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores).
+Positive changes mean higher scores in phase B. The 95% prediction
+interval, for the change of a new participant, was [0.31, 2.21]. The
+standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by
+the total standard deviation (design-comparable d), and 1.25, 95% CI
+[0.58, 1.96], when divided by the standard deviation within
+participants. The standard deviation between participants was 0.01 for
+the baseline level and 0.17 for the change. The standard deviation of
+the errors was 1.00, and their autocorrelation was 0.06.</p>
+</blockquote>
+<p>Edit it before you use it: replace “points” with the units of your
+scores, and complete the part in square brackets.</p>
+<p>Also report the design as it was carried out:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_design.html">sced_design</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">design</span><span class="op">$</span><span class="va">phases</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">Participant</th>
+<th align="left">Phase</th>
+<th align="left">Condition</th>
+<th align="right">first</th>
+<th align="right">last</th>
+<th align="right">scores</th>
+<th align="right">without_score</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">11</td>
+<td align="right">30</td>
+<td align="right">20</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">11</td>
+<td align="right">30</td>
+<td align="right">20</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">15</td>
+<td align="right">15</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">16</td>
+<td align="right">30</td>
+<td align="right">15</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">4</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">15</td>
+<td align="right">15</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">16</td>
+<td align="right">30</td>
+<td align="right">15</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">20</td>
+<td align="right">20</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">5</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">21</td>
+<td align="right">30</td>
+<td align="right">10</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">6</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">20</td>
+<td align="right">20</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">21</td>
+<td align="right">30</td>
+<td align="right">10</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
+<pre><code><span><span class="co">##   participants scores different_starts shortest_baseline shortest_later_phase</span></span>
+<span><span class="co">## 1            6    180                3                10                   10</span></span>
+<span><span class="co">##   without_score</span></span>
+<span><span class="co">## 1             0</span></span></code></pre>
+<p>Reviewers often check the number of scores in each phase, and how
+many different starts there were. <code><a href="../reference/sced_design.html">?sced_design</a></code> lists the
+criteria of the What Works Clearinghouse. Give your reasons for the
+length of the phases, and say how starts were assigned.</p>
+<p><a href="https://doi.org/10.1016/j.jsp.2025.101528" class="external-link">Kratochwill et
+al. (2026)</a> and the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/" class="external-link">SCRIBE
+checklist</a> list what else to report.</p>
+</div>
+<div class="section level2">
 <h2 id="describe-each-participant-with-effect-sizes">Describe each participant with effect sizes<a class="anchor" aria-label="anchor" href="#describe-each-participant-with-effect-sizes"></a>
 </h2>
 <p><code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> compares each participant’s phases
@@ -371,11 +601,11 @@ without a model. <strong>These results are not adjusted for
 time</strong>, so they do not show the same thing as the plots and
 tables above. They describe how far apart the scores of the two phases
 were, in a way that does not depend on the units of the scores.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_analysis.html">sced_analysis</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
 <p>This returns one row per participant. The main results are three
 effect sizes, two of them with 95% confidence intervals.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"median_difference"</span>,</span>
 <span>          <span class="st">"ruscios_A"</span>, <span class="st">"ruscios_A_ci_lwr"</span>, <span class="st">"ruscios_A_ci_upr"</span>,</span>
 <span>          <span class="st">"hedges_g"</span>, <span class="st">"hedges_g_ci_lwr"</span>, <span class="st">"hedges_g_ci_upr"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
@@ -485,7 +715,7 @@ method it shows.</p>
 already changing during the baseline. The <code>trend_A</code> column is
 the slope of the ranked scores on time. Values near 1 or -1 are strong
 trends.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"trend_A"</span>, <span class="st">"trend_A_ci_lwr"</span>, <span class="st">"trend_A_ci_upr"</span>, <span class="st">"deviation_A"</span><span class="op">)</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Baseline trend"</span>, <span class="st">"Lower"</span>, <span class="st">"Upper"</span>,</span>
@@ -566,7 +796,7 @@ multilevel model estimates autocorrelation and accounts for it.</p>
 <p><code><a href="../reference/sced_autocorrelation.html">sced_autocorrelation()</a></code> estimates this, pooled across
 participants. An estimate of 0 means that adjacent measurements are no
 more similar than others in the same phase.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_autocorrelation.html">sced_autocorrelation</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
 <span><span class="co">##   participants autocorrelation autocorrelation_ci_lwr autocorrelation_ci_upr</span></span>
@@ -575,7 +805,7 @@ more similar than others in the same phase.</p>
 <p>Even the pooled estimate is often imprecise.
 <code><a href="../reference/sced_sensitivity.html">sced_sensitivity()</a></code> therefore shows each participant’s
 Hedges’ g and its interval under several assumed autocorrelations:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_sensitivity.html">sced_sensitivity</a></span><span class="op">(</span><span class="va">simulated_data</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sensitivity</span><span class="op">$</span><span class="va">results</span>, <span class="va">Participant</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -638,7 +868,7 @@ significant even though the intervention does nothing. This happened in
 <p><code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> fits a random effects meta-analysis
 to the Hedges’ g values, and returns text that reports the results. It
 warns you each time that it is not adjusted for time.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_meta_analysis.html">sced_meta_analysis</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Warning: This meta-analysis is not adjusted for time, so any change over time,</span></span>
 <span><span class="co">## such as natural recovery, is counted as part of the effect. Use</span></span>
@@ -667,12 +897,12 @@ in a new participant, so it is wider when effects differ between
 participants.</p>
 <p>The fitted model can be passed to metafor’s functions, e.g., to draw
 a forest plot.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">metafor</span><span class="fu">::</span><span class="fu"><a href="https://wviechtb.github.io/metafor/reference/forest.html" class="external-link">forest</a></span><span class="op">(</span><span class="va">meta</span><span class="op">$</span><span class="va">model_fit</span>,</span>
 <span>                xlab <span class="op">=</span> <span class="st">"Hedges' g"</span>,</span>
 <span>                addpred <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                header <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Participant"</span>, <span class="st">"Hedges' g [95% CI]"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sced_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="sced_files/figure-html/unnamed-chunk-24-1.png" class="r-plt" alt="" width="672"></p>
 <p>The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the
 intervals that <code><a href="../reference/sced_analysis.html">sced_analysis()</a></code> returns.</p>
@@ -688,7 +918,7 @@ randomly assigns participants to starts.</p>
 meta-analysis, which takes no account of time. <code>tau2</code> is the
 variance of true effects between participants, on the same scale as the
 tau<sup>2</sup> that <code><a href="../reference/sced_meta_analysis.html">sced_meta_analysis()</a></code> reports.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/power_meta.html">power_meta</a></span><span class="op">(</span>yi <span class="op">=</span> <span class="fl">1</span>,       <span class="co"># mean Hedges' g to detect</span></span>
 <span>           ni <span class="op">=</span> <span class="fl">15</span>,      <span class="co"># data points per phase</span></span>
 <span>           k <span class="op">=</span> <span class="fl">6</span>,        <span class="co"># participants</span></span>
@@ -699,7 +929,7 @@ tau<sup>2</sup> that <code><a href="../reference/sced_meta_analysis.html">sced_m
 heterogeneity instead: 0.33 is small, 1 is moderate, and 3 is large.</p>
 <p><code><a href="../reference/simulate_data.html">simulate_data()</a></code> creates data that you can use to try out
 an analysis before you collect or look at the real data.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/simulate_data.html">simulate_data</a></span><span class="op">(</span>participants <span class="op">=</span> <span class="fl">2</span>, timepoints_a <span class="op">=</span> <span class="fl">10</span>, timepoints_b <span class="op">=</span> <span class="fl">10</span>, cohens_d <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 40 × 4</span></span></span>

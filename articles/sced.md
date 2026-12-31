@@ -264,6 +264,131 @@ for a simpler plot, `cutoff` to mark a clinical cutoff, and see
 [`?sced_plot_brinley`](https://ianhussey.github.io/sced/reference/sced_plot_brinley.md)
 for the other options.
 
+## Check the model
+
+Scores should vary around the model’s expectations in the same way
+everywhere. This plots the differences between the two:
+
+``` r
+
+sced_plot_residuals(multilevel)
+```
+
+![Three panels of residuals. Their mean stays close to zero before and
+after the start of phase B, their spread is similar for all expected
+scores, and they lie close to the line of a normal
+distribution.](sced_files/figure-html/unnamed-chunk-14-1.png)
+
+There are no clear patterns here.
+[`?sced_plot_residuals`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
+explains what to look for, e.g., an effect that builds up gradually, or
+scores that vary more when they are higher, as counts often do. If you
+see a problem, still report the model that you planned, and describe the
+problem and any other model next to it.
+
+How much participants differ is hard to estimate from only six of them.
+[`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md)
+adds confidence intervals:
+
+``` r
+
+sced_variation(multilevel) |>
+  round_df(2) |>
+  knitr::kable(col.names = c("", "Estimate", "Lower", "Upper"))
+```
+
+|                 | Estimate | Lower | Upper |
+|:----------------|---------:|------:|------:|
+| sd_baseline     |     0.01 |  0.00 |  0.35 |
+| sd_change       |     0.17 |  0.00 |  0.72 |
+| sd_error        |     1.00 |  0.89 |  1.13 |
+| autocorrelation |     0.06 | -0.11 |  0.24 |
+
+The estimated standard deviation of the change (`sd_change`) is small,
+but its interval is wide. These data therefore do not show that everyone
+changed by the same amount.
+
+## Write up the study
+
+The model comes with text for the method and results sections:
+
+``` r
+
+cat(paste(">", multilevel$report), sep = "\n\n")
+```
+
+> All participants’ scores were analysed with one multilevel model,
+> fitted by restricted maximum likelihood with the R packages sced
+> (version 0.21.0) and nlme (version 3.1.171). It estimated the mean
+> change from phase A to phase B, and allowed participants to differ in
+> their baseline level and in their change. It was adjusted for changes
+> over time that were the same for all participants, with a separate
+> level for each timepoint. The effect was assumed to start at once when
+> phase B started, and to stay the same. Errors were allowed to be
+> autocorrelated (first order autoregressive). Standard errors and
+> degrees of freedom used the method of Kenward and Roger (1997). \[Say
+> whether you chose this model before you saw the results, and why.
+> Report any other models that you fitted.\]
+
+> The mean change from phase A to phase B was 1.26 points, 95% CI
+> \[0.59, 1.93\], t(37.3) = 3.81, p = .0005 (6 participants, 180
+> scores). Positive changes mean higher scores in phase B. The 95%
+> prediction interval, for the change of a new participant, was \[0.31,
+> 2.21\]. The standardized mean change was 1.25, 95% CI \[0.58, 1.96\],
+> when divided by the total standard deviation (design-comparable d),
+> and 1.25, 95% CI \[0.58, 1.96\], when divided by the standard
+> deviation within participants. The standard deviation between
+> participants was 0.01 for the baseline level and 0.17 for the change.
+> The standard deviation of the errors was 1.00, and their
+> autocorrelation was 0.06.
+
+Edit it before you use it: replace “points” with the units of your
+scores, and complete the part in square brackets.
+
+Also report the design as it was carried out:
+
+``` r
+
+design <- sced_design(simulated_data)
+knitr::kable(design$phases)
+```
+
+| Participant | Phase | Condition | first | last | scores | without_score |
+|------------:|:------|:----------|------:|-----:|-------:|--------------:|
+|           1 | A1    | A         |     1 |   10 |     10 |             0 |
+|           1 | B1    | B         |    11 |   30 |     20 |             0 |
+|           2 | A1    | A         |     1 |   10 |     10 |             0 |
+|           2 | B1    | B         |    11 |   30 |     20 |             0 |
+|           3 | A1    | A         |     1 |   15 |     15 |             0 |
+|           3 | B1    | B         |    16 |   30 |     15 |             0 |
+|           4 | A1    | A         |     1 |   15 |     15 |             0 |
+|           4 | B1    | B         |    16 |   30 |     15 |             0 |
+|           5 | A1    | A         |     1 |   20 |     20 |             0 |
+|           5 | B1    | B         |    21 |   30 |     10 |             0 |
+|           6 | A1    | A         |     1 |   20 |     20 |             0 |
+|           6 | B1    | B         |    21 |   30 |     10 |             0 |
+
+``` r
+
+design$summary
+```
+
+    ##   participants scores different_starts shortest_baseline shortest_later_phase
+    ## 1            6    180                3                10                   10
+    ##   without_score
+    ## 1             0
+
+Reviewers often check the number of scores in each phase, and how many
+different starts there were.
+[`?sced_design`](https://ianhussey.github.io/sced/reference/sced_design.md)
+lists the criteria of the What Works Clearinghouse. Give your reasons
+for the length of the phases, and say how starts were assigned.
+
+[Kratochwill et al. (2026)](https://doi.org/10.1016/j.jsp.2025.101528)
+and the [SCRIBE
+checklist](https://pmc.ncbi.nlm.nih.gov/articles/PMC4873717/) list what
+else to report.
+
 ## Describe each participant with effect sizes
 
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
@@ -452,7 +577,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](sced_files/figure-html/unnamed-chunk-20-1.png)
+![](sced_files/figure-html/unnamed-chunk-24-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the

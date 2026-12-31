@@ -40,6 +40,10 @@ to compare all participants' changes in one plot,
 to analyse all participants together,
 [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
 to describe each participant's change,
+[`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+to describe the design,
+[`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
+to check the model,
 [`sced_changes()`](https://ianhussey.github.io/sced/reference/sced_changes.md)
 to compare consecutive phases in designs such as ABAB, and
 [`sced_meta_analysis()`](https://ianhussey.github.io/sced/reference/sced_meta_analysis.md)

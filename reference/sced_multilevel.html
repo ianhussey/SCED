@@ -11,7 +11,7 @@ around a mean across participants. The change is in the units of Score."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,7 +118,7 @@ the section on effects that build up gradually.</p></dd>
 <dd><p>Data frame with each participant's means and change, in the units of <code>Score</code>. <code>mean_A</code> and <code>mean_B</code> are the means of their scores in each condition. <code>adjusted_mean_B</code> is <code>mean_A</code> plus their adjusted change, i.e., the mean of phase B after taking out the change over time that is shared by all participants. <code>difference</code> is <code>mean_B</code> minus <code>mean_A</code>, which is not adjusted for time. <code>adjusted</code> is their own change with its 95% confidence interval (<code>adjusted_ci_lwr</code>, <code>adjusted_ci_upr</code>), adjusted for time as set by <code>time</code>, and for autocorrelation. It is <code>NA</code> if the design cannot separate it from time. <code>standardized</code> is the same change divided by the standard deviation of the errors, with its 95% confidence interval (<code>standardized_ci_lwr</code>, <code>standardized_ci_upr</code>). <code>multilevel</code> is the model's estimate, which is pulled towards the mean across participants. See the section on each participant's change.</p></dd>
 
 <dt>variation</dt>
-<dd><p>Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation.</p></dd>
+<dd><p>Data frame with the standard deviation between participants of the baseline level and of the change, the standard deviation of the errors, and the autocorrelation. <code><a href="sced_variation.html">sced_variation()</a></code> gives their confidence intervals.</p></dd>
 
 <dt>code</dt>
 <dd><p>The code of the model, as text.</p></dd>
@@ -128,6 +128,9 @@ the section on effects that build up gradually.</p></dd>
 
 <dt>improvement</dt>
 <dd><p>The value of <code>improvement</code>, for your records and for the plots, or <code>NA</code> if it was not set.</p></dd>
+
+<dt>report</dt>
+<dd><p>Text for your article, as a character vector with the elements <code>method</code> and <code>results</code>. <strong>Edit it before you use it</strong>: replace "points" with the units of your scores, and complete the part in square brackets. Report the design (<code><a href="sced_design.html">sced_design()</a></code>) and the checks of the model (<code><a href="sced_plot_residuals.html">sced_plot_residuals()</a></code>) as well.</p></dd>
 
 
 </dl></div>
@@ -277,6 +280,10 @@ designs: A general modeling framework. <em>Journal of Educational and Behavioral
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4            1.820489   1.217890</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5            3.149946   1.402292</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6            2.491951   1.259593</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">multilevel</span><span class="op">$</span><span class="va">report</span>, sep <span class="op">=</span> <span class="st">"\n\n"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> All participants' scores were analysed with one multilevel model, fitted by restricted maximum likelihood with the R packages sced (version 0.21.0) and nlme (version 3.1.171). It estimated the mean change from phase A to phase B, and allowed participants to differ in their baseline level and in their change. It was adjusted for changes over time that were the same for all participants, with a separate level for each timepoint. The effect was assumed to start at once when phase B started, and to stay the same. Errors were allowed to be autocorrelated (first order autoregressive). Standard errors and degrees of freedom used the method of Kenward and Roger (1997). [Say whether you chose this model before you saw the results, and why. Report any other models that you fitted.]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The mean change from phase A to phase B was 1.26 points, 95% CI [0.59, 1.93], t(37.3) = 3.81, p = .0005 (6 participants, 180 scores). Positive changes mean higher scores in phase B. The 95% prediction interval, for the change of a new participant, was [0.31, 2.21]. The standardized mean change was 1.25, 95% CI [0.58, 1.96], when divided by the total standard deviation (design-comparable d), and 1.25, 95% CI [0.58, 1.96], when divided by the standard deviation within participants. The standard deviation between participants was 0.01 for the baseline level and 0.17 for the change. The standard deviation of the errors was 1.00, and their autocorrelation was 0.06.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">multilevel</span><span class="op">$</span><span class="va">code</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> nlme::lme(Score ~ Condition + factor(Timepoint),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           random = list(Participant = nlme::pdDiag(~ Condition)),</span>

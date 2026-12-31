@@ -178,6 +178,14 @@ small *p* value. There is a warning if it could not go below .05.
 
 ## Before you start
 
+- **Give a reason for the length of each phase**, because reporting
+  guidelines ask for one ([Kratochwill et al.,
+  2026](https://doi.org/10.1016/j.jsp.2025.101528)). The What Works
+  Clearinghouse’s highest rating for a multiple baseline study needs at
+  least three different starts, 6 scores in each first baseline, and 5
+  in each later phase. After the study,
+  [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+  shows what you achieved.
 - **Write down your analysis**, including the `time` and `effect`
   options and the test’s direction, and preregister it.
 - **Keep to the assigned starts.** If one changes, report it.

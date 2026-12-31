@@ -24,6 +24,17 @@ The main workflow
 - [`sced_analysis()`](https://ianhussey.github.io/sced/reference/sced_analysis.md)
   : Analyse each participant's data
 
+## Reporting
+
+Check the model and describe the study
+
+- [`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+  : Describe the design as it was carried out
+- [`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
+  : Check the assumptions of the multilevel model
+- [`sced_variation()`](https://ianhussey.github.io/sced/reference/sced_variation.md)
+  : Confidence intervals for how much participants vary
+
 ## Two step analysis
 
 The fallback if a multilevel model cannot be used. It does not control

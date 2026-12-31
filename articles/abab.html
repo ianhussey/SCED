@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -337,10 +337,176 @@ changes. The trends in its results are those of the first phase A and
 the first phase B.</p>
 </div>
 <div class="section level2">
+<h2 id="describe-the-design">Describe the design<a class="anchor" aria-label="anchor" href="#describe-the-design"></a>
+</h2>
+<p><code><a href="../reference/sced_design.html">sced_design()</a></code> counts the scores in each of a
+participant’s phases, which reporting guidelines ask for:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sced_design.html">sced_design</a></span><span class="op">(</span><span class="va">abab</span><span class="op">)</span><span class="op">$</span><span class="va">phases</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="right">Participant</th>
+<th align="left">Phase</th>
+<th align="left">Condition</th>
+<th align="right">first</th>
+<th align="right">last</th>
+<th align="right">scores</th>
+<th align="right">without_score</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">9</td>
+<td align="right">16</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">A2</td>
+<td align="left">A</td>
+<td align="right">17</td>
+<td align="right">24</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="left">B2</td>
+<td align="left">B</td>
+<td align="right">25</td>
+<td align="right">32</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">9</td>
+<td align="right">16</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="left">A2</td>
+<td align="left">A</td>
+<td align="right">17</td>
+<td align="right">24</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">B2</td>
+<td align="left">B</td>
+<td align="right">25</td>
+<td align="right">32</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">9</td>
+<td align="right">16</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">A2</td>
+<td align="left">A</td>
+<td align="right">17</td>
+<td align="right">24</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="left">B2</td>
+<td align="left">B</td>
+<td align="right">25</td>
+<td align="right">32</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">4</td>
+<td align="left">A1</td>
+<td align="left">A</td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">B1</td>
+<td align="left">B</td>
+<td align="right">9</td>
+<td align="right">16</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="right">4</td>
+<td align="left">A2</td>
+<td align="left">A</td>
+<td align="right">17</td>
+<td align="right">24</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">B2</td>
+<td align="left">B</td>
+<td align="right">25</td>
+<td align="right">32</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
 <h2 id="analyse-all-participants">Analyse all participants<a class="anchor" aria-label="anchor" href="#analyse-all-participants"></a>
 </h2>
 <p>Use the multilevel model, with time in it:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sced_multilevel.html">sced_multilevel</a></span><span class="op">(</span><span class="va">abab</span>, time <span class="op">=</span> <span class="st">"linear"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/round_df.html">round_df</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="va">effect</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   k estimate   se  df p ci_lwr ci_upr pi_lwr pi_upr</span></span>

@@ -61,9 +61,10 @@ for a guide.
 
 If you would rather not write code, **[open the
 app](https://ianhussey.github.io/sced/app/)**. It loads your file, plots
-each participant, and estimates the mean change across participants. You
-can download the plots, the tables, and the R code. You do not need to
-install R.
+each participant, and estimates the mean change across participants. It
+also checks the model, and drafts text for your article. You can
+download the plots, the tables, the text, and the R code. You do not
+need to install R.
 
 The app runs entirely in your browser, so your data never leaves your
 computer. The first start downloads about 100 MB, so it can take a
@@ -153,6 +154,13 @@ Scores were 1.26 points higher in phase B on average, 95% CI \[0.59,
 participant, is \[0.31, 2.21\]. If your participants were randomly
 assigned to their starts, also use
 [`sced_randomization_test()`](https://ianhussey.github.io/sced/reference/sced_randomization_test.md).
+
+**To write up the study**, start from the text in `multilevel$report`.
+[`sced_design()`](https://ianhussey.github.io/sced/reference/sced_design.md)
+makes a table of the phases, and
+[`sced_plot_residuals()`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
+checks the model. See the [worked
+example](https://ianhussey.github.io/sced/articles/sced.html#check-the-model).
 
 The same numbers as in the plots, for each participant, and their change
 divided by the SD within participants:
@@ -283,8 +291,8 @@ every function, including those for power analysis and simulating data.
   how to fill in the template and load it. No experience with R is
   needed.
 - [Worked example](https://ianhussey.github.io/sced/articles/sced.html):
-  a full analysis, from formatting your data to the results across
-  participants.
+  a full analysis, from formatting your data to checking the model and
+  writing up the study.
 - [From SCED to multilevel
   modeling](https://ianhussey.github.io/sced/articles/multilevel-models.html):
   an introduction to multilevel models, and how to analyse multiple
@@ -319,7 +327,7 @@ called `SCED`, run `remove.packages("SCED")` first.
 
 Hussey, I. (2026). sced: An R package for simple and robust
 visualization, analysis, and meta-analysis of Single Case Experimental
-Designs (Version 0.20.0). <https://github.com/ianhussey/sced>
+Designs (Version 0.21.0). <https://github.com/ianhussey/sced>
 
 Give the version that you used, which `packageVersion("sced")` returns.
 
