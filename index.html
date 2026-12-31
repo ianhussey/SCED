@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sced</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,8 +82,8 @@
 
 <p>sced is an R package to plan, plot, and analyse Single Case Experimental Designs, where each participant is measured repeatedly in different phases, e.g., before (A) and after (B) the start of an intervention. These are also called single-case, single-subject, or N-of-1 designs.</p>
 <p><strong>A single baseline A-B design cannot tell you whether an intervention works, only whether scores changed.</strong> Read <a href="https://ianhussey.github.io/sced/articles/uses-and-misuses.html">uses and misuses of SCED</a> before you use this package.</p>
-<p><img src="reference/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A dotted vertical line marks the start of the intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B"></p>
-<p><em>Example data from six simulated participants, plotted with <code><a href="reference/sced_plot.html">sced_plot()</a></code>. Dotted lines mark the start of the intervention. Blue lines are each participant’s mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change.</em></p>
+<p><img src="reference/figures/plot.png" width="100%" alt="Plot of six participants' scores over time, one panel each. A stepped dotted line through all panels marks the start of each participant's intervention, and blue lines show the mean of each phase, with a shaded interval around those of phase B"></p>
+<p><em>Example data from six simulated participants, plotted with <code><a href="reference/sced_plot.html">sced_plot()</a></code>. The dotted line marks the start of each participant’s intervention. Blue lines are each participant’s mean in phase A, and their mean in phase B, adjusted for time with a multilevel model. If the shaded 95% confidence interval includes the thin line, it includes no change.</em></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -339,7 +339,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Hussey, I. (2026). sced: Planning and analysis of Single Case Experimental Designs (Version 0.24.4). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
+<p>Hussey, I. (2026). sced: Planning and analysis of Single Case Experimental Designs (Version 0.24.5). <a href="https://github.com/ianhussey/sced" class="external-link uri">https://github.com/ianhussey/sced</a></p>
 <p>Give the version that you used, which <code>packageVersion("sced")</code> returns.</p>
 </div>
 <div class="section level2">

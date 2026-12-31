@@ -90,11 +90,14 @@ describe how much scores changed, and cannot show why.
 
 ## Plot each participant
 
-Each panel is a participant, and vertical dotted lines mark the start of
-the intervention. Blue lines are the participant’s mean in phase A, and
-their mean in phase B, adjusted for time. The shaded area is the 95%
-confidence interval of their change. If it includes the thin blue line,
-which continues the phase A mean, the interval includes no change. Use
+Each panel is a participant, and the dotted line marks the start of the
+intervention. It is stepped because the participants started at
+different times, as in a multiple baseline design. Use
+`stepped_phase_change = FALSE` to draw a separate line in each panel.
+Blue lines are the participant’s mean in phase A, and their mean in
+phase B, adjusted for time. The shaded area is the 95% confidence
+interval of their change. If it includes the thin blue line, which
+continues the phase A mean, the interval includes no change. Use
 `level = "mean"` to draw the means without the adjustment.
 
 ``` r
@@ -109,18 +112,6 @@ mean.](sced_files/figure-html/unnamed-chunk-6-1.png)
 
 The plot is a ggplot object, so you can change it further, e.g., with
 `sced_plot(simulated_data, model = multilevel) + ggplot2::ylab("Symptom severity")`.
-
-If the intervention started at different times for different
-participants, as in a multiple baseline design, you can join the
-vertical lines into one stepped line that runs through all panels. This
-changes only how the plot looks.
-
-``` r
-
-sced_plot(simulated_data, model = multilevel, stepped_phase_change = TRUE)
-```
-
-![](sced_files/figure-html/unnamed-chunk-7-1.png)
 
 The same numbers as a table, with standardized changes:
 
@@ -219,7 +210,7 @@ sced_plot_brinley(simulated_data, model = multilevel)
 
 ![Modified Brinley plot. All six participants and the mean change are
 above the diagonal. The intervals of participants 1 and 4 cross
-it.](sced_files/figure-html/unnamed-chunk-11-1.png)
+it.](sced_files/figure-html/unnamed-chunk-10-1.png)
 
 You can add what you know about the outcome. Here, higher scores are
 better, and we suppose that changes of less than 1 point are too small
@@ -234,7 +225,7 @@ sced_plot_brinley(simulated_data, model = multilevel, improvement = "higher",
 ![The same plot with areas shaded for improvement and deterioration of
 more than 1 point. Four black points are in the improvement area, and
 two are between the
-lines.](sced_files/figure-html/unnamed-chunk-12-1.png)
+lines.](sced_files/figure-html/unnamed-chunk-11-1.png)
 
 Both plots can also fit the model themselves. Without `model`, set
 `time` in the same way as in
@@ -252,7 +243,7 @@ sced_plot_brinley(simulated_data, compare = "baseline")
 
 ![Modified Brinley plot of the second half of phase A against the first
 half. Four points are above the diagonal, one is on it, and one is
-below.](sced_files/figure-html/unnamed-chunk-13-1.png)
+below.](sced_files/figure-html/unnamed-chunk-12-1.png)
 
 Four of the six participants’ scores rose a little during the baseline,
 but one fell by more, and the interval of the mean change includes zero.
@@ -323,12 +314,12 @@ followup <- data.frame(Participant = rep(unique(simulated_data$Participant), eac
 columns <- c("Participant", "Timepoint", "Score", "Condition")
 with_followup <- rbind(simulated_data[columns], followup)
 
-sced_plot(with_followup, model = multilevel, stepped_phase_change = TRUE)
+sced_plot(with_followup, model = multilevel)
 ```
 
 ![The same plot of six participants' scores, with three more scores for
 each at the right, labelled
-FU](sced_files/figure-html/unnamed-chunk-14-1.png)
+FU](sced_files/figure-html/unnamed-chunk-13-1.png)
 
 [`sced_followup()`](https://ianhussey.github.io/sced/reference/sced_followup.md)
 estimates the mean change from the baseline to the follow-up:
@@ -368,7 +359,7 @@ sced_plot_residuals(multilevel)
 ![Three panels of residuals. Their mean stays close to zero before and
 after the start of phase B, their spread is similar for all expected
 scores, and they lie close to the line of a normal
-distribution.](sced_files/figure-html/unnamed-chunk-16-1.png)
+distribution.](sced_files/figure-html/unnamed-chunk-15-1.png)
 
 There are no clear patterns here.
 [`?sced_plot_residuals`](https://ianhussey.github.io/sced/reference/sced_plot_residuals.md)
@@ -410,7 +401,7 @@ cat(paste(">", multilevel$report), sep = "\n\n")
 
 > All participants’ scores were analysed with one multilevel model,
 > fitted by restricted maximum likelihood with the R packages sced
-> (version 0.24.4) and nlme (version 3.1.171). It estimated the mean
+> (version 0.24.5) and nlme (version 3.1.171). It estimated the mean
 > change from phase A to phase B, and allowed participants to differ in
 > their baseline level and in their change. It was adjusted for changes
 > over time that were the same for all participants, with a separate
@@ -701,7 +692,7 @@ metafor::forest(meta$model_fit,
                 header = c("Participant", "Hedges' g [95% CI]"))
 ```
 
-![](sced_files/figure-html/unnamed-chunk-27-1.png)
+![](sced_files/figure-html/unnamed-chunk-26-1.png)
 
 The participants’ intervals in the forest plot come from the
 meta-analysis’s sampling variances, so they differ somewhat from the

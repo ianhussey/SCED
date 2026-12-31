@@ -49,7 +49,7 @@ example <- simulate_data(participants = 6,
                          trend = 0.05,           # change per timepoint without the intervention
                          autocorrelation = 0.2)
 
-sced_plot(example, time = "calendar", stepped_phase_change = TRUE)
+sced_plot(example, time = "calendar")
 ```
 
 ![Six simulated participants, who start phase B at different

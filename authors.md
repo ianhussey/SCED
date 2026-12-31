@@ -14,12 +14,12 @@ Source:
 [`inst/CITATION`](https://github.com/ianhussey/sced/blob/master/inst/CITATION)
 
 Hussey, I. (2026). sced: Planning and analysis of Single Case
-Experimental Designs (Version 0.24.4). https://github.com/ianhussey/sced
+Experimental Designs (Version 0.24.5). https://github.com/ianhussey/sced
 
     @Manual{,
       title = {sced: Planning and analysis of Single Case Experimental Designs},
       author = {Ian Hussey},
       year = {2026},
-      note = {R package version 0.24.4},
+      note = {R package version 0.24.5},
       url = {https://github.com/ianhussey/sced},
     }
