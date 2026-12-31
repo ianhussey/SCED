@@ -74,6 +74,9 @@ models, and shows how often each gives false positives.
 
 As with the rest of the package, a difference between phases in a single baseline A-B design does not show that the
 intervention caused it. See \code{vignette("uses-and-misuses")}.
+
+\href{https://ianhussey.github.io/sced/articles/guidelines.html}{Guidelines and best practice} shows which parts of
+reporting guidelines the results cover, and where the package departs from common practice.
 }
 \section{Effects that build up gradually}{
 

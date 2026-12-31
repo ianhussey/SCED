@@ -478,8 +478,9 @@ server <- function(input, output, session) {
       p(class = "text-muted", "Report this too, with your reasons for the length of the phases, how starts were assigned, and",
         "the time between measurements. The What Works Clearinghouse's highest rating for a multiple baseline study needs at",
         "least three different starts, 6 scores in each first baseline, and 5 in each later phase. See",
-        a("how to write up a study", href = paste0(website, "articles/sced.html#write-up-the-study"), target = "_blank",
-          .noWS = "after"), ".")
+        a("how to write up a study", href = paste0(website, "articles/sced.html#write-up-the-study"), target = "_blank"),
+        "and", a("what reporting guidelines ask for", href = paste0(website, "articles/guidelines.html"),
+                 target = "_blank", .noWS = "after"), ".")
     )
   })
 

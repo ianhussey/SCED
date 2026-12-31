@@ -7,7 +7,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-This article explains why the package uses the methods that it does, and where they are weak. The simulations can be reproduced with the scripts in the [`simulations` folder](https://github.com/ianhussey/sced/tree/master/simulations).
+This article explains why the package uses the methods that it does, and where they are weak. `vignette("guidelines")` compares them with reporting guidelines and common practice. The simulations can be reproduced with the scripts in the [`simulations` folder](https://github.com/ianhussey/sced/tree/master/simulations).
 
 # What an A-B design can show
 
