@@ -14,9 +14,9 @@
 #' interpret the result only as a description of how much scores changed. See `vignette("multilevel-models")`. The function
 #' gives a warning about this each time, and the text that it returns says that the result is not adjusted for time.
 #'
-#' There is no option to exclude participants because of their baseline, as choosing whom to leave out after seeing the
-#' data can bias the result. The baseline trends and variability that [sced_analysis()] returns are descriptions, to help
-#' you interpret the results.
+#' By default, nobody is left out because of a baseline trend. `exclude_baseline_trend` does the same here as in
+#' [sced_multilevel()]: choose it before you look at the data, and preregister the choice. There is no option to leave out
+#' participants whose baseline is unusually variable.
 #'
 #' The model of Hedges' g is fitted by restricted maximum likelihood with [metafor::rma.uni()]. Its defaults were chosen for the
 #' small numbers of participants and data points that are typical of Single Case Experimental Designs. The
@@ -35,9 +35,14 @@
 #' @param test How to calculate the confidence interval and *p* value. `"knha"` uses the Knapp-Hartung method, which accounts for the uncertainty in the estimated heterogeneity. `"z"` uses the normal distribution, as versions before 0.3.0 did, and produces intervals that are too narrow when there are few participants and heterogeneity between them.
 #' @param ruscios_A_weights How to weight participants when calculating the mean Ruscio's A. `"equal"` gives every participant the same weight. `"random_effects"` gives more weight to participants with more data points, but less so the more that A varies between participants. This is more precise if A varies little and numbers of data points differ greatly, but is biased if the effect is related to the number of data points.
 #'
+#' @param exclude_baseline_trend Which participants to leave out because of a trend in their first phase A: `"none"`,
+#' those whose scores were already `"increasing"` (if higher scores are an improvement), or already `"decreasing"` (if lower
+#' scores are). See [sced_baseline_trend()]. This is about the scores as they are, also if you set `improvement` in
+#' [sced_analysis()].
+#'
 #' @return A list with the following elements.
 #' \describe{
-#'   \item{data}{The `results` that were analysed.}
+#'   \item{data}{The `results` that were analysed, i.e., without any participants who were left out.}
 #'   \item{median_median_difference_unstandardized_effect_size}{Median across participants of the difference in medians between phases.}
 #'   \item{median_ruscios_A}{Median across participants of Ruscio's A.}
 #'   \item{model_fit}{The fitted model, which can be passed to metafor's functions, such as [metafor::forest()].}
@@ -78,11 +83,13 @@
 sced_meta_analysis <- function(results,
                                variance = c("analytic", "bootstrap"),
                                test = c("knha", "z"),
-                               ruscios_A_weights = c("equal", "random_effects")) {
+                               ruscios_A_weights = c("equal", "random_effects"),
+                               exclude_baseline_trend = c("none", "increasing", "decreasing")) {
 
   variance <- match.arg(variance)
   test <- match.arg(test)
   ruscios_A_weights <- match.arg(ruscios_A_weights)
+  exclude_baseline_trend <- match.arg(exclude_baseline_trend)
 
   if (!is.data.frame(results) || !all(c("Participant", "n_A", "n_B", "ruscios_A", "hedges_g", "hedges_g_se") %in% names(results))) {
     stop("`results` must be the output of sced_analysis().", call. = FALSE)
@@ -92,6 +99,19 @@ sced_meta_analysis <- function(results,
          call. = FALSE)
   }
   results <- dplyr::ungroup(results)
+  if (exclude_baseline_trend != "none") {
+    if (!"baseline_nap" %in% names(results)) {
+      stop("`exclude_baseline_trend` needs the column `baseline_nap` of sced_analysis().", call. = FALSE)
+    }
+    trend <- classify_trend(results$baseline_nap)
+    message_unchecked(results$Participant[is.na(trend)])
+    results <- results[!trend %in% exclude_baseline_trend, ]
+    left_out_text <- paste0(", leaving out ", sum(trend %in% exclude_baseline_trend), " with an ",
+                            exclude_baseline_trend, " baseline")
+    left_out_text <- sub("an decreasing", "a decreasing", left_out_text)
+  } else {
+    left_out_text <- ""
+  }
 
   if (sum(!is.na(results$hedges_g)) < 2) {
     stop("At least two participants with a Hedges' g are needed for a meta-analysis.", call. = FALSE)
@@ -124,7 +144,7 @@ sced_meta_analysis <- function(results,
            ", Hedges' g = ", format_number(predictions$pred),
            ", 95% CI [", format_number(predictions$ci.lb), ", ", format_number(predictions$ci.ub), "]",
            ", 95% PI [", format_number(predictions$pi.lb), ", ", format_number(predictions$pi.ub), "]",
-           ", p ", format_pval_better(meta_fit$pval), ", not adjusted for time")
+           ", p ", format_pval_better(meta_fit$pval), ", not adjusted for time", left_out_text)
 
   pooled_A <- pool_ruscios_A(results$ruscios_A, results$n_A, results$n_B, weights = ruscios_A_weights)
 
@@ -137,7 +157,7 @@ sced_meta_analysis <- function(results,
              paste0(", 95% CI [", format_number(pooled_A$ci.lb), ", ", format_number(pooled_A$ci.ub), "]",
                     ", p ", format_pval_better(pooled_A$pval))
            },
-           ", not adjusted for time")
+           ", not adjusted for time", left_out_text)
 
   meta_heterogeneity_string <-
     paste0("Heterogeneity tests: Q(df = ", meta_fit$k - 1, ") = ", format_number(meta_fit$QE),

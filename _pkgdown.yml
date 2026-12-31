@@ -60,6 +60,7 @@ reference:
   desc: Check the model and describe the study
   contents:
   - sced_design
+  - sced_baseline_trend
   - sced_plot_residuals
   - sced_variation
 - title: Two step analysis

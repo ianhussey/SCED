@@ -133,7 +133,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
                    multilevel = model_levels(plot_data[plot_data$Condition != "FU", ], model, time),
                    mean = mean_levels(plot_data))
   if (level == "multilevel") {
-    in_b <- levels[levels$Condition == "B", ]
+    in_b <- levels[levels$Condition == "B" & !is.na(levels$reference), ]
     plot <- plot +
       ggplot2::geom_rect(data = in_b[!is.na(in_b$lwr), ], inherit.aes = FALSE,
                          ggplot2::aes(xmin = start, xmax = end, ymin = lwr, ymax = upr), fill = "#2a78d6", alpha = 0.2) +
@@ -169,6 +169,7 @@ sced_plot <- function(data, show_MAD_interval = FALSE, stepped_phase_change = FA
     caption <- paste(c(caption, "Straight solid lines: linear trend within each phase"), collapse = "\n")
   }
 
+  if (level == "multilevel") caption <- paste0(caption, describe_left_out(model))
   if (level == "multilevel" && any(plot_data$Condition == "FU")) {
     caption <- paste0(caption, "\nFU: follow-up, which is not part of the model")
   }
@@ -202,10 +203,11 @@ mean_levels <- function(plot_data) {
 model_levels <- function(plot_data, model, time) {
   levels <- mean_levels(plot_data)
   own <- model$participants[match(levels$Participant, model$participants$Participant), ]
-  if (anyNA(own$adjusted)) {
+  unknown <- is.na(own$adjusted) & !as.character(levels$Participant) %in% left_out(model)
+  if (any(unknown)) {
     warning("Some changes cannot be told apart from time or have no variation, so they are drawn without a blue line or ",
             "interval in phase B, for participant(s): ",
-            paste(unique(own$Participant[is.na(own$adjusted)]), collapse = ", "), ".", call. = FALSE)
+            paste(unique(own$Participant[unknown]), collapse = ", "), ".", call. = FALSE)
   }
   in_b <- levels$Condition == "B"
   levels$reference <- own$mean_A
