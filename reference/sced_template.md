@@ -48,6 +48,6 @@ to load the file once you have filled it in.
 # save to a temporary folder. Use, e.g., "my_data.xlsx" to save to your working directory
 file <- file.path(tempdir(), "my_data.xlsx")
 sced_template(file)
-#> Saved a template to /tmp/RtmpUEI9nU/my_data.xlsx
-#> Fill it in, save it, and load it with sced_read("/tmp/RtmpUEI9nU/my_data.xlsx").
+#> Saved a template to /tmp/Rtmp0OAFHy/my_data.xlsx
+#> Fill it in, save it, and load it with sced_read("/tmp/Rtmp0OAFHy/my_data.xlsx").
 ```
